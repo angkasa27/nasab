@@ -5,6 +5,8 @@ import type { Gender, TreeDoc } from './model/types'
 import { createTree, type Result } from './model/ops'
 import { parseTree } from './model/io'
 import { label, relationships, resolvePerspective } from './model/kinship'
+import { mahram } from './model/mahram'
+import type { BadgeInfo } from './components/Badge'
 import { Canvas } from './components/Canvas'
 import { Panel } from './components/Panel'
 
@@ -96,6 +98,17 @@ export function App() {
   }, [])
 
   const rels = useMemo(() => (doc && perspective ? relationships(doc, perspective) : {}), [doc, perspective])
+  const [showMahram, setShowMahram] = useStored('family-tree:mahram', true)
+  const badges = useMemo((): Record<string, BadgeInfo> => {
+    if (!doc || !perspective || !showMahram) return {}
+    const tone = { mahram: 'good', 'non-mahram': 'muted', 'cannot-marry-now': 'warn' } as const
+    return Object.fromEntries(
+      Object.entries(mahram(doc, perspective)).map(([id, m]) => {
+        const who = rels[id]?.[0] ? label(t, rels[id][0]) : ''
+        return [id, { text: t(`mahram_${m.status}`), tip: m.basis ? `${who} (${t(`basis_${m.basis}`)})` : who, tone: tone[m.status] }]
+      }),
+    )
+  }, [doc, perspective, showMahram, rels, t])
   const labels = useMemo(
     () => Object.fromEntries(Object.entries(rels).map(([id, r]) => [id, label(t, r[0])])),
     [rels, t],
@@ -162,6 +175,9 @@ export function App() {
           )}
         </span>
         <button onClick={() => focusOn(perspective!)}>Center on viewpoint</button>
+        <button aria-pressed={showMahram} className={showMahram ? 'on' : ''} onClick={() => setShowMahram(!showMahram)}>
+          Mahram
+        </button>
         <button onClick={() => flow.fitView({ duration: 400 })}>Fit all</button>
         <button disabled={!h.past.length} onClick={() => dispatch({ type: 'undo' })}>
           Undo
@@ -188,6 +204,7 @@ export function App() {
         <Canvas
           doc={doc}
           viewpoint={perspective!}
+          badges={badges}
           labels={labels}
           selected={selected}
           onSelect={setSelected}

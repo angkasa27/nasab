@@ -17,9 +17,11 @@ import type { Person, TreeDoc } from '../model/types'
 import { canCollapse } from '../model/ops'
 import { useTranslation } from 'react-i18next'
 import { CARD, layout } from '../layout/layout'
+import { Badge, type BadgeInfo } from './Badge'
 
 type PersonData = {
   person: Person
+  badge?: BadgeInfo
   label: string
   isViewpoint: boolean
   selected: boolean
@@ -49,6 +51,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
           {p.deceased && <span className="tag">{t('deceased', { context: p.gender })}</span>}
         </div>
       )}
+      {data.badge && <Badge info={data.badge} />}
       {data.canCollapse && (
         <button
           className="collapse"
@@ -90,6 +93,8 @@ const edgeTypes = { child: ChildEdge }
 interface Props {
   doc: TreeDoc
   viewpoint: string
+  /** Optional badge per person (mahram status, or waris share). */
+  badges: Record<string, BadgeInfo>
   labels: Record<string, string>
   selected: string | null
   onSelect: (id: string | null) => void
@@ -97,7 +102,7 @@ interface Props {
   onToggle: (id: string) => void
 }
 
-export function Canvas({ doc, viewpoint, labels, selected, onSelect, collapsed, onToggle }: Props) {
+export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, collapsed, onToggle }: Props) {
   const placed = useMemo(() => ({ doc, l: layout(doc, collapsed) }), [doc, collapsed])
   const flow = useReactFlow()
   const first = useRef(true)
@@ -117,6 +122,7 @@ export function Canvas({ doc, viewpoint, labels, selected, onSelect, collapsed, 
           position: { x: p.x, y: p.y },
           data: {
             person: d.people[p.id],
+            badge: badges[p.id],
             label: labels[p.id] ?? '',
             isViewpoint: p.id === viewpoint,
             selected: p.id === selected,
@@ -128,7 +134,7 @@ export function Canvas({ doc, viewpoint, labels, selected, onSelect, collapsed, 
       ),
       ...placed.l.unions.map((u): UnionNodeT => ({ id: u.id, type: 'union', position: { x: u.x, y: u.y }, data: {}, selectable: false })),
     ]
-  }, [placed, viewpoint, labels, selected, collapsed, onToggle])
+  }, [placed, viewpoint, badges, labels, selected, collapsed, onToggle])
 
   // Right angles only: a spouse goes down then sideways into the marriage dot; children hang below it.
   const edges = useMemo((): Edge[] => {

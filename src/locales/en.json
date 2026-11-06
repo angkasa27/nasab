@@ -51,6 +51,12 @@
   "relative_female": "Relative",
   "deceased_male": "Deceased",
   "deceased_female": "Deceased",
+  "mahram_mahram": "Mahram",
+  "mahram_non-mahram": "Non-mahram",
+  "mahram_cannot-marry-now": "Can't marry now",
+  "basis_nasab": "nasab",
+  "basis_musaharah": "musaharah",
+  "basis_jam": "jam': can't be married together",
   "possessive": "{{owner}}'s {{rel}}",
   "ex": "Ex-{{rel}}",
   "former": "Former {{rel}}"

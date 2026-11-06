@@ -97,6 +97,7 @@ Build order: perspective, then mahram, then waris (Syafi'i first, then KHI).
   - by the akad alone: the spouse's ancestors, a parent's or grandparent's spouse (stepparent), and a descendant's spouse
   - only ba'da dukhul (`Union.consummated`): the spouse's descendants
 - **Can't marry now:** only the wife's sister, paternal/maternal aunt or niece, while the marriage lasts. Other temporary cases (a woman married to someone else, the four-wife limit) are not shown.
+- **Dukhul condition:** it applies only between a man and his wife's descendants (and, mirrored, a woman and her mother's husband). Every other musaharah link is made by the akad alone; for example, a husband's son from another wife is mahram to her, because she was married to his father. An ex-wife is non-mahram.
 - **Not yet:** radha'ah (milk kinship).
 
 ### Waris (faraid)
