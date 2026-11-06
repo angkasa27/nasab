@@ -14,7 +14,7 @@ import {
   type NodeProps,
 } from '@xyflow/react'
 import type { Person, TreeDoc } from '../model/types'
-import { unionsOf } from '../model/ops'
+import { canCollapse } from '../model/ops'
 import { useTranslation } from 'react-i18next'
 import { CARD, layout } from '../layout/layout'
 
@@ -103,8 +103,8 @@ export function Canvas({ doc, labels, selected, onSelect, collapsed, onToggle }:
   useEffect(() => {
     if (!first.current) return
     first.current = false
-    requestAnimationFrame(() => flow.fitView({ nodes: [{ id: doc.meId }], maxZoom: 1 }))
-  }, [flow, doc.meId])
+    requestAnimationFrame(() => flow.fitView({ nodes: [{ id: doc.rootId }], maxZoom: 1 }))
+  }, [flow, doc.rootId])
 
   const nodes = useMemo((): (PersonNodeT | UnionNodeT)[] => {
     const d = placed.doc
@@ -117,9 +117,9 @@ export function Canvas({ doc, labels, selected, onSelect, collapsed, onToggle }:
           data: {
             person: d.people[p.id],
             label: labels[p.id] ?? '',
-            isMe: p.id === d.meId,
+            isMe: p.id === d.rootId,
             selected: p.id === selected,
-            canCollapse: unionsOf(d, p.id).some((u) => u.children.length > 0),
+            canCollapse: canCollapse(d, p.id),
             collapsed: collapsed.has(p.id),
             onToggle,
           },

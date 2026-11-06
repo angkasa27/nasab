@@ -62,7 +62,7 @@ function ensureParents(doc: TreeDoc, id: string): Union {
 
 export function createTree(name: string | null, gender: Gender): TreeDoc {
   const me = { ...newPerson(gender), name }
-  return { people: { [me.id]: me }, unions: {}, meId: me.id }
+  return { people: { [me.id]: me }, unions: {}, rootId: me.id }
 }
 
 /** Ensures both parents exist and focuses the requested one. */
@@ -142,8 +142,9 @@ export function editPerson(
 export const clearDetails = (doc: TreeDoc, id: string) =>
   editPerson(doc, id, { name: null, birth: null, death: null, deceased: false, muslim: true })
 
-export function setMe(doc0: TreeDoc, id: string): Result {
-  return { doc: { ...structuredClone(doc0), meId: id } }
+/** The tree root anchors the layout (its father's line on the left). Labels follow the perspective instead. */
+export function setRoot(doc0: TreeDoc, id: string): Result {
+  return { doc: { ...structuredClone(doc0), rootId: id } }
 }
 
 export function editUnion(doc0: TreeDoc, unionId: string, patch: Partial<Pick<Union, 'status' | 'consummated'>>): Result {
@@ -154,6 +155,9 @@ export function editUnion(doc0: TreeDoc, unionId: string, patch: Partial<Pick<Un
 
 /** Fills fields added after a tree was saved, so older saves and imports keep working. */
 export function normalize(doc: TreeDoc): TreeDoc {
+  const old = doc as TreeDoc & { meId?: string }
+  if (old.meId && !doc.rootId) doc.rootId = old.meId
+  delete old.meId
   for (const p of Object.values(doc.people)) p.muslim ??= true
   for (const u of Object.values(doc.unions)) u.consummated ??= true
   return doc
@@ -178,7 +182,7 @@ export function reachable(doc: TreeDoc, start: string): Set<string> {
 }
 
 export function deletePerson(doc0: TreeDoc, id: string): Result {
-  if (id === doc0.meId) return fail("You can't delete Me. Use \"Set as me\" on someone else first.")
+  if (id === doc0.rootId) return fail('This person is the tree root. Use "Set as tree root" on someone else first.')
   const doc = structuredClone(doc0)
   const gender = doc.people[id].gender
   delete doc.people[id]
@@ -195,7 +199,7 @@ export function deletePerson(doc0: TreeDoc, id: string): Result {
       delete u.order[id]
     }
   }
-  const reach = reachable(doc, doc.meId)
+  const reach = reachable(doc, doc.rootId)
   const lost = Object.values(doc.people).filter((p) => !reach.has(p.id))
   const real = lost.filter((p) => !isPlaceholder(p))
   if (real.length)
@@ -205,3 +209,34 @@ export function deletePerson(doc0: TreeDoc, id: string): Result {
     if (!u.partners.every((p) => doc.people[p])) delete doc.unions[u.id]
   return { doc }
 }
+
+/** People who can be linked to `id` as a spouse: opposite gender, not already their spouse. */
+export function linkCandidates(doc: TreeDoc, id: string): Person[] {
+  const p = doc.people[id]
+  const unions = unionsOf(doc, id)
+  return Object.values(doc.people).filter((q) => q.gender !== p.gender && !unions.some((u) => u.partners.includes(q.id)))
+}
+
+/**
+ * A full sibling whose known birth year contradicts the birth order with `id`
+ * (birth order is the source of truth; this is only a warning). Null if none.
+ */
+export function birthOrderClash(doc: TreeDoc, id: string): Person | null {
+  const person = doc.people[id]
+  const u = parentUnion(doc, id)
+  if (!u || !person.birth) return null
+  return (
+    u.children
+      .map((c) => doc.people[c])
+      .find(
+        (s) =>
+          s.id !== id &&
+          !!s.birth &&
+          ((s.birthOrder < person.birthOrder && s.birth.year > person.birth!.year) ||
+            (s.birthOrder > person.birthOrder && s.birth.year < person.birth!.year)),
+      ) ?? null
+  )
+}
+
+/** Whether `id` has descendants that a collapse toggle could hide. */
+export const canCollapse = (doc: TreeDoc, id: string) => unionsOf(doc, id).some((u) => u.children.length > 0)

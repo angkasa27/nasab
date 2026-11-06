@@ -13,8 +13,8 @@ export function generations(doc: TreeDoc): Map<string, number> {
   const us = Object.fromEntries(ids.map((id) => [id, unionsOf(doc, id)]))
 
   // A Map, not an object: object keys that look like numbers ("80238715") lose insertion order.
-  const gen = new Map([[doc.meId, 0]])
-  const queue = [doc.meId]
+  const gen = new Map([[doc.rootId, 0]])
+  const queue = [doc.rootId]
   const visit = (id: string, g: number) => {
     if (gen.has(id)) return
     gen.set(id, g)

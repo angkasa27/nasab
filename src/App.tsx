@@ -2,7 +2,8 @@ import { useEffect, useMemo, useReducer, useState } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { useTranslation } from 'react-i18next'
 import type { Gender, TreeDoc } from './model/types'
-import { createTree, normalize, type Result } from './model/ops'
+import { createTree, type Result } from './model/ops'
+import { parseTree } from './model/io'
 import { label, relationships } from './model/kinship'
 import { Canvas } from './components/Canvas'
 import { Panel } from './components/Panel'
@@ -29,22 +30,10 @@ function reducer(h: History, a: Action): History {
 function load(): TreeDoc | null {
   try {
     const raw = localStorage.getItem(KEY)
-    return raw ? validDoc(JSON.parse(raw)) : null
+    return raw ? parseTree(raw) : null
   } catch {
     return null
   }
-}
-
-function validDoc(d: unknown): TreeDoc | null {
-  const doc = d as TreeDoc
-  if (!doc || typeof doc !== 'object' || typeof doc.people !== 'object' || typeof doc.unions !== 'object') return null
-  if (typeof doc.meId !== 'string' || !doc.people[doc.meId]) return null
-  const ok =
-    Object.values(doc.people).every((p) => typeof p.id === 'string' && (p.gender === 'male' || p.gender === 'female')) &&
-    Object.values(doc.unions).every(
-      (u) => Array.isArray(u.partners) && u.partners.every((p) => doc.people[p]) && u.children.every((c) => doc.people[c]),
-    )
-  return ok ? normalize(doc) : null
 }
 
 export function App() {
@@ -109,12 +98,7 @@ export function App() {
   }
 
   const importJson = async (file: File) => {
-    let next: TreeDoc | null = null
-    try {
-      next = validDoc(JSON.parse(await file.text()))
-    } catch {
-      /* invalid JSON */
-    }
+    const next = parseTree(await file.text())
     if (!next) return setToast("That file isn't a family tree export.")
     if (!confirm('Replace the current tree with this file? (You can undo.)')) return
     dispatch({ type: 'commit', doc: next })
@@ -144,7 +128,7 @@ export function App() {
             <option key={o.id} value={o.text} />
           ))}
         </datalist>
-        <button onClick={() => focusOn(doc.meId)}>Center on Me</button>
+        <button onClick={() => focusOn(doc.rootId)}>Center on Me</button>
         <button onClick={() => flow.fitView({ duration: 400 })}>Fit all</button>
         <button disabled={!h.past.length} onClick={() => dispatch({ type: 'undo' })}>
           Undo

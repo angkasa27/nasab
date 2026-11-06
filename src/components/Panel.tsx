@@ -21,9 +21,7 @@ export function Panel({ doc, id, rels, apply, onClose, onDeleted }: Props) {
   const name = (pid: string) => doc.people[pid].name ?? 'Unknown'
   const unions = ops.unionsOf(doc, id)
   const [linkTo, setLinkTo] = useState('')
-  const linkable = Object.values(doc.people).filter(
-    (q) => q.gender !== p.gender && !unions.some((u) => u.partners.includes(q.id)),
-  )
+  const linkable = ops.linkCandidates(doc, id)
 
   return (
     <aside className="panel">
@@ -104,9 +102,9 @@ export function Panel({ doc, id, rels, apply, onClose, onDeleted }: Props) {
 
       <h3>Manage</h3>
       <div className="actions">
-        {id !== doc.meId && <button onClick={() => apply(ops.setMe(doc, id))}>Set as me</button>}
+        {id !== doc.rootId && <button onClick={() => apply(ops.setRoot(doc, id))}>Set as tree root</button>}
         <button onClick={() => apply(ops.clearDetails(doc, id))}>Clear details</button>
-        {id !== doc.meId && (
+        {id !== doc.rootId && (
           <button
             className="danger"
             onClick={() => {
@@ -199,16 +197,7 @@ function DateField({ label, value, onSave }: { label: string; value: PartialDate
 
 /** Birth order is the source of truth; warn when known birth years disagree with it. */
 function OrderWarning({ doc, person }: { doc: TreeDoc; person: Person }) {
-  const u = ops.parentUnion(doc, person.id)
-  if (!u || !person.birth) return null
-  const clash = u.children
-    .map((c) => doc.people[c])
-    .filter((s) => s.id !== person.id && s.birth)
-    .find(
-      (s) =>
-        (s.birthOrder < person.birthOrder && s.birth!.year > person.birth!.year) ||
-        (s.birthOrder > person.birthOrder && s.birth!.year < person.birth!.year),
-    )
+  const clash = ops.birthOrderClash(doc, person.id)
   if (!clash) return null
   return (
     <p className="warning">

@@ -36,5 +36,5 @@ export interface Union {
 export interface TreeDoc {
   people: Record<string, Person>
   unions: Record<string, Union>
-  meId: string
+  rootId: string
 }

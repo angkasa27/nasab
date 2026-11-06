@@ -141,12 +141,12 @@ function toRel(doc: TreeDoc, path: Step[]): Rel {
 }
 
 /**
- * Relationship of every person to Me, best first: fewest steps, then fewest
+ * Relationship of every person to `from` (the perspective), best first: fewest steps, then fewest
  * marriages (blood wins). Distinct alternatives at the same distance follow.
  */
-export function relationships(doc: TreeDoc): Record<string, Rel[]> {
-  const paths: Record<string, Step[][]> = { [doc.meId]: [[]] }
-  let frontier = [doc.meId]
+export function relationships(doc: TreeDoc, from = doc.rootId): Record<string, Rel[]> {
+  const paths: Record<string, Step[][]> = { [from]: [[]] }
+  let frontier = [from]
   while (frontier.length) {
     const fresh: Record<string, Step[][]> = {}
     for (const id of frontier)
@@ -158,9 +158,9 @@ export function relationships(doc: TreeDoc): Record<string, Rel[]> {
     Object.assign(paths, fresh)
     frontier = Object.keys(fresh)
   }
-  const out: Record<string, Rel[]> = { [doc.meId]: [{ key: 'me', ctx: doc.people[doc.meId].gender, marriages: 0 }] }
+  const out: Record<string, Rel[]> = { [from]: [{ key: 'me', ctx: doc.people[from].gender, marriages: 0 }] }
   for (const [id, list] of Object.entries(paths)) {
-    if (id === doc.meId) continue
+    if (id === from) continue
     const rels = list.map((p) => toRel(doc, p)).sort((a, b) => a.marriages - b.marriages)
     const seen = new Set<string>()
     out[id] = rels.filter((r) => {

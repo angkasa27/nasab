@@ -153,7 +153,7 @@ export function arrange(doc: TreeDoc, visible: Set<string>, closeness: string[],
       id = pu.partners[0]
     return id
   }
-  for (const id of [doc.meId, ...closeness]) if (visible.has(id) && !claimed.has(id)) block([top(id)])
+  for (const id of [doc.rootId, ...closeness]) if (visible.has(id) && !claimed.has(id)) block([top(id)])
   return x
 }
 
