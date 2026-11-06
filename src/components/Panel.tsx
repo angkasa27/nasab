@@ -65,12 +65,21 @@ export function Panel({ doc, id, rels, apply, onClose, onDeleted }: Props) {
             <span>{name(ops.partnerOf(u, id))}</span>
             <select
               value={u.status}
-              onChange={(e) => apply(ops.setUnionStatus(doc, u.id, e.target.value as 'married' | 'divorced'))}
+              onChange={(e) => apply(ops.editUnion(doc, u.id, { status: e.target.value as 'married' | 'divorced' }))}
             >
               <option value="married">Married</option>
               <option value="divorced">Divorced</option>
             </select>
           </div>
+          <label className="check" title={u.children.length ? 'Children imply dukhul' : undefined}>
+            <input
+              type="checkbox"
+              checked={u.consummated || u.children.length > 0}
+              disabled={u.children.length > 0}
+              onChange={(e) => apply(ops.editUnion(doc, u.id, { consummated: e.target.checked }))}
+            />
+            Consummated (dukhul)
+          </label>
           <div className="actions">
             <button onClick={() => apply(ops.addChild(doc, id, 'male', u.id))}>+ Son</button>
             <button onClick={() => apply(ops.addChild(doc, id, 'female', u.id))}>+ Daughter</button>
@@ -144,11 +153,19 @@ function EditForm({ person, onSave }: { person: Person; onSave: (patch: Partial<
         />
       </label>
       <DateField label="Born" value={person.birth} onSave={(birth) => onSave({ birth })} />
-      <DateField label="Died" value={person.death} onSave={(death) => onSave({ death, ...(death && { deceased: true }) })} />
       <label className="check">
-        <input type="checkbox" checked={person.deceased} onChange={(e) => onSave({ deceased: e.target.checked })} />
+        <input type="checkbox" checked={person.muslim} onChange={(e) => onSave({ muslim: e.target.checked })} />
+        Muslim
+      </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={person.deceased}
+          onChange={(e) => onSave(e.target.checked ? { deceased: true } : { deceased: false, death: null })}
+        />
         Deceased
       </label>
+      {person.deceased && <DateField label="Died (optional)" value={person.death} onSave={(death) => onSave({ death })} />}
     </form>
   )
 }

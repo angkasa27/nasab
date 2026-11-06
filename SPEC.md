@@ -16,6 +16,7 @@ Everything is one JSON document. It autosaves to `localStorage` on every change,
 | `deceased` | boolean | independent of `death`, so it works when the date is unknown |
 | `birthOrder` | number | position among the parents' children (fractional, so items can be inserted between others) |
 | `multipleBirthGroup` | string \| null | twins, triplets or more share a group and one birth-order position |
+| `muslim` | boolean | default true; for faraid (a non-Muslim heir doesn't inherit) |
 
 ### Union (a couple)
 | Field | Type | Notes |
@@ -23,6 +24,7 @@ Everything is one JSON document. It autosaves to `localStorage` on every change,
 | `id` | string | |
 | `partners` | `[personId, personId]` | always one male and one female |
 | `status` | `"married" \| "divorced"` | widowed comes from a partner's `deceased`, it is not stored |
+| `consummated` | boolean | dukhul; default true, implied (and locked) when the couple has children; for mahram rules |
 | `order` | number per partner | 1st wife, 2nd wife… (fractional, like `birthOrder`) |
 | `children` | personId[] | |
 
@@ -42,7 +44,7 @@ Click a node (or tap it on mobile) to open the action menu.
 - **Link existing person as spouse**: pick someone already in the tree (opposite gender), for marriages across branches. This is the only link to an existing person.
 - **Add son / daughter**: asks which union if there are several. If there are none, an Unknown spouse is created first.
 - **Set marriage status**: married or divorced, on a union.
-- **Edit**: name, dates, deceased.
+- **Edit**: name, birth date, Muslim, deceased. The death date (optional) appears once Deceased is ticked; unticking clears it.
 - **Clear details**: turns the person back into an Unknown placeholder and keeps the structure.
 - **Delete**: removes the person and their links. Blocked, with an explanation, if it would split the tree into disconnected parts.
 - **Set as me**.
@@ -72,6 +74,10 @@ Click a node (or tap it on mobile) to open the action menu.
   - Anything else shows as "Relative".
 - **Divorce**: the spouse becomes "Ex-wife/Ex-husband", and relatives through them get the "former" prefix (for example "former father-in-law"). Children stay "Son/Daughter", since blood wins.
 - **i18n**: react-i18next with English JSON files. Keys keep the older/younger distinction even when English doesn't (`uncle.older`, `uncle.younger`), so Indonesian (Pakde/Om, Bude/Tante…) can be added later without changing the data.
+
+## Next: mahram and waris
+
+Planned. The data is being prepared first (`muslim`, `consummated`). Still open: death order when dates are unknown, which rules to follow (a madhhab or KHI), and estate/debt/wasiyyah inputs. Radha'ah (milk kinship) is skipped for now.
 
 ## Out of v1
 

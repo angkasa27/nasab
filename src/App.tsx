@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useState } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { useTranslation } from 'react-i18next'
 import type { Gender, TreeDoc } from './model/types'
-import { createTree, type Result } from './model/ops'
+import { createTree, normalize, type Result } from './model/ops'
 import { label, relationships } from './model/kinship'
 import { Canvas } from './components/Canvas'
 import { Panel } from './components/Panel'
@@ -44,7 +44,7 @@ function validDoc(d: unknown): TreeDoc | null {
     Object.values(doc.unions).every(
       (u) => Array.isArray(u.partners) && u.partners.every((p) => doc.people[p]) && u.children.every((c) => doc.people[c]),
     )
-  return ok ? doc : null
+  return ok ? normalize(doc) : null
 }
 
 export function App() {

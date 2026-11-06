@@ -104,6 +104,20 @@ describe('ops', () => {
   })
 })
 
+describe('family data for mahram/waris', () => {
+  it('defaults: Muslim, consummated; older saves are filled in', () => {
+    const { doc, ids } = family()
+    expect(doc.people[ids.me].muslim).toBe(true)
+    expect(ops.unionsOf(doc, ids.me)[0].consummated).toBe(true)
+    const old = structuredClone(doc) as unknown as { people: Record<string, Record<string, unknown>>; unions: Record<string, Record<string, unknown>> }
+    delete old.people[ids.me].muslim
+    for (const u of Object.values(old.unions)) delete u.consummated
+    const fixed = ops.normalize(old as unknown as typeof doc)
+    expect(fixed.people[ids.me].muslim).toBe(true)
+    expect(Object.values(fixed.unions).every((u) => u.consummated)).toBe(true)
+  })
+})
+
 describe('kinship', () => {
   it('labels the core family', () => {
     const { doc, ids } = family()
@@ -162,7 +176,7 @@ describe('kinship', () => {
     expect(rels.map((r) => label(i18next.t as never, r))).toContain("Wife's aunt")
 
     const u = ops.unionsOf(b.doc, ids.me)[0]
-    b.do(null, (d) => ops.setUnionStatus(d, u.id, 'divorced'))
+    b.do(null, (d) => ops.editUnion(d, u.id, { status: 'divorced' }))
     expect(labelOf(b.doc, ids.wife)).toBe('Ex-wife')
     expect(labelOf(b.doc, ids.wifeFather)).toBe('Former father-in-law')
     expect(labelOf(b.doc, ids.son)).toBe('Son')

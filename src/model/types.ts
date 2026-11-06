@@ -17,6 +17,8 @@ export interface Person {
   birthOrder: number
   /** Twins, triplets or more share a group id and the same birthOrder. */
   multipleBirthGroup: string | null
+  /** For faraid: a non-Muslim heir doesn't inherit. */
+  muslim: boolean
 }
 
 export interface Union {
@@ -24,6 +26,8 @@ export interface Union {
   /** Always [male, female]. */
   partners: [string, string]
   status: 'married' | 'divorced'
+  /** Dukhul (ba'da dukhul). Matters for mahram rules, e.g. a stepdaughter. Implied by children. */
+  consummated: boolean
   /** Spouse order per partner: 1 = first spouse, 2 = second… */
   order: Record<string, number>
   children: string[]

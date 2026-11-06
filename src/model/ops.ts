@@ -28,6 +28,7 @@ const newPerson = (gender: Gender, birthOrder = 0): Person => ({
   deceased: false,
   birthOrder,
   multipleBirthGroup: null,
+  muslim: true,
 })
 
 function add(doc: TreeDoc, p: Person) {
@@ -42,6 +43,7 @@ function makeUnion(doc: TreeDoc, a: Person, b: Person): Union {
     id: uid(),
     partners: [m.id, f.id],
     status: 'married',
+    consummated: true,
     order: { [m.id]: next(m.id), [f.id]: next(f.id) },
     children: [],
   }
@@ -130,7 +132,7 @@ export function addChild(doc0: TreeDoc, id: string, gender: Gender, unionId?: st
 export function editPerson(
   doc0: TreeDoc,
   id: string,
-  patch: Partial<Pick<Person, 'name' | 'birth' | 'death' | 'deceased'>>,
+  patch: Partial<Pick<Person, 'name' | 'birth' | 'death' | 'deceased' | 'muslim'>>,
 ): Result {
   const doc = structuredClone(doc0)
   Object.assign(doc.people[id], patch)
@@ -138,16 +140,23 @@ export function editPerson(
 }
 
 export const clearDetails = (doc: TreeDoc, id: string) =>
-  editPerson(doc, id, { name: null, birth: null, death: null, deceased: false })
+  editPerson(doc, id, { name: null, birth: null, death: null, deceased: false, muslim: true })
 
 export function setMe(doc0: TreeDoc, id: string): Result {
   return { doc: { ...structuredClone(doc0), meId: id } }
 }
 
-export function setUnionStatus(doc0: TreeDoc, unionId: string, status: Union['status']): Result {
+export function editUnion(doc0: TreeDoc, unionId: string, patch: Partial<Pick<Union, 'status' | 'consummated'>>): Result {
   const doc = structuredClone(doc0)
-  doc.unions[unionId].status = status
+  Object.assign(doc.unions[unionId], patch)
   return { doc }
+}
+
+/** Fills fields added after a tree was saved, so older saves and imports keep working. */
+export function normalize(doc: TreeDoc): TreeDoc {
+  for (const p of Object.values(doc.people)) p.muslim ??= true
+  for (const u of Object.values(doc.unions)) u.consummated ??= true
+  return doc
 }
 
 /** Everyone connected to `start` through unions (partners and children). */
