@@ -1,0 +1,198 @@
+import type { Gender, Person, TreeDoc, Union } from './types'
+
+export type Result = { doc: TreeDoc; focus?: string } | { error: string }
+
+const uid = () => crypto.randomUUID().slice(0, 8)
+const fail = (error: string): Result => ({ error })
+
+export const opposite = (g: Gender): Gender => (g === 'male' ? 'female' : 'male')
+
+export const isPlaceholder = (p: Person) => !p.name && !p.birth && !p.death && !p.deceased
+
+export const parentUnion = (doc: TreeDoc, id: string) =>
+  Object.values(doc.unions).find((u) => u.children.includes(id))
+
+export const unionsOf = (doc: TreeDoc, id: string) =>
+  Object.values(doc.unions)
+    .filter((u) => u.partners.includes(id))
+    .sort((a, b) => a.order[id] - b.order[id])
+
+export const partnerOf = (u: Union, id: string) => (u.partners[0] === id ? u.partners[1] : u.partners[0])
+
+const newPerson = (gender: Gender, birthOrder = 0): Person => ({
+  id: uid(),
+  name: null,
+  gender,
+  birth: null,
+  death: null,
+  deceased: false,
+  birthOrder,
+  multipleBirthGroup: null,
+})
+
+function add(doc: TreeDoc, p: Person) {
+  doc.people[p.id] = p
+  return p
+}
+
+function makeUnion(doc: TreeDoc, a: Person, b: Person): Union {
+  const [m, f] = a.gender === 'male' ? [a, b] : [b, a]
+  const next = (id: string) => Math.max(0, ...unionsOf(doc, id).map((u) => u.order[id])) + 1
+  const u: Union = {
+    id: uid(),
+    partners: [m.id, f.id],
+    status: 'married',
+    order: { [m.id]: next(m.id), [f.id]: next(f.id) },
+    children: [],
+  }
+  doc.unions[u.id] = u
+  return u
+}
+
+/** Parent union of `id`, creating Unknown placeholder parents if missing. */
+function ensureParents(doc: TreeDoc, id: string): Union {
+  const existing = parentUnion(doc, id)
+  if (existing) return existing
+  const u = makeUnion(doc, add(doc, newPerson('male')), add(doc, newPerson('female')))
+  u.children.push(id)
+  return u
+}
+
+export function createTree(name: string | null, gender: Gender): TreeDoc {
+  const me = { ...newPerson(gender), name }
+  return { people: { [me.id]: me }, unions: {}, meId: me.id }
+}
+
+/** Ensures both parents exist and focuses the requested one. */
+export function addParent(doc0: TreeDoc, id: string, gender: Gender): Result {
+  const doc = structuredClone(doc0)
+  const u = ensureParents(doc, id)
+  const parent = u.partners.find((p) => doc.people[p].gender === gender)!
+  return { doc, focus: parent }
+}
+
+export function addSibling(doc0: TreeDoc, id: string, gender: Gender, where: 'older' | 'younger' | 'twin'): Result {
+  const doc = structuredClone(doc0)
+  const u = ensureParents(doc, id)
+  const self = doc.people[id]
+  const orders = u.children.map((c) => doc.people[c].birthOrder)
+  let birthOrder: number
+  let group: string | null = null
+  if (where === 'twin') {
+    birthOrder = self.birthOrder
+    group = self.multipleBirthGroup ??= uid()
+  } else if (where === 'older') {
+    const prev = Math.max(...orders.filter((o) => o < self.birthOrder))
+    birthOrder = Number.isFinite(prev) ? (prev + self.birthOrder) / 2 : self.birthOrder - 1
+  } else {
+    const next = Math.min(...orders.filter((o) => o > self.birthOrder))
+    birthOrder = Number.isFinite(next) ? (next + self.birthOrder) / 2 : self.birthOrder + 1
+  }
+  const s = add(doc, { ...newPerson(gender, birthOrder), multipleBirthGroup: group })
+  u.children.push(s.id)
+  return { doc, focus: s.id }
+}
+
+export function addSpouse(doc0: TreeDoc, id: string): Result {
+  const doc = structuredClone(doc0)
+  const self = doc.people[id]
+  const s = add(doc, newPerson(opposite(self.gender)))
+  makeUnion(doc, self, s)
+  return { doc, focus: s.id }
+}
+
+export function linkSpouse(doc0: TreeDoc, a: string, b: string): Result {
+  const pa = doc0.people[a]
+  const pb = doc0.people[b]
+  if (!pa || !pb || a === b) return fail('Pick another person.')
+  if (pa.gender === pb.gender) return fail('A spouse must be the opposite gender.')
+  if (unionsOf(doc0, a).some((u) => u.partners.includes(b))) return fail('They are already spouses.')
+  const ua = parentUnion(doc0, a)
+  const ub = parentUnion(doc0, b)
+  if (ua && ua === ub) return fail("Siblings can't be linked as spouses.")
+  if (ua?.partners.includes(b) || ub?.partners.includes(a)) return fail("A parent and child can't be linked as spouses.")
+  const doc = structuredClone(doc0)
+  makeUnion(doc, doc.people[a], doc.people[b])
+  return { doc, focus: b }
+}
+
+/** Adds a child to `unionId`, or to a new union with an Unknown spouse if the person has none. */
+export function addChild(doc0: TreeDoc, id: string, gender: Gender, unionId?: string): Result {
+  const doc = structuredClone(doc0)
+  let u = unionId ? doc.unions[unionId] : unionsOf(doc, id)[0]
+  if (!u) u = makeUnion(doc, doc.people[id], add(doc, newPerson(opposite(doc.people[id].gender))))
+  const birthOrder = Math.max(0, ...u.children.map((c) => doc.people[c].birthOrder)) + 1
+  const c = add(doc, newPerson(gender, birthOrder))
+  u.children.push(c.id)
+  return { doc, focus: c.id }
+}
+
+export function editPerson(
+  doc0: TreeDoc,
+  id: string,
+  patch: Partial<Pick<Person, 'name' | 'birth' | 'death' | 'deceased'>>,
+): Result {
+  const doc = structuredClone(doc0)
+  Object.assign(doc.people[id], patch)
+  return { doc }
+}
+
+export const clearDetails = (doc: TreeDoc, id: string) =>
+  editPerson(doc, id, { name: null, birth: null, death: null, deceased: false })
+
+export function setMe(doc0: TreeDoc, id: string): Result {
+  return { doc: { ...structuredClone(doc0), meId: id } }
+}
+
+export function setUnionStatus(doc0: TreeDoc, unionId: string, status: Union['status']): Result {
+  const doc = structuredClone(doc0)
+  doc.unions[unionId].status = status
+  return { doc }
+}
+
+/** Everyone connected to `start` through unions (partners and children). */
+export function reachable(doc: TreeDoc, start: string): Set<string> {
+  const byPerson: Record<string, Union[]> = {}
+  for (const u of Object.values(doc.unions))
+    for (const p of [...u.partners, ...u.children]) (byPerson[p] ??= []).push(u)
+  const seen = new Set([start])
+  const queue = [start]
+  while (queue.length) {
+    for (const u of byPerson[queue.shift()!] ?? [])
+      for (const p of [...u.partners, ...u.children])
+        if (!seen.has(p) && doc.people[p]) {
+          seen.add(p)
+          queue.push(p)
+        }
+  }
+  return seen
+}
+
+export function deletePerson(doc0: TreeDoc, id: string): Result {
+  if (id === doc0.meId) return fail("You can't delete Me. Use \"Set as me\" on someone else first.")
+  const doc = structuredClone(doc0)
+  const gender = doc.people[id].gender
+  delete doc.people[id]
+  for (const u of Object.values(doc.unions)) {
+    u.children = u.children.filter((c) => c !== id)
+    if (!u.partners.includes(id)) continue
+    if (u.children.length === 0) {
+      delete doc.unions[u.id]
+    } else {
+      // Children keep their parent slot: the deleted partner becomes Unknown.
+      const ph = add(doc, newPerson(gender))
+      u.partners = u.partners.map((p) => (p === id ? ph.id : p)) as Union['partners']
+      u.order[ph.id] = 1
+      delete u.order[id]
+    }
+  }
+  const reach = reachable(doc, doc.meId)
+  const lost = Object.values(doc.people).filter((p) => !reach.has(p.id))
+  const real = lost.filter((p) => !isPlaceholder(p))
+  if (real.length)
+    return fail(`Can't delete: ${real.length} other ${real.length === 1 ? 'person' : 'people'} would be cut off from the tree.`)
+  for (const p of lost) delete doc.people[p.id]
+  for (const u of Object.values(doc.unions))
+    if (!u.partners.every((p) => doc.people[p])) delete doc.unions[u.id]
+  return { doc }
+}
