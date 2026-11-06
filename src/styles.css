@@ -272,6 +272,8 @@ button { font: inherit; color: inherit; }
 .ui-toast[data-starting-style], .ui-toast[data-ending-style] { opacity: 0; transform: translateY(12px) scale(0.98); }
 .ui-toast-content { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 16px; font-size: 14px; line-height: 1.4; }
 .ui-toast-content > :first-child { flex: 1; margin: 8px 0; }
+.ui-toast-action { font: inherit; font-weight: 600; min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: rgb(255 255 255 / 0.12); color: inherit; cursor: pointer; }
+.ui-toast-action:hover { background: rgb(255 255 255 / 0.2); }
 .ui-toast .ui-button.icon { color: inherit; opacity: 0.7; }
 .ui-toast .ui-button.icon:hover { background: rgb(255 255 255 / 0.1); opacity: 1; }
 
@@ -359,15 +361,6 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .card.deceased .avatar { filter: grayscale(0.85); opacity: 0.75; }
 .card .ui-button.card-edit { position: absolute; top: 6px; right: 6px; width: 26px; min-height: 26px; border-radius: 8px; background: var(--surface); border-color: var(--line); }
 .card.selected .info { padding-right: 18px; }
-.card .ui-button.collapse {
-  position: absolute; right: 10px; bottom: -11px;
-  width: 22px; min-height: 22px; border-radius: 50%;
-  background: var(--surface); border: 1px solid var(--line-strong); z-index: 2;
-  opacity: 0; transition: opacity 0.12s;
-}
-.card:hover .collapse, .card.selected .collapse, .card .collapse.collapsed, .card .collapse:focus-visible { opacity: 1; }
-.card .collapse:hover:not([data-disabled]) { background: var(--surface); border-color: var(--muted); }
-.card .collapse.collapsed, .card .collapse.collapsed:hover:not([data-disabled]) { background: var(--text); color: var(--surface); border-color: var(--text); }
 .card .react-flow__handle, .union .react-flow__handle { opacity: 0; pointer-events: none; }
 
 /* + buttons around the selected card */
@@ -387,7 +380,30 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .badge.warn { color: var(--warn); }
 .badge.muted { color: var(--faint); }
 .badge.accent { color: var(--surface); background: var(--accent); border-color: var(--accent); font-variant-numeric: tabular-nums; }
-.union { width: 10px; height: 10px; border-radius: 50%; background: var(--bond); box-shadow: 0 0 0 3px var(--bg); }
+.union { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--bond); box-shadow: 0 0 0 3px var(--bg); }
+/* The fold toggle: always visible on couples with children (a 20px button with a chevron), 28px hit area. */
+.union-toggle {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: transparent; color: #fff; cursor: pointer;
+}
+.union-toggle::before {
+  content: ''; position: absolute; inset: 4px; border-radius: 50%;
+  background: var(--bond); box-shadow: 0 0 0 3px var(--bg);
+  transition: inset 0.15s var(--ease), background 0.15s;
+}
+.union-toggle > * { position: relative; }
+.union-toggle:hover::before, .union-toggle:focus-visible::before { inset: 2px; background: color-mix(in srgb, var(--bond) 80%, #000); }
+.union.collapsed .union-toggle { width: auto; min-width: 28px; }
+.union.collapsed .union-toggle::before { display: none; }
+.union-count {
+  padding: 1px 7px; border-radius: 999px;
+  background: var(--text); color: var(--surface);
+  font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.union-toggle:hover .union-count { background: var(--accent); }
 
 .react-flow__edge-path { stroke: var(--line-strong); stroke-width: 1.5; }
 .react-flow__edge.partner .react-flow__edge-path { stroke: var(--bond); stroke-width: 2; }
@@ -412,6 +428,9 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .field-label { font-size: 13px; font-weight: 500; color: var(--muted); }
 .date { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; min-width: 0; }
 .date legend { padding: 0 0 6px; }
+.date.invalid .ui-input { border-color: var(--danger); }
+.date.invalid .ui-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent); }
+.field-error { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--danger); }
 .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .spouse { padding: 10px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .spouse + .spouse { border-top: 1px dashed var(--line); }
@@ -421,6 +440,8 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .spouse .ui-checkbox { padding-left: 22px; font-size: 13px; }
 .link-name { flex: 1; min-width: 0; justify-content: flex-start; padding: 0 6px; font-weight: 600; }
 .link-name, .link-name * { overflow: hidden; text-overflow: ellipsis; }
+.delete-person { width: 100%; margin-top: 20px; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 25%, var(--line)); }
+.delete-person:hover:not([data-disabled]) { background: color-mix(in srgb, var(--danger) 7%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
 .warning { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }
 .warning svg { margin-top: 1px; }
 

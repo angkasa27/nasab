@@ -5,6 +5,8 @@ import { generations } from './generations'
 export const CARD = { w: 200, h: 72 }
 const DOT = 10
 const GAP = 56
+/** Between spouses in one household: room for the marriage dot (a button) and the + buttons. */
+export const SPOUSE_GAP = 120
 const ROW = CARD.h + 110
 const LANE = 12
 
@@ -29,22 +31,21 @@ export interface Layout {
   edges: LayoutEdge[]
 }
 
-/** Descendants of collapsed people, plus their married-in spouses. */
+/** Who disappears when these couples (union ids) are collapsed: their children, everyone below, and spouses who married in. */
 export function hiddenBy(doc: TreeDoc, collapsed: Set<string>): Set<string> {
   const hidden = new Set<string>()
-  const hideBelow = (id: string) => {
-    for (const u of unionsOf(doc, id))
-      for (const c of u.children) {
-        if (hidden.has(c)) continue
-        hidden.add(c)
-        for (const cu of unionsOf(doc, c)) {
-          const sp = cu.partners.find((p) => p !== c)!
-          if (!parentUnion(doc, sp)) hidden.add(sp)
-        }
-        hideBelow(c)
+  const hideKids = (u: TreeDoc['unions'][string]) => {
+    for (const c of u.children) {
+      if (hidden.has(c)) continue
+      hidden.add(c)
+      for (const cu of unionsOf(doc, c)) {
+        const sp = partnerOf(cu, c)
+        if (!parentUnion(doc, sp)) hidden.add(sp)
+        hideKids(cu)
       }
+    }
   }
-  collapsed.forEach(hideBelow)
+  collapsed.forEach((id) => doc.unions[id] && hideKids(doc.unions[id]))
   return hidden
 }
 
@@ -128,16 +129,17 @@ export function arrange(doc: TreeDoc, visible: Set<string>, closeness: string[],
     kids.forEach((ks, i) => subs[i].push(...block(ks)))
 
     const step = CARD.w + GAP
+    const spouseStep = CARD.w + SPOUSE_GAP
     const placed = (i: number) => kids[i].filter((k) => k in x)
     const want = (i: number) => {
-      if (placed(i).length) return mid(placed(i)) + (i === 1 && !placed(0).length ? step / 2 : 0) - CARD.w / 2
-      if (i === 0 && members.length > 1 && placed(1).length) return mid(placed(1)) - step / 2 - CARD.w / 2
+      if (placed(i).length) return mid(placed(i)) + (i === 1 && !placed(0).length ? spouseStep / 2 : 0) - CARD.w / 2
+      if (i === 0 && members.length > 1 && placed(1).length) return mid(placed(1)) - spouseStep / 2 - CARD.w / 2
       return -Infinity
     }
     let prev = (next.get(row(lead)) ?? -Infinity) - step
     members.forEach((m, i) => {
       const w = want(i)
-      let at = Math.max(w, prev + step)
+      let at = Math.max(w, prev + (i === 0 ? step : spouseStep))
       if (!Number.isFinite(at)) at = 0
       // Pushed right of where it wants to be: move this and later families along.
       if (Number.isFinite(w) && at > w) for (let j = i; j < members.length; j++) shift(subs[j], at - w)

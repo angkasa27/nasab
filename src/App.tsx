@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { useTranslation } from 'react-i18next'
 import type { Gender, TreeDoc } from './model/types'
+import * as ops from './model/ops'
 import { createTree, type Result } from './model/ops'
 import { parseTree } from './model/io'
 import { LANGUAGES, setLanguage, type Language } from './i18n'
@@ -108,10 +109,17 @@ export function App() {
     document.title = t('app.title')
   }, [t, i18n.language])
 
+  // The Delete key needs the latest selection and delete function; the listener reads them from here.
+  const deleteKey = useRef<() => void>(() => {})
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
       if (e.target instanceof HTMLInputElement) return
+      // Delete/Backspace removes the selected card, but only while the tree has focus (not a panel or menu).
+      if ((e.key === 'Delete' || e.key === 'Backspace') && (e.target === document.body || (e.target as Element).closest('.react-flow'))) {
+        e.preventDefault()
+        return deleteKey.current()
+      }
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
       e.preventDefault()
       dispatch({ type: e.shiftKey ? 'redo' : 'undo' })
     }
@@ -218,6 +226,19 @@ export function App() {
     }
   }
 
+  /** Deletes a person right away; the toast offers Undo instead of asking first. */
+  const remove = (id: string) => {
+    const r = ops.deletePerson(doc, id)
+    if ('error' in r) return setToast(t(r.error, r.params))
+    dispatch({ type: 'commit', doc: r.doc })
+    setSelected(null)
+    setEditing(false)
+    toast(t('app.deleted', { name: nameOf(id) }), t('close'), { label: t('app.undo'), onClick: () => dispatch({ type: 'undo' }) })
+  }
+  deleteKey.current = () => {
+    if (mode === 'build' && selected && doc.people[selected] && selected !== doc.rootId) remove(selected)
+  }
+
   const focusOn = (id: string) => {
     setSelected(id)
     flow.fitView({ nodes: [{ id }], maxZoom: 1.2, duration: 400 })
@@ -265,10 +286,7 @@ export function App() {
       onViewFrom={(id) => setSavedPerspective(id)}
       onSelect={focusOn}
       onClose={() => setEditing(false)}
-      onDeleted={() => {
-        setSelected(null)
-        setEditing(false)
-      }}
+      onDelete={remove}
     />
   ) : null
   // Keep showing the last content while the sheet animates closed.

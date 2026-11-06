@@ -1,5 +1,6 @@
 import type { TreeDoc } from './types'
 import { normalize } from './ops'
+import { isDateShape } from './dates'
 
 /**
  * Validates a parsed tree (from localStorage or an imported file) and fills in
@@ -12,7 +13,15 @@ export function parseDoc(d: unknown): TreeDoc | null {
   const doc = normalize(raw as TreeDoc)
   if (typeof doc.rootId !== 'string' || !doc.people[doc.rootId]) return null
   const ok =
-    Object.values(doc.people).every((p) => typeof p.id === 'string' && (p.gender === 'male' || p.gender === 'female')) &&
+    Object.values(doc.people).every(
+      (p) =>
+        typeof p.id === 'string' &&
+        (p.gender === 'male' || p.gender === 'female') &&
+        (p.name === null || typeof p.name === 'string') &&
+        typeof p.deceased === 'boolean' &&
+        isDateShape(p.birth) &&
+        isDateShape(p.death),
+    ) &&
     Object.values(doc.unions).every(
       (u) =>
         Array.isArray(u.partners) &&

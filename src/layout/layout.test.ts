@@ -86,10 +86,25 @@ describe('layout', () => {
     expect(side(u[1].id)).toBe(false) // Sawdah has Khadijah in between → bracket
   })
 
-  it('collapsing hides descendants but keeps the spouse', () => {
+  it('collapsing a couple hides their descendants but keeps the couple', () => {
     const { doc, ids } = family()
-    const shown = layout(doc, new Set([ids.me])).people.map((p) => p.id)
+    const couple = Object.values(doc.unions).find((u) => u.partners.includes(ids.me) && u.partners.includes(ids.wife))!
+    const shown = layout(doc, new Set([couple.id])).people.map((p) => p.id)
     expect(shown).not.toContain(ids.son)
+    expect(shown).toContain(ids.me)
     expect(shown).toContain(ids.wife)
+  })
+
+  it('collapsing one marriage keeps the children of another', () => {
+    const { doc: d0, ids } = family()
+    const first = Object.values(d0.unions).find((u) => u.partners.includes(ids.me) && u.partners.includes(ids.wife))!
+    const r1 = ops.addSpouse(d0, ids.me)
+    if (!('doc' in r1)) throw new Error('addSpouse failed')
+    const second = ops.unionsOf(r1.doc, ids.me).find((u) => u.id !== first.id)!
+    const r2 = ops.addChild(r1.doc, ids.me, 'female', second.id)
+    if (!('doc' in r2)) throw new Error('addChild failed')
+    const shown = layout(r2.doc, new Set([first.id])).people.map((p) => p.id)
+    expect(shown).not.toContain(ids.son)
+    expect(shown).toContain(r2.focus)
   })
 })

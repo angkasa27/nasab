@@ -239,5 +239,3 @@ export function birthOrderClash(doc: TreeDoc, id: string): Person | null {
   )
 }
 
-/** Whether `id` has descendants that a collapse toggle could hide. */
-export const canCollapse = (doc: TreeDoc, id: string) => unionsOf(doc, id).some((u) => u.children.length > 0)

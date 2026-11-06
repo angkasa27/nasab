@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarHeart, CalendarX2, Crown, Eraser, Eye, Heart, MoreHorizontal, Trash2, TriangleAlert, User, X } from 'lucide-react'
 import type { PartialDate, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { label, type Rel } from '../model/kinship'
+import { checkLifeOrder, parseDate, type DateError } from '../model/dates'
 import { Avatar } from './Canvas'
-import { Button, Checkbox, Confirm, IconButton, Input, Menu, MenuItem, MenuSeparator, Select, SheetTitle, Switch } from './ui'
+import { Button, Checkbox, IconButton, Input, Menu, MenuItem, Select, SheetTitle, Switch } from './ui'
 
 interface Props {
   doc: TreeDoc
@@ -16,16 +17,16 @@ interface Props {
   onViewFrom: (id: string) => void
   onSelect: (id: string) => void
   onClose: () => void
-  onDeleted: () => void
+  /** Deletes the person (with an undo toast); App owns it so the Delete key can do the same. */
+  onDelete: (id: string) => void
 }
 
 /** Details of one person. Adding relatives happens on the canvas, with the + buttons around the card. */
-export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, onClose, onDeleted }: Props) {
+export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, onClose, onDelete }: Props) {
   const { t } = useTranslation()
   const p = doc.people[id]
   const name = (pid: string) => doc.people[pid].name ?? t('unknown')
   const unions = ops.unionsOf(doc, id)
-  const [confirmDelete, setConfirmDelete] = useState(false)
 
   return (
     <div className="panel">
@@ -49,14 +50,6 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
           <MenuItem icon={<Eraser size={16} />} onClick={() => apply(ops.clearDetails(doc, id))}>
             {t('panel.clearDetails')}
           </MenuItem>
-          {id !== doc.rootId && (
-            <>
-              <MenuSeparator />
-              <MenuItem danger icon={<Trash2 size={16} />} onClick={() => setConfirmDelete(true)}>
-                {t('panel.delete')}
-              </MenuItem>
-            </>
-          )}
         </Menu>
         <IconButton label={t('close')} onClick={onClose}>
           <X size={18} />
@@ -108,20 +101,12 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
           })}
         </section>
       )}
-      <Confirm
-        open={confirmDelete}
-        danger
-        title={t('panel.deleteConfirm', { name: name(id) })}
-        description={t('panel.deleteHint')}
-        confirmLabel={t('panel.delete')}
-        cancelLabel={t('cancel')}
-        onConfirm={() => {
-          const r = ops.deletePerson(doc, id)
-          apply(r)
-          if ('doc' in r) onDeleted()
-        }}
-        onClose={() => setConfirmDelete(false)}
-      />
+      {id !== doc.rootId && (
+        <Button className="delete-person" onClick={() => onDelete(id)}>
+          <Trash2 size={16} />
+          {t('panel.delete')}
+        </Button>
+      )}
     </div>
   )
 }
@@ -158,7 +143,13 @@ function EditForm({ person, onSave }: { person: Person; onSave: (patch: Partial<
             }}
           />
       </label>
-      <DateField icon={<CalendarHeart size={16} />} label={t('panel.born')} value={person.birth} onSave={(birth) => onSave({ birth })} />
+      <DateField
+        icon={<CalendarHeart size={16} />}
+        label={t('panel.born')}
+        value={person.birth}
+        check={(birth) => checkLifeOrder('birth', birth, person.death)}
+        onSave={(birth) => onSave({ birth })}
+      />
       <div className="toggles">
         <Switch checked={person.deceased} onChange={(on) => onSave(on ? { deceased: true } : { deceased: false, death: null })}>
           {t('panel.deceased')}
@@ -168,37 +159,61 @@ function EditForm({ person, onSave }: { person: Person; onSave: (patch: Partial<
         </Switch>
       </div>
       {person.deceased && (
-        <DateField icon={<CalendarX2 size={16} />} label={t('panel.died')} value={person.death} onSave={(death) => onSave({ death })} />
+        <DateField
+          icon={<CalendarX2 size={16} />}
+          label={t('panel.died')}
+          value={person.death}
+          check={(death) => checkLifeOrder('death', death, person.birth)}
+          onSave={(death) => onSave({ death })}
+        />
       )}
     </form>
   )
 }
 
-const num = (v: string, min: number, max: number) => {
-  const n = Number(v)
-  return v && Number.isInteger(n) && n >= min && n <= max ? n : undefined
+/** Keeps only digits as you type, so negatives and letters can't be entered. */
+const digitsOnly = (e: React.FormEvent<HTMLInputElement>) => {
+  const el = e.currentTarget
+  const clean = el.value.replace(/\D/g, '')
+  if (clean !== el.value) el.value = clean
 }
 
-function DateField({ icon, label, value, onSave }: { icon: React.ReactNode; label: string; value: PartialDate | null; onSave: (d: PartialDate | null) => void }) {
+function DateField({ icon, label, value, check, onSave }: {
+  icon: React.ReactNode
+  label: string
+  value: PartialDate | null
+  /** Extra rule against the person's other date (death not before birth). */
+  check: (d: PartialDate | null) => DateError | null
+  onSave: (d: PartialDate | null) => void
+}) {
   const { t } = useTranslation()
   const part = (key: string) => t('panel.dateFieldPart', { field: label, part: t(key).toLowerCase() })
   const ref = useRef<HTMLFieldSetElement>(null)
+  const errorId = useId()
+  const [error, setError] = useState<DateError | null>(null)
+  useEffect(() => setError(null), [value?.year, value?.month, value?.day]) // undo/redo replaced the date
   useSync(ref, [value?.year, value?.month, value?.day].map((v) => (v ? String(v) : '')))
   const save = (e: React.FocusEvent<HTMLFieldSetElement>) => {
     if (e.currentTarget.contains(e.relatedTarget)) return // still inside this date
     const [y, m, d] = Array.from(e.currentTarget.querySelectorAll('input')).map((i) => i.value)
-    const year = num(y, 1, 3000)
-    const next = year ? { year, month: num(m, 1, 12), day: num(d, 1, 31) } : null
-    if (next && !next.month) delete next.month
-    if (next && (!next.month || !next.day)) delete next.day
-    if (JSON.stringify(next) !== JSON.stringify(value)) onSave(next)
+    const parsed = parseDate(y, m, d)
+    const problem = 'error' in parsed ? parsed : check(parsed.date)
+    setError(problem)
+    if (problem || !('date' in parsed)) return // keep what was typed so it can be fixed; save nothing
+    if (JSON.stringify(parsed.date) !== JSON.stringify(value)) onSave(parsed.date)
   }
+  const input = { inputMode: 'numeric' as const, onInput: digitsOnly, 'aria-invalid': !!error, 'aria-describedby': error ? errorId : undefined }
   return (
-    <fieldset className="date" ref={ref} onBlur={save}>
+    <fieldset className={`date ${error ? 'invalid' : ''}`} ref={ref} onBlur={save}>
       <legend className="field-label">{label}</legend>
-      <Input icon={icon} inputMode="numeric" placeholder={t('panel.yearHint')} defaultValue={value?.year ?? ''} aria-label={part('panel.year')} />
-      <Input inputMode="numeric" placeholder={t('panel.monthHint')} defaultValue={value?.month ?? ''} aria-label={part('panel.month')} />
-      <Input inputMode="numeric" placeholder={t('panel.dayHint')} defaultValue={value?.day ?? ''} aria-label={part('panel.day')} />
+      <Input icon={icon} {...input} maxLength={4} placeholder={t('panel.yearHint')} defaultValue={value?.year ?? ''} aria-label={part('panel.year')} />
+      <Input {...input} maxLength={2} placeholder={t('panel.monthHint')} defaultValue={value?.month ?? ''} aria-label={part('panel.month')} />
+      <Input {...input} maxLength={2} placeholder={t('panel.dayHint')} defaultValue={value?.day ?? ''} aria-label={part('panel.day')} />
+      {error && (
+        <p className="field-error" id={errorId} role="alert">
+          {t(error.error, error.params)}
+        </p>
+      )}
     </fieldset>
   )
 }

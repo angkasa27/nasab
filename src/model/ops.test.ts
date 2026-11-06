@@ -124,11 +124,6 @@ describe('helpers the UI shows', () => {
     expect(ops.birthOrderClash(b.doc, b.ids.me)).toBeNull()
   })
 
-  it('knows who can be collapsed', () => {
-    const { doc, ids } = family()
-    expect(ops.canCollapse(doc, ids.me)).toBe(true) // has a son
-    expect(ops.canCollapse(doc, ids.son)).toBe(false)
-  })
 })
 
 describe('family data for mahram and waris', () => {

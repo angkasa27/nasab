@@ -15,13 +15,13 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react'
-import { ChevronDown, ChevronUp, LocateFixed, Pencil, Plus, User } from 'lucide-react'
+import { ChevronUp, LocateFixed, Pencil, Plus, User } from 'lucide-react'
 import type { Gender, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { useTranslation } from 'react-i18next'
-import { CARD, layout } from '../layout/layout'
+import { CARD, hiddenBy, layout } from '../layout/layout'
 import { Badge, type BadgeInfo } from './Badge'
-import { IconButton, Menu, MenuChip, MenuGroup, MenuItem } from './ui'
+import { IconButton, Menu, MenuChip, MenuGroup, MenuItem, Tip } from './ui'
 
 /** What a selected card needs to add relatives around itself. */
 export interface Editor {
@@ -40,12 +40,15 @@ type PersonData = {
   selected: boolean
   /** Show the + buttons (build mode, selected). */
   building: boolean
-  canCollapse: boolean
+}
+type UnionData = {
+  /** How many people collapsing this couple hides (0 when they have no children). */
+  hides: number
   collapsed: boolean
   onToggle: (id: string) => void
 }
 type PersonNodeT = Node<PersonData, 'person'>
-type UnionNodeT = Node<Record<string, never>, 'union'>
+type UnionNodeT = Node<UnionData, 'union'>
 
 const year = (d: Person['birth']) => d?.year ?? '?'
 
@@ -94,18 +97,6 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
           }}
         >
           <Pencil size={14} />
-        </IconButton>
-      )}
-      {data.canCollapse && (
-        <IconButton
-          className={`collapse ${data.collapsed ? 'collapsed' : ''}`}
-          label={t(data.collapsed ? 'canvas.showDescendants' : 'canvas.hideDescendants')}
-          onClick={(e) => {
-            e.stopPropagation()
-            data.onToggle(p.id)
-          }}
-        >
-          {data.collapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
         </IconButton>
       )}
       {data.building && editor && <AddButtons doc={editor.doc} id={p.id} apply={editor.apply} />}
@@ -195,14 +186,33 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
   )
 }
 
-const UnionDot = memo(() => (
-  <div className="union">
-    <Handle type="target" id="t" position={Position.Top} />
-    <Handle type="target" id="l" position={Position.Left} />
-    <Handle type="target" id="r" position={Position.Right} />
-    <Handle type="source" position={Position.Bottom} />
-  </div>
-))
+/** The marriage dot. With children, it is also the toggle that folds that couple's branch. */
+const UnionDot = memo(({ id, data }: NodeProps<UnionNodeT>) => {
+  const { t } = useTranslation()
+  return (
+    <div className={`union ${data.hides ? 'has-kids' : ''} ${data.collapsed ? 'collapsed' : ''}`}>
+      <Handle type="target" id="t" position={Position.Top} />
+      <Handle type="target" id="l" position={Position.Left} />
+      <Handle type="target" id="r" position={Position.Right} />
+      <Handle type="source" position={Position.Bottom} />
+      {data.hides > 0 && (
+        <Tip label={t(data.collapsed ? 'canvas.showDescendants' : 'canvas.hideDescendants')} side="bottom">
+          <button
+            type="button"
+            className="union-toggle nopan nodrag"
+            aria-expanded={!data.collapsed}
+            onClick={(e) => {
+              e.stopPropagation()
+              data.onToggle(id)
+            }}
+          >
+            {data.collapsed ? <span className="union-count">+{data.hides}</span> : <ChevronUp size={12} strokeWidth={3} />}
+          </button>
+        </Tip>
+      )}
+    </div>
+  )
+})
 
 const nodeTypes = { person: PersonCard, union: UnionDot }
 
@@ -260,13 +270,25 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
             isViewpoint: p.id === viewpoint,
             selected: p.id === selected,
             building: building && p.id === selected,
-            canCollapse: ops.canCollapse(d, p.id),
-            collapsed: collapsed.has(p.id),
+          },
+        }),
+      ),
+      ...placed.l.unions.map(
+        (u): UnionNodeT => ({
+          id: u.id,
+          type: 'union',
+          position: { x: u.x, y: u.y },
+          width: 10,
+          height: 10,
+          selectable: false,
+          zIndex: 5, // above cards, so the toggle's hit area is never covered
+          data: {
+            hides: d.unions[u.id].children.length ? hiddenBy(d, new Set([u.id])).size : 0,
+            collapsed: collapsed.has(u.id),
             onToggle,
           },
         }),
       ),
-      ...placed.l.unions.map((u): UnionNodeT => ({ id: u.id, type: 'union', position: { x: u.x, y: u.y }, width: 10, height: 10, data: {}, selectable: false })),
     ]
   }, [placed, viewpoint, badges, labels, selected, collapsed, onToggle, building])
 

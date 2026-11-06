@@ -68,6 +68,7 @@ function ToastList() {
     <Toast.Root key={t.id} toast={t} className="ui-toast">
       <Toast.Content className="ui-toast-content">
         <Toast.Description />
+        {t.actionProps && <Toast.Action className="ui-toast-action" />}
         <Toast.Close className="ui-button icon" aria-label={t.data?.closeLabel}>
           <X size={16} />
         </Toast.Close>
@@ -76,10 +77,23 @@ function ToastList() {
   ))
 }
 
-/** Returns a function that shows a short message. */
+/** Returns a function that shows a short message, optionally with one action button (like Undo). */
 export function useToast() {
   const manager = Toast.useToastManager()
-  return (message: string, closeLabel?: string) => manager.add({ description: message, data: { closeLabel } })
+  return (message: string, closeLabel?: string, action?: { label: string; onClick: () => void }) => {
+    const id = manager.add({
+      description: message,
+      data: { closeLabel },
+      timeout: action ? 7000 : undefined, // more time to reach for Undo
+      actionProps: action && {
+        children: action.label,
+        onClick: () => {
+          action.onClick()
+          manager.close(id)
+        },
+      },
+    })
+  }
 }
 
 const PHONE = '(max-width: 640px)'

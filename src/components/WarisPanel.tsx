@@ -64,7 +64,7 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
               inputMode="numeric"
               placeholder={t('waris.totalPlaceholder')}
               value={amount ? formatNumber(amount) : total}
-              onChange={(e) => setTotal(e.target.value)}
+              onChange={(e) => setTotal(e.target.value.replace(/\D/g, '').slice(0, 15))}
             />
           </label>
 

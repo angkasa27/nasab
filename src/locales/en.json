@@ -143,7 +143,8 @@
     "more": "More",
     "mahramHint": "Click someone to see who is mahram to them.",
     "warisHint": "Click someone to calculate their waris.",
-    "noMatches": "No one found."
+    "noMatches": "No one found.",
+    "deleted": "Deleted {{name}}"
   },
   "start": {
     "title": "Nasab",
@@ -188,7 +189,6 @@
     "setRoot": "Set as tree root",
     "clearDetails": "Clear details",
     "delete": "Delete",
-    "deleteConfirm": "Delete {{name}}?",
     "name": "Name",
     "born": "Born",
     "died": "Died (optional)",
@@ -205,8 +205,7 @@
     "edit": "Edit details",
     "details": "Details",
     "moreActions": "More actions",
-    "status": "Marriage status",
-    "deleteHint": "Their links to others are removed too. You can undo this."
+    "status": "Marriage status"
   },
   "waris": {
     "title": "Waris",
@@ -248,5 +247,15 @@
     "cutOff_one": "Can't delete: {{count}} other person would be cut off from the tree.",
     "cutOff_other": "Can't delete: {{count}} other people would be cut off from the tree."
   },
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "dateError": {
+    "yearRequired": "Add the year too.",
+    "year": "Year must be between 1 and {{max}}.",
+    "month": "Month must be between 1 and 12.",
+    "dayNeedsMonth": "Add the month too.",
+    "day": "Day must be between 1 and {{max}} for that month.",
+    "future": "This date is in the future.",
+    "diedBeforeBorn": "This is before the birth date.",
+    "bornAfterDied": "This is after the death date."
+  }
 }

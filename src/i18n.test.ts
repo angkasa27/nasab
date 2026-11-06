@@ -8,6 +8,7 @@ import en from './locales/en.json'
 import id from './locales/id.json'
 import { BASES, BLOCK_REASONS, NOTES, ROLES } from './model/faraid'
 import { MAHRAM_BASES, MAHRAM_STATUSES } from './model/mahram'
+import { DATE_ERRORS } from './model/dates'
 import * as ops from './model/ops'
 import { label, relationships } from './model/kinship'
 import { family, t } from './model/fixtures'
@@ -70,6 +71,7 @@ describe('every key used exists in en.json', () => {
       ...BLOCK_REASONS.map((r) => `blocked_${r}`),
       ...MAHRAM_STATUSES.map((s) => `mahram_${s}`),
       ...MAHRAM_BASES.map((b) => `basis_${b}`),
+      ...DATE_ERRORS.map((e) => `dateError.${e}`),
       'waris.syafii',
       'waris.khi',
     ]
