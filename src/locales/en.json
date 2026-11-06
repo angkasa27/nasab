@@ -117,7 +117,7 @@
   "close": "Close",
   "choose": "Choose…",
   "app": {
-    "title": "Family Tree",
+    "title": "Nasab",
     "search": "Search…",
     "viewingAs": "Viewing as:",
     "viewingAsHint": "Labels are relative to this person",
@@ -127,7 +127,7 @@
     "redo": "Redo",
     "export": "Export",
     "import": "Import",
-    "exportFileName": "family-tree.json",
+    "exportFileName": "nasab.json",
     "saveFailed": "Could not save to this browser. Use Export to keep a copy.",
     "importInvalid": "That file isn't a family tree export.",
     "importConfirm": "Replace the current tree with this file? (You can undo.)",
@@ -146,7 +146,7 @@
     "noMatches": "No one found."
   },
   "start": {
-    "title": "Family Tree",
+    "title": "Nasab",
     "intro": "Start with yourself. Then click your card to add relatives.",
     "yourName": "Your name",
     "gender": "Gender",

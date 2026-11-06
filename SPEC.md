@@ -1,4 +1,4 @@
-# Family Tree Editor — Spec (v1)
+# Nasab — Spec (v1)
 
 A website for building and viewing your family tree. You click a person and add relatives from a menu. The app arranges the chart automatically.
 

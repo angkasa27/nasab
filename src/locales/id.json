@@ -117,7 +117,7 @@
   "close": "Tutup",
   "choose": "Pilih…",
   "app": {
-    "title": "Silsilah Keluarga",
+    "title": "Nasab",
     "search": "Cari…",
     "viewingAs": "Dilihat dari:",
     "viewingAsHint": "Hubungan dihitung dari orang ini",
@@ -127,7 +127,7 @@
     "redo": "Ulangi",
     "export": "Ekspor",
     "import": "Impor",
-    "exportFileName": "silsilah-keluarga.json",
+    "exportFileName": "nasab.json",
     "saveFailed": "Tidak dapat menyimpan di peramban ini. Gunakan Ekspor untuk menyimpan salinan.",
     "importInvalid": "Berkas itu bukan ekspor silsilah keluarga.",
     "importConfirm": "Ganti silsilah saat ini dengan berkas ini? (Bisa diurungkan.)",
@@ -146,7 +146,7 @@
     "noMatches": "Tidak ada yang cocok."
   },
   "start": {
-    "title": "Silsilah Keluarga",
+    "title": "Nasab",
     "intro": "Mulai dari diri Anda. Lalu klik kartu Anda untuk menambahkan kerabat.",
     "yourName": "Nama Anda",
     "gender": "Jenis kelamin",
