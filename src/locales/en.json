@@ -1,6 +1,6 @@
 {
-  "me_male": "Me",
-  "me_female": "Me",
+  "viewpoint_male": "Viewpoint",
+  "viewpoint_female": "Viewpoint",
   "parent_male": "Father",
   "parent_female": "Mother",
   "grandparent_male": "Grandfather",

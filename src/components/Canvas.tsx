@@ -21,7 +21,7 @@ import { CARD, layout } from '../layout/layout'
 type PersonData = {
   person: Person
   label: string
-  isMe: boolean
+  isViewpoint: boolean
   selected: boolean
   canCollapse: boolean
   collapsed: boolean
@@ -37,7 +37,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
   const p = data.person
   const years = p.birth || p.death ? `${year(p.birth)} – ${p.death ? year(p.death) : p.deceased ? '?' : ''}` : ''
   return (
-    <div className={`card ${p.gender} ${data.isMe ? 'me' : ''} ${data.selected ? 'selected' : ''} ${p.name ? '' : 'unknown'} ${p.deceased ? 'deceased' : ''}`}>
+    <div className={`card ${p.gender} ${data.isViewpoint ? 'me' : ''} ${data.selected ? 'selected' : ''} ${p.name ? '' : 'unknown'} ${p.deceased ? 'deceased' : ''}`}>
       <Handle type="target" position={Position.Top} />
       <div className="name">
         {p.name ?? 'Unknown'}
@@ -89,6 +89,7 @@ const edgeTypes = { child: ChildEdge }
 
 interface Props {
   doc: TreeDoc
+  viewpoint: string
   labels: Record<string, string>
   selected: string | null
   onSelect: (id: string | null) => void
@@ -96,7 +97,7 @@ interface Props {
   onToggle: (id: string) => void
 }
 
-export function Canvas({ doc, labels, selected, onSelect, collapsed, onToggle }: Props) {
+export function Canvas({ doc, viewpoint, labels, selected, onSelect, collapsed, onToggle }: Props) {
   const placed = useMemo(() => ({ doc, l: layout(doc, collapsed) }), [doc, collapsed])
   const flow = useReactFlow()
   const first = useRef(true)
@@ -117,7 +118,7 @@ export function Canvas({ doc, labels, selected, onSelect, collapsed, onToggle }:
           data: {
             person: d.people[p.id],
             label: labels[p.id] ?? '',
-            isMe: p.id === d.rootId,
+            isViewpoint: p.id === viewpoint,
             selected: p.id === selected,
             canCollapse: canCollapse(d, p.id),
             collapsed: collapsed.has(p.id),
@@ -127,7 +128,7 @@ export function Canvas({ doc, labels, selected, onSelect, collapsed, onToggle }:
       ),
       ...placed.l.unions.map((u): UnionNodeT => ({ id: u.id, type: 'union', position: { x: u.x, y: u.y }, data: {}, selectable: false })),
     ]
-  }, [placed, labels, selected, collapsed, onToggle])
+  }, [placed, viewpoint, labels, selected, collapsed, onToggle])
 
   // Right angles only: a spouse goes down then sideways into the marriage dot; children hang below it.
   const edges = useMemo((): Edge[] => {

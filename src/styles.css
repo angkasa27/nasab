@@ -36,6 +36,9 @@ input, select { font: inherit; min-height: 40px; padding: 0 10px; border: 1px so
 .app { display: flex; flex-direction: column; height: 100%; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .search { flex: 1 1 180px; min-width: 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px 0 12px; border: 1px solid var(--accent); border-radius: 999px; font-size: 14px; }
+.chip b { max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip button { min-height: 28px; width: 28px; padding: 0; border-radius: 50%; }
 main { position: relative; flex: 1; min-height: 0; display: flex; }
 .canvas { flex: 1; min-width: 0; height: 100%; }
 

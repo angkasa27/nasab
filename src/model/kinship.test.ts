@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as ops from './ops'
-import { label, relationships } from './kinship'
+import { label, relationships, resolvePerspective } from './kinship'
 import { family, labelOf, t } from './fixtures'
 
 describe('relationship labels', () => {
@@ -62,5 +62,28 @@ describe('relationship labels', () => {
     expect(labelOf(b.doc, ids.wife)).toBe('Ex-wife')
     expect(labelOf(b.doc, ids.wifeFather)).toBe('Former father-in-law')
     expect(labelOf(b.doc, ids.son)).toBe('Son')
+  })
+})
+
+describe('perspective', () => {
+  it("relabels everyone from another person's point of view", () => {
+    const { doc, ids } = family()
+    const fromUncle = (id: string) => labelOf(doc, id, 0, ids.uncleOld)
+    expect(fromUncle(ids.uncleOld)).toBe('Viewpoint')
+    expect(fromUncle(ids.me)).toBe('Nephew')
+    expect(fromUncle(ids.father)).toBe('Younger brother')
+    expect(fromUncle(ids.cousin)).toBe('Son')
+    expect(fromUncle(ids.son)).toBe("Nephew's son")
+    const fromWife = (id: string) => labelOf(doc, id, 0, ids.wife)
+    expect(fromWife(ids.me)).toBe('Husband')
+    expect(fromWife(ids.wifeAunt)).toBe('Aunt')
+    expect(fromWife(ids.father)).toBe('Father-in-law')
+  })
+
+  it('falls back to the tree root when the saved perspective is gone', () => {
+    const { doc, ids } = family()
+    expect(resolvePerspective(doc, ids.wife)).toBe(ids.wife)
+    expect(resolvePerspective(doc, 'deleted-person')).toBe(doc.rootId)
+    expect(resolvePerspective(doc, null)).toBe(doc.rootId)
   })
 })

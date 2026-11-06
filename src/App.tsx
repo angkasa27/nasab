@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Gender, TreeDoc } from './model/types'
 import { createTree, type Result } from './model/ops'
 import { parseTree } from './model/io'
-import { label, relationships } from './model/kinship'
+import { label, relationships, resolvePerspective } from './model/kinship'
 import { Canvas } from './components/Canvas'
 import { Panel } from './components/Panel'
 
@@ -27,6 +27,27 @@ function reducer(h: History, a: Action): History {
   return h
 }
 
+/** useState that also persists to localStorage (best effort: works without storage too). */
+function useStored<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const raw = localStorage.getItem(key)
+      return raw === null ? initial : (JSON.parse(raw) as T)
+    } catch {
+      return initial
+    }
+  })
+  const set = (v: T) => {
+    setValue(v)
+    try {
+      localStorage.setItem(key, JSON.stringify(v))
+    } catch {
+      /* storage unavailable: keep it for this visit only */
+    }
+  }
+  return [value, set] as const
+}
+
 function load(): TreeDoc | null {
   try {
     const raw = localStorage.getItem(KEY)
@@ -44,6 +65,10 @@ export function App() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const [toast, setToast] = useState<string | null>(null)
   const flow = useReactFlow()
+  // Whose point of view the labels (and mahram badges) use. A viewing preference, so it lives
+  // in this browser only, not in the tree file.
+  const [savedPerspective, setSavedPerspective] = useStored<string | null>('family-tree:perspective', null)
+  const perspective = doc ? resolvePerspective(doc, savedPerspective) : null
 
   useEffect(() => {
     try {
@@ -70,7 +95,7 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const rels = useMemo(() => (doc ? relationships(doc) : {}), [doc])
+  const rels = useMemo(() => (doc && perspective ? relationships(doc, perspective) : {}), [doc, perspective])
   const labels = useMemo(
     () => Object.fromEntries(Object.entries(rels).map(([id, r]) => [id, label(t, r[0])])),
     [rels, t],
@@ -128,7 +153,15 @@ export function App() {
             <option key={o.id} value={o.text} />
           ))}
         </datalist>
-        <button onClick={() => focusOn(doc.rootId)}>Center on Me</button>
+        <span className="chip" title="Labels are relative to this person">
+          Viewing as: <b>{nameOf(perspective!)}</b>
+          {perspective !== doc.rootId && (
+            <button aria-label="Back to the default view" onClick={() => setSavedPerspective(null)}>
+              ×
+            </button>
+          )}
+        </span>
+        <button onClick={() => focusOn(perspective!)}>Center on viewpoint</button>
         <button onClick={() => flow.fitView({ duration: 400 })}>Fit all</button>
         <button disabled={!h.past.length} onClick={() => dispatch({ type: 'undo' })}>
           Undo
@@ -154,6 +187,7 @@ export function App() {
       <main>
         <Canvas
           doc={doc}
+          viewpoint={perspective!}
           labels={labels}
           selected={selected}
           onSelect={setSelected}
@@ -173,6 +207,8 @@ export function App() {
             id={selected}
             rels={rels[selected] ?? []}
             apply={apply}
+            viewpoint={perspective!}
+            onViewFrom={(id) => setSavedPerspective(id)}
             onClose={() => setSelected(null)}
             onDeleted={() => setSelected(null)}
           />

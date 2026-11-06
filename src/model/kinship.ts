@@ -158,7 +158,7 @@ export function relationships(doc: TreeDoc, from = doc.rootId): Record<string, R
     Object.assign(paths, fresh)
     frontier = Object.keys(fresh)
   }
-  const out: Record<string, Rel[]> = { [from]: [{ key: 'me', ctx: doc.people[from].gender, marriages: 0 }] }
+  const out: Record<string, Rel[]> = { [from]: [{ key: 'viewpoint', ctx: doc.people[from].gender, marriages: 0 }] }
   for (const [id, list] of Object.entries(paths)) {
     if (id === from) continue
     const rels = list.map((p) => toRel(doc, p)).sort((a, b) => a.marriages - b.marriages)
@@ -180,3 +180,7 @@ export function label(t: T, rel: Rel): string {
       : t(rel.key, { context: rel.ctx, ...rel.params })
   return rel.flag ? t(rel.flag, { rel: base.toLowerCase() }) : base
 }
+
+/** The saved perspective if that person still exists, otherwise the tree root. */
+export const resolvePerspective = (doc: TreeDoc, saved: string | null | undefined) =>
+  saved && doc.people[saved] ? saved : doc.rootId
