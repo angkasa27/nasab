@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { useTranslation } from 'react-i18next'
 import type { Gender, TreeDoc } from './model/types'
@@ -11,10 +11,24 @@ import { leavesNoInheritance, waris, type Answers, type Madhhab } from './model/
 import { show } from './model/fraction'
 import { WarisPanel } from './components/WarisPanel'
 import type { BadgeInfo } from './components/Badge'
-import { Canvas } from './components/Canvas'
+import { Canvas, EditorContext, type Editor } from './components/Canvas'
 import { Panel } from './components/Panel'
+import { Avatar } from './components/Canvas'
+import { CARD } from './layout/layout'
+import { Button, Confirm, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
+import {
+  ArrowRight, Check, Download, Eye, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
+} from 'lucide-react'
+
+type Mode = 'build' | 'mahram' | 'waris'
+const MODES = [
+  { mode: 'build', icon: Network },
+  { mode: 'mahram', icon: HeartHandshake },
+  { mode: 'waris', icon: Scale },
+] as const
 
 const KEY = 'family-tree'
+const SHEET_WIDTH = 360 // matches .ui-sheet-viewport.side in styles.css
 
 interface History {
   past: TreeDoc[]
@@ -68,8 +82,14 @@ export function App() {
   const [h, dispatch] = useReducer(reducer, null, () => ({ past: [], present: load(), future: [] }))
   const doc = h.present
   const [selected, setSelected] = useState<string | null>(null)
+  // The details panel is open for the selected person.
+  const [editing, setEditing] = useState(false)
+  const importRef = useRef<HTMLInputElement>(null)
+  const lastSheet = useRef<React.ReactNode>(null)
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
-  const [toast, setToast] = useState<string | null>(null)
+  const toast = useToast()
+  const setToast = (message: string) => toast(message, t('close'))
+  const [pendingImport, setPendingImport] = useState<TreeDoc | null>(null)
   const flow = useReactFlow()
   // Whose point of view the labels (and mahram badges) use. A viewing preference, so it lives
   // in this browser only, not in the tree file.
@@ -89,12 +109,6 @@ export function App() {
   }, [t, i18n.language])
 
   useEffect(() => {
-    if (!toast) return
-    const id = setTimeout(() => setToast(null), 4000)
-    return () => clearTimeout(id)
-  }, [toast])
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
       if (e.target instanceof HTMLInputElement) return
@@ -106,12 +120,12 @@ export function App() {
   }, [])
 
   const rels = useMemo(() => (doc && perspective ? relationships(doc, perspective) : {}), [doc, perspective])
-  const [showMahram, setShowMahram] = useStored('family-tree:mahram', true)
+  const [mode, setMode] = useStored<Mode>('family-tree:mode', 'build')
   // Waris calculator: who for, the user's answers to "who died first?", and the result.
   const [warisFor, setWarisFor] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Answers>({})
   const [madhhab, setMadhhab] = useStored<Madhhab>('family-tree:madhhab', 'syafii')
-  const warisOn = !!(doc && warisFor && doc.people[warisFor])
+  const warisOn = !!(mode === 'waris' && doc && warisFor && doc.people[warisFor])
   const warisResult = useMemo(
     () => (warisOn && !leavesNoInheritance(doc!.people[warisFor!].name) ? waris(doc!, warisFor!, answers, madhhab) : null),
     [warisOn, doc, warisFor, answers, madhhab],
@@ -136,7 +150,7 @@ export function App() {
       ])
       return Object.fromEntries([...out, ...heirs]) as Record<string, BadgeInfo>
     }
-    if (!doc || !perspective || !showMahram) return {}
+    if (!doc || !perspective || mode !== 'mahram') return {}
     const tone = { mahram: 'good', 'non-mahram': 'muted', 'cannot-marry-now': 'warn' } as const
     return Object.fromEntries(
       Object.entries(mahram(doc, perspective)).map(([id, m]) => {
@@ -144,7 +158,7 @@ export function App() {
         return [id, { text: t(`mahram_${m.status}`), tip: m.basis ? t('app.mahramTip', { who, basis: t(`basis_${m.basis}`) }) : who, tone: tone[m.status] }]
       }),
     )
-  }, [warisOn, warisResult, doc, perspective, showMahram, rels, t])
+  }, [warisOn, warisResult, doc, perspective, mode, rels, t])
   const labels = useMemo(
     () => Object.fromEntries(Object.entries(rels).map(([id, r]) => [id, label(t, r[0])])),
     [rels, t],
@@ -152,10 +166,56 @@ export function App() {
 
   if (!doc) return <Start onCreate={(name, g) => dispatch({ type: 'commit', doc: createTree(name, g) })} />
 
-  const apply = (r: Result) => {
+  /**
+   * Pans so a card is in view, keeping the zoom. With the side sheet open, "in view" means left of it.
+   * Without `center`, it only pans when the card is (partly) hidden.
+   */
+  const reveal = (id: string, sheetOpen: boolean, center = false) => {
+    const node = flow.getInternalNode(id)
+    if (!node) return
+    const zoom = flow.getZoom()
+    // On phones the sheet comes up from the bottom (70% of the height), elsewhere it sits on the right.
+    const phone = innerWidth <= 640
+    const sheetW = sheetOpen && !phone ? SHEET_WIDTH : 0
+    const sheetH = sheetOpen && phone ? innerHeight * 0.7 : 0
+    const { x, y } = node.internals.positionAbsolute
+    const tl = flow.flowToScreenPosition({ x, y })
+    const br = flow.flowToScreenPosition({ x: x + CARD.w, y: y + CARD.h })
+    const visible = tl.x >= 0 && br.x <= innerWidth - sheetW && br.y <= innerHeight - sheetH
+    if (!center && visible) return
+    flow.setCenter(x + CARD.w / 2 + sheetW / 2 / zoom, y + CARD.h / 2 + sheetH / 2 / zoom, { zoom, duration: 300 })
+  }
+
+  const apply = (r: Result, edit = false) => {
     if ('error' in r) return setToast(t(r.error, r.params))
     dispatch({ type: 'commit', doc: r.doc })
-    if (r.focus) setSelected(r.focus)
+    if (r.focus) {
+      setSelected(r.focus)
+      // Center the new person once the layout has placed them.
+      const id = r.focus
+      setTimeout(() => reveal(id, edit, true), 50)
+    }
+    if (edit) setEditing(true)
+  }
+  const editor: Editor = {
+    doc,
+    apply,
+    edit: (id) => {
+      setSelected(id)
+      setEditing(true)
+      reveal(id, true)
+    },
+  }
+
+  // A click means something different in each mode: select to build, pick whose mahram, pick whose waris.
+  const onSelect = (id: string | null) => {
+    setSelected(id)
+    if (!id) return setEditing(false)
+    if (mode === 'mahram') setSavedPerspective(id)
+    if (mode === 'waris') {
+      setAnswers({})
+      setWarisFor(id)
+    }
   }
 
   const focusOn = (id: string) => {
@@ -174,69 +234,123 @@ export function App() {
   const importJson = async (file: File) => {
     const next = parseTree(await file.text())
     if (!next) return setToast(t('app.importInvalid'))
-    if (!confirm(t('app.importConfirm'))) return
-    dispatch({ type: 'commit', doc: next })
-    setSelected(null)
+    setPendingImport(next)
   }
 
   const nameOf = (id: string) => doc.people[id].name ?? t('unknown')
-  const searchOptions = Object.keys(doc.people).map((id) => ({ id, text: t('app.searchOption', { name: nameOf(id), label: labels[id] }) }))
+  const people = Object.keys(doc.people)
+
+  const panelOpen = mode === 'build' && editing && !!selected && !!doc.people[selected]
+  const sheetBody = warisOn ? (
+    <WarisPanel
+      key={warisFor}
+      doc={doc}
+      deceasedId={warisFor!}
+      result={warisResult}
+      answers={answers}
+      onAnswer={(id, a) => setAnswers((x) => ({ ...x, [id]: a }))}
+      madhhab={madhhab}
+      onMadhhab={setMadhhab}
+      labelOf={(id) => (warisRels[id]?.[0] ? label(t, warisRels[id][0]) : '')}
+      onClose={() => setWarisFor(null)}
+    />
+  ) : panelOpen ? (
+    <Panel
+      key={selected}
+      doc={doc}
+      id={selected!}
+      rels={rels[selected!] ?? []}
+      apply={apply}
+      viewpoint={perspective!}
+      onViewFrom={(id) => setSavedPerspective(id)}
+      onSelect={focusOn}
+      onClose={() => setEditing(false)}
+      onDeleted={() => {
+        setSelected(null)
+        setEditing(false)
+      }}
+    />
+  ) : null
+  // Keep showing the last content while the sheet animates closed.
+  if (sheetBody) lastSheet.current = sheetBody
+  const closeSheet = () => (warisOn ? setWarisFor(null) : setEditing(false))
+
+  const hint = mode === 'mahram' ? t('app.mahramHint') : mode === 'waris' && !warisOn ? t('app.warisHint') : null
 
   return (
     <div className="app">
       <header className="toolbar">
-        <input
-          className="search"
-          list="people"
-          placeholder={t('app.search')}
-          onChange={(e) => {
-            const hit = searchOptions.find((o) => o.text === e.target.value)
-            if (hit) {
-              focusOn(hit.id)
-              e.target.value = ''
-            }
-          }}
+        <div className="brand">
+          <Network size={20} />
+          <span>{t('app.title')}</span>
+        </div>
+        <Segmented
+          className="modes"
+          label={t('app.modes')}
+          value={mode}
+          onChange={setMode}
+          options={MODES.map(({ mode: m, icon: Icon }) => ({ value: m, label: t(`app.mode_${m}`), icon: <Icon size={16} /> }))}
         />
-        <datalist id="people">
-          {searchOptions.map((o) => (
-            <option key={o.id} value={o.text} />
-          ))}
-        </datalist>
-        <span className="chip" title={t('app.viewingAsHint')}>
-          {t('app.viewingAs')} <b>{nameOf(perspective!)}</b>
-          {perspective !== doc.rootId && (
-            <button aria-label={t('app.resetView')} onClick={() => setSavedPerspective(null)}>
-              ×
-            </button>
+        <SearchBox
+          className="search"
+          icon={<Search size={16} />}
+          items={people}
+          toText={(id) => `${nameOf(id)} ${labels[id] ?? ''}`}
+          render={(id) => (
+            <>
+              <Avatar person={doc.people[id]} />
+              <span className="ui-item-text">
+                {nameOf(id)}
+                <small>{labels[id]}</small>
+              </span>
+            </>
           )}
-        </span>
-        <button onClick={() => focusOn(perspective!)}>{t('app.centerOnViewpoint')}</button>
-        <button aria-pressed={showMahram} className={showMahram ? 'on' : ''} onClick={() => setShowMahram(!showMahram)}>
-          {t('app.mahram')}
-        </button>
-        <button onClick={() => flow.fitView({ duration: 400 })}>{t('app.fitAll')}</button>
-        <button disabled={!h.past.length} onClick={() => dispatch({ type: 'undo' })}>
-          {t('app.undo')}
-        </button>
-        <button disabled={!h.future.length} onClick={() => dispatch({ type: 'redo' })}>
-          {t('app.redo')}
-        </button>
-        <button onClick={exportJson}>{t('app.export')}</button>
-        <select
-          className="lang"
-          aria-label={t('app.language')}
-          value={i18n.language}
-          onChange={(e) => setLanguage(e.target.value as Language)}
-        >
-          {Object.entries(LANGUAGES).map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <label className="button">
-          {t('app.import')}
+          onPick={focusOn}
+          placeholder={t('app.search')}
+          empty={t('app.noMatches')}
+        />
+        <div className="tools">
+          <Tip label={t('app.viewingAsHint')}>
+            <span className="chip">
+              <Eye size={15} />
+              <b>{nameOf(perspective!)}</b>
+              {perspective !== doc.rootId && (
+                <Button variant="icon" aria-label={t('app.resetView')} onClick={() => setSavedPerspective(null)}>
+                  <X size={14} />
+                </Button>
+              )}
+            </span>
+          </Tip>
+          <IconButton label={t('app.undo')} disabled={!h.past.length} onClick={() => dispatch({ type: 'undo' })}>
+            <Undo2 size={18} />
+          </IconButton>
+          <IconButton label={t('app.redo')} disabled={!h.future.length} onClick={() => dispatch({ type: 'redo' })}>
+            <Redo2 size={18} />
+          </IconButton>
+          <Menu trigger={<MoreHorizontal size={18} />} label={t('app.more')}>
+            <MenuItem icon={<Download size={16} />} onClick={exportJson}>
+              {t('app.export')}
+            </MenuItem>
+            <MenuItem icon={<Upload size={16} />} onClick={() => importRef.current?.click()}>
+              {t('app.import')}
+            </MenuItem>
+            <MenuSeparator />
+            <MenuGroup
+              label={
+                <>
+                  <Languages size={14} /> {t('app.language')}
+                </>
+              }
+            >
+              {Object.entries(LANGUAGES).map(([code, name]) => (
+                <MenuItem key={code} icon={i18n.language === code ? <Check size={16} /> : <span className="icon-gap" />} onClick={() => setLanguage(code as Language)}>
+                  {name}
+                </MenuItem>
+              ))}
+            </MenuGroup>
+          </Menu>
           <input
+            ref={importRef}
             type="file"
             accept="application/json,.json"
             hidden
@@ -246,61 +360,46 @@ export function App() {
               if (f) importJson(f)
             }}
           />
-        </label>
+        </div>
       </header>
       <main>
-        <Canvas
-          doc={doc}
-          viewpoint={perspective!}
-          badges={badges}
-          labels={labels}
-          selected={selected}
-          onSelect={setSelected}
-          collapsed={collapsed}
-          onToggle={(id) =>
-            setCollapsed((s) => {
-              const n = new Set(s)
-              n.has(id) ? n.delete(id) : n.add(id)
-              return n
-            })
-          }
-        />
-        {warisOn ? (
-          <WarisPanel
-            key={warisFor}
+        <EditorContext.Provider value={editor}>
+          <Canvas
             doc={doc}
-            deceasedId={warisFor!}
-            result={warisResult}
-            answers={answers}
-            onAnswer={(id, a) => setAnswers((x) => ({ ...x, [id]: a }))}
-            madhhab={madhhab}
-            onMadhhab={setMadhhab}
-            labelOf={(id) => (warisRels[id]?.[0] ? label(t, warisRels[id][0]) : '')}
-            onClose={() => setWarisFor(null)}
-          />
-        ) : selected && doc.people[selected] && (
-          <Panel
-            key={selected}
-            doc={doc}
-            id={selected}
-            rels={rels[selected] ?? []}
-            apply={apply}
             viewpoint={perspective!}
-            onViewFrom={(id) => setSavedPerspective(id)}
-            onWaris={(id) => {
-              setAnswers({})
-              setWarisFor(id)
-            }}
-            onClose={() => setSelected(null)}
-            onDeleted={() => setSelected(null)}
+            badges={badges}
+            labels={labels}
+            selected={selected}
+            onSelect={onSelect}
+            building={mode === 'build'}
+            onOpen={(id) => mode === 'build' && editor.edit(id)}
+            onCenter={() => focusOn(perspective!)}
+            collapsed={collapsed}
+            onToggle={(id) =>
+              setCollapsed((s) => {
+                const n = new Set(s)
+                n.has(id) ? n.delete(id) : n.add(id)
+                return n
+              })
+            }
           />
-        )}
+        </EditorContext.Provider>
+        {hint && <div className="hint">{hint}</div>}
+        <Sheet open={!!sheetBody} onClose={closeSheet}>
+          {sheetBody ?? lastSheet.current}
+        </Sheet>
+        <Confirm
+          open={!!pendingImport}
+          title={t('app.importConfirm')}
+          confirmLabel={t('app.import')}
+          cancelLabel={t('cancel')}
+          onConfirm={() => {
+            dispatch({ type: 'commit', doc: pendingImport! })
+            setSelected(null)
+          }}
+          onClose={() => setPendingImport(null)}
+        />
       </main>
-      {toast && (
-        <div className="toast" role="alert">
-          {toast}
-        </div>
-      )}
     </div>
   )
 }
@@ -310,29 +409,43 @@ function Start({ onCreate }: { onCreate: (name: string | null, g: Gender) => voi
   const [name, setName] = useState('')
   const [gender, setGender] = useState<Gender>('male')
   return (
-    <form
-      className="start"
-      onSubmit={(e) => {
-        e.preventDefault()
-        onCreate(name.trim() || null, gender)
-      }}
-    >
-      <h1>{t('start.title')}</h1>
-      <p>{t('start.intro')}</p>
-      <label>
-        {t('start.yourName')}
-        <input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-      </label>
-      <fieldset>
-        <legend>{t('start.gender')}</legend>
-        <label>
-          <input type="radio" checked={gender === 'male'} onChange={() => setGender('male')} /> {t('start.male')}
+    <div className="start-wrap">
+      <form
+        className="start"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onCreate(name.trim() || null, gender)
+        }}
+      >
+        <div className="start-logo">
+          <Network size={28} />
+        </div>
+        <h1>{t('start.title')}</h1>
+        <p>{t('start.intro')}</p>
+        <label className="field">
+          <span className="field-label">{t('start.yourName')}</span>
+          <Input icon={<User size={16} />} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         </label>
-        <label>
-          <input type="radio" checked={gender === 'female'} onChange={() => setGender('female')} /> {t('start.female')}
-        </label>
-      </fieldset>
-      <button type="submit">{t('start.create')}</button>
-    </form>
+        <div className="field">
+          <span className="field-label">{t('start.gender')}</span>
+          <Segmented
+            className="gender"
+            label={t('start.gender')}
+            value={gender}
+            onChange={setGender}
+            options={(['male', 'female'] as const).map((g) => ({
+              value: g,
+              className: g,
+              label: t(`start.${g}`),
+              icon: g === 'male' ? <Mars size={18} /> : <Venus size={18} />,
+            }))}
+          />
+        </div>
+        <Button type="submit" variant="primary">
+          {t('start.create')}
+          <ArrowRight size={18} />
+        </Button>
+      </form>
+    </div>
   )
 }

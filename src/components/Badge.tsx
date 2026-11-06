@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { HoverCard } from './ui'
 
 export interface BadgeInfo {
   text: string
@@ -7,24 +7,11 @@ export interface BadgeInfo {
   tone: 'good' | 'warn' | 'muted' | 'accent'
 }
 
-/** Small label on a card with a tooltip. Tapping toggles the tooltip, so it works without hover. */
+/** Small label on a card; hover or tap shows why. */
 export function Badge({ info }: { info: BadgeInfo }) {
-  const [open, setOpen] = useState(false)
   return (
-    <span
-      className={`badge ${info.tone} ${open ? 'open' : ''}`}
-      tabIndex={0}
-      aria-label={`${info.text}: ${info.tip}`}
-      onClick={(e) => {
-        e.stopPropagation() // don't select the card
-        setOpen((o) => !o)
-      }}
-      onBlur={() => setOpen(false)}
-    >
-      {info.text}
-      <span role="tooltip" className="tip">
-        {info.tip}
-      </span>
-    </span>
+    <HoverCard className={`badge ${info.tone}`} trigger={info.text} label={`${info.text}: ${info.tip}`}>
+      {info.tip}
+    </HoverCard>
   )
 }

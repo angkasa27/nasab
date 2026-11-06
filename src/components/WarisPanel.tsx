@@ -4,6 +4,8 @@ import type { TreeDoc } from '../model/types'
 import { show } from '../model/fraction'
 import type { Answers, Madhhab, WarisResult } from '../model/faraid'
 import { formatNumber, splitAmount } from '../model/format'
+import { Scale, Wallet, X } from 'lucide-react'
+import { IconButton, Input, Segmented, Select, SheetTitle } from './ui'
 
 interface Props {
   doc: TreeDoc
@@ -27,12 +29,19 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
   const split = result && amount ? splitAmount(amount, result.heirs.map((h) => h.share)) : null
 
   return (
-    <aside className="panel waris">
-      <button className="close" onClick={onClose} aria-label={t('close')}>
-        ×
-      </button>
-      <h2>{t('waris.title')}</h2>
-      <p className="rel">{t(deceased.deceased ? 'waris.estateOf' : 'waris.ifDiedToday', { name: name(deceasedId) })}</p>
+    <div className="panel waris">
+      <header className="panel-head">
+        <div className="head-icon">
+          <Scale size={22} />
+        </div>
+        <div className="who">
+          <SheetTitle>{t('waris.title')}</SheetTitle>
+          <p className="rel">{t(deceased.deceased ? 'waris.estateOf' : 'waris.ifDiedToday', { name: name(deceasedId) })}</p>
+        </div>
+        <IconButton label={t('close')} onClick={onClose}>
+          <X size={18} />
+        </IconButton>
+      </header>
 
       {!result ? (
         <p className="warning">{t('waris.prophet')}</p>
@@ -40,17 +49,18 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
         <p className="warning">{t('waris.notMuslim', { name: name(deceasedId) })}</p>
       ) : (
         <>
-          <div className="madhhab" role="group" aria-label={t('waris.rules')}>
-            {(['syafii', 'khi'] as const).map((m) => (
-              <button key={m} className={madhhab === m ? 'on' : ''} aria-pressed={madhhab === m} onClick={() => onMadhhab(m)}>
-                {t(`waris.${m}`)}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            className="madhhab"
+            label={t('waris.rules')}
+            value={madhhab}
+            onChange={onMadhhab}
+            options={(['syafii', 'khi'] as const).map((m) => ({ value: m, label: t(`waris.${m}`) }))}
+          />
 
           <label className="total">
             {t('waris.total')}
-            <input
+            <Input
+              icon={<Wallet size={16} />}
               inputMode="numeric"
               placeholder={t('waris.totalPlaceholder')}
               value={amount ? formatNumber(amount) : total}
@@ -64,14 +74,17 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
               {result.questions.map((id) => (
                 <label key={id}>
                   {t('waris.diedBeforeOrAfter', { name: name(id), deceased: name(deceasedId) })}
-                  <select value={answers[id] ?? ''} onChange={(e) => onAnswer(id, e.target.value as Answers[string])}>
-                    <option value="" disabled>
-                      {t('choose')}
-                    </option>
-                    <option value="before">{t('waris.before')}</option>
-                    <option value="after">{t('waris.after')}</option>
-                    <option value="unknown">{t('waris.dontKnow')}</option>
-                  </select>
+                  <Select<Exclude<Answers[string], undefined>>
+                    label={t('waris.diedBeforeOrAfter', { name: name(id), deceased: name(deceasedId) })}
+                    placeholder={t('choose')}
+                    value={answers[id] ?? null}
+                    onChange={(v) => onAnswer(id, v)}
+                    items={[
+                      { value: 'before', label: t('waris.before') },
+                      { value: 'after', label: t('waris.after') },
+                      { value: 'unknown', label: t('waris.dontKnow') },
+                    ]}
+                  />
                 </label>
               ))}
             </div>
@@ -148,6 +161,6 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
       )}
 
       <p className="disclaimer">{t('waris.disclaimer')}</p>
-    </aside>
+    </div>
   )
 }

@@ -31,7 +31,7 @@ describe('no hardcoded text in components', () => {
       // Text between tags that contains a letter, e.g. `>Delete<` or `>Add relative</h3>`.
       // Text between tags that contains a letter, e.g. `>Delete<` or `>Add relative</h3>`. Skips
       // spans that are really code (TypeScript generics like useState<string>(null) also have < >).
-      const code = /[=;[\]]|&&|\|\||\breturn\b|\bconst\b|\b\w+\??: [A-Z]\w*$|\)\s*:|\?\s*\(/
+      const code = /[=;[\]]|&&|\|\||\breturn\b|\bconst\b|\bfunction\b|\bexport\b|\b\w+\??: [A-Z]\w*$|\)\s*:|\?\s*\(/
       const hits = [...src.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)<[/A-Za-z]/g)]
         .map((m) => m[1].trim())
         .filter((text) => text && !code.test(text))

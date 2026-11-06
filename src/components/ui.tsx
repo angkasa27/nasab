@@ -1,0 +1,371 @@
+/**
+ * Our UI kit: thin, styled wrappers over Base UI (behaviour, focus, keyboard, positioning).
+ * Styling lives in styles.css under the `ui-*` classes; Base UI exposes state as data-* attributes.
+ */
+import { useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react'
+import { Autocomplete } from '@base-ui/react/autocomplete'
+import { AlertDialog } from '@base-ui/react/alert-dialog'
+import { Button as BaseButton } from '@base-ui/react/button'
+import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
+import { Drawer } from '@base-ui/react/drawer'
+import { Input as BaseInput } from '@base-ui/react/input'
+import { Toast } from '@base-ui/react/toast'
+import { Menu as BaseMenu } from '@base-ui/react/menu'
+import { Popover } from '@base-ui/react/popover'
+import { Select as BaseSelect } from '@base-ui/react/select'
+import { Switch as BaseSwitch } from '@base-ui/react/switch'
+import { Toggle } from '@base-ui/react/toggle'
+import { ToggleGroup } from '@base-ui/react/toggle-group'
+import { Tooltip } from '@base-ui/react/tooltip'
+import { Check, ChevronsUpDown, X } from 'lucide-react'
+
+type Side = 'top' | 'bottom' | 'left' | 'right'
+type Align = 'start' | 'center' | 'end'
+
+// Popups are portalled, but React events still bubble through the React tree (into a card's
+// onClick, for example), so they stop here.
+const stop = (e: React.SyntheticEvent) => e.stopPropagation()
+
+type Variant = 'default' | 'primary' | 'ghost' | 'danger' | 'icon'
+
+/** The one button. `variant` picks the look; everything else is a normal button prop. */
+export function Button({ variant = 'default', className = '', ...props }: { variant?: Variant } & React.ComponentProps<'button'>) {
+  return <BaseButton type="button" className={`ui-button ${variant} ${className}`} {...props} />
+}
+
+/** A text input, optionally with an icon inside on the left. */
+export function Input({ icon, className = '', ...props }: { icon?: ReactNode } & React.ComponentProps<'input'>) {
+  const input = <BaseInput className={`ui-input ${className}`} {...(props as object)} />
+  return icon ? (
+    <span className="ui-input-icon">
+      {icon}
+      {input}
+    </span>
+  ) : (
+    input
+  )
+}
+
+/** Wraps the app once: tooltip timing and the toast queue. */
+export function UIProvider({ children }: { children: ReactNode }) {
+  return (
+    <Tooltip.Provider delay={400}>
+      <Toast.Provider timeout={4000} limit={3}>
+        {children}
+        <Toast.Portal>
+          <Toast.Viewport className="ui-toasts">
+            <ToastList />
+          </Toast.Viewport>
+        </Toast.Portal>
+      </Toast.Provider>
+    </Tooltip.Provider>
+  )
+}
+
+function ToastList() {
+  const { toasts } = Toast.useToastManager()
+  return toasts.map((t) => (
+    <Toast.Root key={t.id} toast={t} className="ui-toast">
+      <Toast.Content className="ui-toast-content">
+        <Toast.Description />
+        <Toast.Close className="ui-button icon" aria-label={t.data?.closeLabel}>
+          <X size={16} />
+        </Toast.Close>
+      </Toast.Content>
+    </Toast.Root>
+  ))
+}
+
+/** Returns a function that shows a short message. */
+export function useToast() {
+  const manager = Toast.useToastManager()
+  return (message: string, closeLabel?: string) => manager.add({ description: message, data: { closeLabel } })
+}
+
+const PHONE = '(max-width: 640px)'
+const subscribe = (cb: () => void) => {
+  const mq = matchMedia(PHONE)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+const usePhone = () => useSyncExternalStore(subscribe, () => matchMedia(PHONE).matches)
+
+/**
+ * A side panel that slides in from the right (a bottom sheet you can swipe down on phones).
+ * Non-modal: the tree behind it stays usable, so clicking another card just swaps the content.
+ */
+export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+  const phone = usePhone()
+  return (
+    <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()} modal={false} disablePointerDismissal swipeDirection={phone ? 'down' : 'right'}>
+      <Drawer.Portal>
+        <Drawer.Viewport className={`ui-sheet-viewport ${phone ? 'bottom' : 'side'}`}>
+          <Drawer.Popup className="ui-sheet">
+            {phone && <div className="ui-sheet-handle" />}
+            <Drawer.Content className="ui-sheet-content">{children}</Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
+  )
+}
+
+/** The sheet's heading, announced as the panel's name. */
+export const SheetTitle = ({ children }: { children: ReactNode }) => <Drawer.Title className="ui-sheet-title">{children}</Drawer.Title>
+
+/** A tooltip on any single element (usually an icon button). The label is also its accessible name. */
+export function Tip({ label, side = 'bottom', children }: { label: string; side?: Side; children: ReactElement }) {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger render={children} aria-label={label} />
+      <Tooltip.Portal>
+        <Tooltip.Positioner side={side} sideOffset={6} className="ui-layer">
+          <Tooltip.Popup className="ui-tooltip">{label}</Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  )
+}
+
+/** An icon button with a tooltip. */
+export function IconButton({ label, side, ...props }: { label: string; side?: Side } & React.ComponentProps<'button'>) {
+  return (
+    <Tip label={label} side={side}>
+      <Button variant="icon" {...props} />
+    </Tip>
+  )
+}
+
+interface MenuProps {
+  /** The trigger button's content (usually an icon). */
+  trigger: ReactNode
+  label: string
+  className?: string
+  side?: Side
+  align?: Align
+  children: ReactNode
+}
+
+export function Menu({ trigger, label, className = 'ui-button icon', side = 'bottom', align = 'end', children }: MenuProps) {
+  return (
+    <BaseMenu.Root>
+      <Tip label={label} side={side === 'bottom' ? 'top' : 'bottom'}>
+        <BaseMenu.Trigger className={className} aria-label={label} onClick={stop}>
+          {trigger}
+        </BaseMenu.Trigger>
+      </Tip>
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner side={side} align={align} sideOffset={8} collisionPadding={12} className="ui-layer">
+          <BaseMenu.Popup className="ui-popup ui-menu" onClick={stop}>
+            {children}
+          </BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.Root>
+  )
+}
+
+export function MenuItem({ icon, children, onClick, danger, disabled }: { icon?: ReactNode; children: ReactNode; onClick: () => void; danger?: boolean; disabled?: boolean }) {
+  return (
+    <BaseMenu.Item className={`ui-item ${danger ? 'danger' : ''}`} onClick={onClick} disabled={disabled}>
+      {icon}
+      <span>{children}</span>
+    </BaseMenu.Item>
+  )
+}
+
+/** A compact menu item, for several actions on one row. */
+export function MenuChip({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+  return (
+    <BaseMenu.Item className="ui-chip" onClick={onClick}>
+      {children}
+    </BaseMenu.Item>
+  )
+}
+
+export function MenuGroup({ label, children }: { label?: ReactNode; children: ReactNode }) {
+  return (
+    <BaseMenu.Group className="ui-group">
+      {label && <BaseMenu.GroupLabel className="ui-group-label">{label}</BaseMenu.GroupLabel>}
+      {children}
+    </BaseMenu.Group>
+  )
+}
+
+export const MenuSeparator = () => <BaseMenu.Separator className="ui-separator" />
+
+/** One-of-many buttons (mode switch, madhhab, gender). Never lets the value become empty. */
+export function Segmented<T extends string>({ value, onChange, options, label, className = '' }: {
+  value: T
+  onChange: (v: T) => void
+  options: { value: T; label: ReactNode; icon?: ReactNode; className?: string }[]
+  label: string
+  className?: string
+}) {
+  return (
+    <ToggleGroup className={`ui-segmented ${className}`} value={[value]} onValueChange={(v) => v[0] && onChange(v[0] as T)} aria-label={label}>
+      {options.map((o) => (
+        <Toggle key={o.value} value={o.value} className={o.className}>
+          {o.icon}
+          <span>{o.label}</span>
+        </Toggle>
+      ))}
+    </ToggleGroup>
+  )
+}
+
+export function Switch({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
+  return (
+    <label className="ui-switch">
+      <BaseSwitch.Root className="ui-switch-track" checked={checked} onCheckedChange={onChange}>
+        <BaseSwitch.Thumb className="ui-switch-thumb" />
+      </BaseSwitch.Root>
+      <span>{children}</span>
+    </label>
+  )
+}
+
+export function Checkbox({ checked, onChange, disabled, hint, children }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <label className={`ui-checkbox ${disabled ? 'disabled' : ''}`}>
+      <BaseCheckbox.Root className="ui-checkbox-box" checked={checked} onCheckedChange={onChange} disabled={disabled}>
+        <BaseCheckbox.Indicator className="ui-checkbox-mark">
+          <Check size={12} strokeWidth={3} />
+        </BaseCheckbox.Indicator>
+      </BaseCheckbox.Root>
+      <span>
+        {children}
+        {hint && <small>{hint}</small>}
+      </span>
+    </label>
+  )
+}
+
+export function Select<T extends string>({ value, onChange, items, label, placeholder, className = '' }: {
+  value: T | null
+  onChange: (v: T) => void
+  items: { value: T; label: string }[]
+  label: string
+  placeholder?: string
+  className?: string
+}) {
+  return (
+    <BaseSelect.Root items={items} value={value} onValueChange={(v) => v && onChange(v as T)}>
+      <BaseSelect.Trigger className={`ui-select ${className}`} aria-label={label}>
+        <BaseSelect.Value placeholder={placeholder} />
+        <BaseSelect.Icon className="ui-select-icon">
+          <ChevronsUpDown size={14} />
+        </BaseSelect.Icon>
+      </BaseSelect.Trigger>
+      <BaseSelect.Portal>
+        <BaseSelect.Positioner sideOffset={4} className="ui-layer">
+          <BaseSelect.Popup className="ui-popup ui-menu">
+            <BaseSelect.List>
+              {items.map((i) => (
+                <BaseSelect.Item key={i.value} value={i.value} className="ui-item ui-option">
+                  <BaseSelect.ItemIndicator className="ui-check">
+                    <Check size={14} />
+                  </BaseSelect.ItemIndicator>
+                  <BaseSelect.ItemText>{i.label}</BaseSelect.ItemText>
+                </BaseSelect.Item>
+              ))}
+            </BaseSelect.List>
+          </BaseSelect.Popup>
+        </BaseSelect.Positioner>
+      </BaseSelect.Portal>
+    </BaseSelect.Root>
+  )
+}
+
+/** A small popover that opens on hover and on tap (tooltips don't open on touch). */
+export function HoverCard({ trigger, className, label, children }: { trigger: ReactNode; className: string; label: string; children: ReactNode }) {
+  return (
+    <Popover.Root>
+      <Popover.Trigger openOnHover delay={150} className={className} aria-label={label} onClick={stop} nativeButton={false} render={<span />}>
+        {trigger}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner side="top" sideOffset={6} className="ui-layer">
+          <Popover.Popup className="ui-tooltip">{children}</Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  )
+}
+
+/** A confirmation dialog, replacing window.confirm(). Controlled: render it with open=true to ask. */
+export function Confirm({ open, title, description, confirmLabel, cancelLabel, danger, onConfirm, onClose }: {
+  open: boolean
+  title: string
+  description?: string
+  confirmLabel: string
+  cancelLabel: string
+  danger?: boolean
+  onConfirm: () => void
+  onClose: () => void
+}) {
+  return (
+    <AlertDialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
+      <AlertDialog.Portal>
+        <AlertDialog.Backdrop forceRender className="ui-backdrop" />
+        <AlertDialog.Popup className="ui-popup ui-dialog">
+          <AlertDialog.Title className="ui-dialog-title">{title}</AlertDialog.Title>
+          {description && <AlertDialog.Description className="ui-dialog-text">{description}</AlertDialog.Description>}
+          <div className="ui-dialog-actions">
+            <AlertDialog.Close className="ui-button ghost">{cancelLabel}</AlertDialog.Close>
+            <Button
+              variant={danger ? 'danger' : 'primary'}
+              onClick={() => {
+                onConfirm()
+                onClose()
+              }}
+            >
+              {confirmLabel}
+            </Button>
+          </div>
+        </AlertDialog.Popup>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  )
+}
+
+/** A search field with a filtered dropdown. Picking an item calls onPick and clears the field. */
+export function SearchBox<T>({ items, toText, render, onPick, placeholder, empty, icon, className = '' }: {
+  items: T[]
+  toText: (item: T) => string
+  render: (item: T) => ReactNode
+  onPick: (item: T) => void
+  placeholder: string
+  empty: string
+  icon?: ReactNode
+  className?: string
+}) {
+  const [query, setQuery] = useState('')
+  return (
+    <Autocomplete.Root items={items} itemToStringValue={toText} value={query} onValueChange={(v, d) => setQuery(d.reason === 'item-press' ? '' : v)} limit={30}>
+      <span className={`ui-input-icon ${className}`}>
+        {icon}
+        <Autocomplete.Input className="ui-input" placeholder={placeholder} aria-label={placeholder} />
+      </span>
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={6} className="ui-layer">
+          <Autocomplete.Popup className="ui-popup ui-menu ui-search">
+            <Autocomplete.Empty className="ui-empty">{empty}</Autocomplete.Empty>
+            <Autocomplete.List>
+              {(item: T) => (
+                <Autocomplete.Item
+                  key={toText(item)}
+                  value={item}
+                  className="ui-item"
+                  onClick={() => onPick(item)}
+                >
+                  {render(item)}
+                </Autocomplete.Item>
+              )}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}

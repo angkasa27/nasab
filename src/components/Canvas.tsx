@@ -1,10 +1,12 @@
-import { memo, useEffect, useMemo, useRef } from 'react'
+import { createContext, memo, useContext, useEffect, useMemo, useRef } from 'react'
 import {
   Background,
   BaseEdge,
+  ControlButton,
   Controls,
   getSmoothStepPath,
   Handle,
+  NodeToolbar,
   Position,
   ReactFlow,
   useReactFlow,
@@ -13,11 +15,22 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react'
-import type { Person, TreeDoc } from '../model/types'
-import { canCollapse } from '../model/ops'
+import { ChevronDown, ChevronUp, LocateFixed, Pencil, Plus, User } from 'lucide-react'
+import type { Gender, Person, TreeDoc } from '../model/types'
+import * as ops from '../model/ops'
 import { useTranslation } from 'react-i18next'
 import { CARD, layout } from '../layout/layout'
 import { Badge, type BadgeInfo } from './Badge'
+import { IconButton, Menu, MenuChip, MenuGroup, MenuItem } from './ui'
+
+/** What a selected card needs to add relatives around itself. */
+export interface Editor {
+  doc: TreeDoc
+  /** Commits an edit; `edit` opens the details panel on the new person. */
+  apply: (r: ops.Result, edit?: boolean) => void
+  edit: (id: string) => void
+}
+export const EditorContext = createContext<Editor | null>(null)
 
 type PersonData = {
   person: Person
@@ -25,6 +38,8 @@ type PersonData = {
   label: string
   isViewpoint: boolean
   selected: boolean
+  /** Show the + buttons (build mode, selected). */
+  building: boolean
   canCollapse: boolean
   collapsed: boolean
   onToggle: (id: string) => void
@@ -34,42 +49,151 @@ type UnionNodeT = Node<Record<string, never>, 'union'>
 
 const year = (d: Person['birth']) => d?.year ?? '?'
 
+/** First letter of the name, for the avatar. */
+const initial = (name: string | null) => name?.match(/\p{L}/u)?.[0]?.toUpperCase()
+
+export function Avatar({ person, large }: { person: Person; large?: boolean }) {
+  const letter = initial(person.name)
+  return (
+    <div className={`avatar ${person.gender} ${large ? 'lg' : ''}`} aria-hidden>
+      {letter ?? <User size={large ? 22 : 18} strokeWidth={2} />}
+    </div>
+  )
+}
+
+const Dot = ({ g }: { g: Gender }) => <span className={`dot ${g}`} />
+
 const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
   const { t } = useTranslation()
+  const editor = useContext(EditorContext)
   const p = data.person
   const years = p.birth || p.death ? `${year(p.birth)} – ${p.death ? year(p.death) : p.deceased ? '?' : ''}` : ''
   return (
     <div className={`card ${p.gender} ${data.isViewpoint ? 'me' : ''} ${data.selected ? 'selected' : ''} ${p.name ? '' : 'unknown'} ${p.deceased ? 'deceased' : ''}`}>
       <Handle type="target" position={Position.Top} />
-      <div className="name">
-        {p.name ?? t('unknown')}
+      <Avatar person={p} />
+      <div className="info">
+        <div className="name">{p.name ?? t('unknown')}</div>
+        <div className="rel">{data.label}</div>
+        {(years || p.deceased) && (
+          <div className="years">
+            {years}
+            {p.deceased && !p.death && <span className="tag">{t('deceased', { context: p.gender })}</span>}
+          </div>
+        )}
       </div>
-      <div className="rel">{data.label}</div>
-      {(years || p.deceased) && (
-        <div className="years">
-          {years}
-          {p.deceased && <span className="tag">{t('deceased', { context: p.gender })}</span>}
-        </div>
-      )}
       {data.badge && <Badge info={data.badge} />}
+      {data.building && editor && (
+        <IconButton
+          className="card-edit"
+          label={t('panel.edit')}
+          side="top"
+          onClick={(e) => {
+            e.stopPropagation()
+            editor.edit(p.id)
+          }}
+        >
+          <Pencil size={14} />
+        </IconButton>
+      )}
       {data.canCollapse && (
-        <button
-          className="collapse"
-          title={t(data.collapsed ? 'canvas.showDescendants' : 'canvas.hideDescendants')}
+        <IconButton
+          className={`collapse ${data.collapsed ? 'collapsed' : ''}`}
+          label={t(data.collapsed ? 'canvas.showDescendants' : 'canvas.hideDescendants')}
           onClick={(e) => {
             e.stopPropagation()
             data.onToggle(p.id)
           }}
         >
-          {data.collapsed ? '+' : '−'}
-        </button>
+          {data.collapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+        </IconButton>
       )}
+      {data.building && editor && <AddButtons doc={editor.doc} id={p.id} apply={editor.apply} />}
       <Handle type="source" position={Position.Bottom} />
       <Handle type="source" id="sl" position={Position.Left} />
       <Handle type="source" id="sr" position={Position.Right} />
     </div>
   )
 })
+
+/** The + buttons around a selected card: parents above, siblings left, spouse right, children below. */
+function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Editor['apply'] }) {
+  const { t } = useTranslation()
+  const p = doc.people[id]
+  if (!p) return null
+  const name = (pid: string) => doc.people[pid].name ?? t('unknown')
+  const unions = ops.unionsOf(doc, id)
+  const linkable = ops.linkCandidates(doc, id)
+  const add = (r: ops.Result) => apply(r, true)
+  const plus = <Plus size={16} strokeWidth={2.5} />
+  const item = (g: Gender, text: string, r: () => ops.Result) => (
+    <MenuItem key={text} icon={<Dot g={g} />} onClick={() => add(r())}>
+      {text}
+    </MenuItem>
+  )
+  return (
+    <>
+      {!ops.parentUnion(doc, id) && (
+        <NodeToolbar className="nopan nodrag" isVisible position={Position.Top} offset={8}>
+          <Menu trigger={plus} label={t('canvas.addParent')} className="add" side="top" align="center">
+            {item('male', t('panel.father'), () => ops.addParent(doc, id, 'male'))}
+            {item('female', t('panel.mother'), () => ops.addParent(doc, id, 'female'))}
+          </Menu>
+        </NodeToolbar>
+      )}
+      <NodeToolbar className="nopan nodrag" isVisible position={Position.Left} offset={8}>
+        <Menu trigger={plus} label={t('canvas.addSibling')} className="add" side="left" align="center">
+          {item('male', t('panel.olderBrother'), () => ops.addSibling(doc, id, 'male', 'older'))}
+          {item('female', t('panel.olderSister'), () => ops.addSibling(doc, id, 'female', 'older'))}
+          {item('male', t('panel.youngerBrother'), () => ops.addSibling(doc, id, 'male', 'younger'))}
+          {item('female', t('panel.youngerSister'), () => ops.addSibling(doc, id, 'female', 'younger'))}
+          {item('male', t('panel.twinBrother'), () => ops.addSibling(doc, id, 'male', 'twin'))}
+          {item('female', t('panel.twinSister'), () => ops.addSibling(doc, id, 'female', 'twin'))}
+        </Menu>
+      </NodeToolbar>
+      <NodeToolbar className="nopan nodrag" isVisible position={Position.Right} offset={8}>
+        <Menu trigger={plus} label={t('canvas.addSpouse')} className="add" side="right" align="center">
+          {item(ops.opposite(p.gender), t('canvas.newSpouse', { context: p.gender }), () => ops.addSpouse(doc, id))}
+          {linkable.length > 0 && (
+            <MenuGroup label={t('panel.linkSpouse', { context: p.gender })}>
+              <div className="ui-scroll">
+                {linkable.map((q) => (
+                  <MenuItem key={q.id} icon={<Avatar person={q} />} onClick={() => add(ops.linkSpouse(doc, id, q.id))}>
+                    {name(q.id)}
+                  </MenuItem>
+                ))}
+              </div>
+            </MenuGroup>
+          )}
+        </Menu>
+      </NodeToolbar>
+      <NodeToolbar className="nopan nodrag" isVisible position={Position.Bottom} offset={16}>
+        <Menu trigger={plus} label={t('canvas.addChild')} className="add" side="bottom" align="center">
+          {unions.length <= 1
+            ? [
+                item('male', t('panel.son'), () => ops.addChild(doc, id, 'male', unions[0]?.id)),
+                item('female', t('panel.daughter'), () => ops.addChild(doc, id, 'female', unions[0]?.id)),
+              ]
+            : unions.map((u) => {
+                const other = ops.partnerOf(u, id)
+                return (
+                  <div key={u.id} className="ui-row">
+                    <Avatar person={doc.people[other]} />
+                    <span className="ui-row-name">{name(other)}</span>
+                    {(['male', 'female'] as const).map((g) => (
+                      <MenuChip key={g} onClick={() => add(ops.addChild(doc, id, g, u.id))}>
+                        <Dot g={g} />
+                        {t(g === 'male' ? 'panel.son' : 'panel.daughter')}
+                      </MenuChip>
+                    ))}
+                  </div>
+                )
+              })}
+        </Menu>
+      </NodeToolbar>
+    </>
+  )
+}
 
 const UnionDot = memo(() => (
   <div className="union">
@@ -100,9 +224,14 @@ interface Props {
   onSelect: (id: string | null) => void
   collapsed: Set<string>
   onToggle: (id: string) => void
+  /** Show + buttons on the selected card. */
+  building: boolean
+  onOpen: (id: string) => void
+  onCenter: () => void
 }
 
-export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, collapsed, onToggle }: Props) {
+export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, collapsed, onToggle, building, onOpen, onCenter }: Props) {
+  const { t } = useTranslation()
   const placed = useMemo(() => ({ doc, l: layout(doc, collapsed) }), [doc, collapsed])
   const flow = useReactFlow()
   const first = useRef(true)
@@ -120,21 +249,26 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
           id: p.id,
           type: 'person',
           position: { x: p.x, y: p.y },
+          // Fixed size, so React Flow never has to re-measure (and briefly hide) a card when it changes.
+          width: CARD.w,
+          height: CARD.h,
+          zIndex: p.id === selected ? 10 : 0,
           data: {
             person: d.people[p.id],
             badge: badges[p.id],
             label: labels[p.id] ?? '',
             isViewpoint: p.id === viewpoint,
             selected: p.id === selected,
-            canCollapse: canCollapse(d, p.id),
+            building: building && p.id === selected,
+            canCollapse: ops.canCollapse(d, p.id),
             collapsed: collapsed.has(p.id),
             onToggle,
           },
         }),
       ),
-      ...placed.l.unions.map((u): UnionNodeT => ({ id: u.id, type: 'union', position: { x: u.x, y: u.y }, data: {}, selectable: false })),
+      ...placed.l.unions.map((u): UnionNodeT => ({ id: u.id, type: 'union', position: { x: u.x, y: u.y }, width: 10, height: 10, data: {}, selectable: false })),
     ]
-  }, [placed, viewpoint, badges, labels, selected, collapsed, onToggle])
+  }, [placed, viewpoint, badges, labels, selected, collapsed, onToggle, building])
 
   // Right angles only: a spouse goes down then sideways into the marriage dot; children hang below it.
   const edges = useMemo((): Edge[] => {
@@ -170,11 +304,17 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
       nodesConnectable={false}
       edgesFocusable={false}
       onNodeClick={(_, n) => n.type === 'person' && onSelect(n.id)}
+      onNodeDoubleClick={(_, n) => n.type === 'person' && onOpen(n.id)}
       onPaneClick={() => onSelect(null)}
+      zoomOnDoubleClick={false}
       minZoom={0.1}
     >
-      <Background />
-      <Controls showInteractive={false} />
+      <Background gap={24} size={1.5} />
+      <Controls showInteractive={false} position="bottom-right">
+        <ControlButton onClick={onCenter} title={t('app.centerOnViewpoint')} aria-label={t('app.centerOnViewpoint')}>
+          <LocateFixed />
+        </ControlButton>
+      </Controls>
     </ReactFlow>
     </div>
   )

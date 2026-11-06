@@ -123,14 +123,11 @@
     "viewingAsHint": "Hubungan dihitung dari orang ini",
     "resetView": "Kembali ke tampilan awal",
     "centerOnViewpoint": "Pusatkan ke sudut pandang",
-    "mahram": "Mahram",
-    "fitAll": "Tampilkan semua",
     "undo": "Urungkan",
     "redo": "Ulangi",
     "export": "Ekspor",
     "import": "Impor",
     "exportFileName": "silsilah-keluarga.json",
-    "searchOption": "{{name}} ({{label}})",
     "saveFailed": "Tidak dapat menyimpan di peramban ini. Gunakan Ekspor untuk menyimpan salinan.",
     "importInvalid": "Berkas itu bukan ekspor silsilah keluarga.",
     "importConfirm": "Ganti silsilah saat ini dengan berkas ini? (Bisa diurungkan.)",
@@ -138,7 +135,15 @@
     "badgeNothingLeft": "Tidak ada sisa",
     "badgeBlocked": "Terhalang",
     "mahramTip": "{{who}} ({{basis}})",
-    "language": "Bahasa"
+    "language": "Bahasa",
+    "modes": "Mode",
+    "mode_build": "Susun",
+    "mode_mahram": "Mahram",
+    "mode_waris": "Waris",
+    "more": "Lainnya",
+    "mahramHint": "Klik seseorang untuk melihat siapa saja mahramnya.",
+    "warisHint": "Klik seseorang untuk menghitung warisnya.",
+    "noMatches": "Tidak ada yang cocok."
   },
   "start": {
     "title": "Silsilah Keluarga",
@@ -151,11 +156,16 @@
   },
   "canvas": {
     "showDescendants": "Tampilkan keturunan",
-    "hideDescendants": "Sembunyikan keturunan"
+    "hideDescendants": "Sembunyikan keturunan",
+    "addParent": "Tambah orang tua",
+    "addSibling": "Tambah saudara",
+    "addSpouse": "Tambah pasangan",
+    "addChild": "Tambah anak",
+    "newSpouse_male": "Istri baru",
+    "newSpouse_female": "Suami baru"
   },
   "panel": {
     "also": "juga: {{list}}",
-    "addRelative": "Tambah kerabat",
     "father": "Ayah",
     "mother": "Ibu",
     "olderBrother": "Kakak laki-laki",
@@ -164,8 +174,6 @@
     "youngerSister": "Adik perempuan",
     "twinBrother": "Kembaran laki-laki",
     "twinSister": "Kembaran perempuan",
-    "addSpouse_male": "Istri",
-    "addSpouse_female": "Suami",
     "son": "Anak laki-laki",
     "daughter": "Anak perempuan",
     "spouses_male": "Istri",
@@ -174,14 +182,8 @@
     "divorced": "Bercerai",
     "consummated": "Sudah dukhul",
     "childrenImplyDukhul": "Adanya anak berarti sudah dukhul",
-    "addSon": "+ Anak laki-laki",
-    "addDaughter": "+ Anak perempuan",
     "linkSpouse_male": "Hubungkan orang yang sudah ada sebagai istri",
     "linkSpouse_female": "Hubungkan orang yang sudah ada sebagai suami",
-    "link": "Hubungkan",
-    "manage": "Kelola",
-    "calculateWaris": "Hitung waris",
-    "warisIfDiedToday": "Waris: jika {{name}} wafat hari ini",
     "viewFromHere": "Lihat dari sini",
     "setRoot": "Jadikan akar silsilah",
     "clearDetails": "Hapus rincian",
@@ -199,7 +201,12 @@
     "orderWarning": "Tahun lahir tidak sesuai dengan urutan kelahiran bersama {{name}}. Yang berlaku adalah urutan di silsilah.",
     "yearHint": "Tahun",
     "monthHint": "Bln",
-    "dayHint": "Tgl"
+    "dayHint": "Tgl",
+    "edit": "Ubah rincian",
+    "details": "Rincian",
+    "moreActions": "Tindakan lain",
+    "status": "Status pernikahan",
+    "deleteHint": "Hubungannya dengan orang lain juga dihapus. Ini bisa diurungkan."
   },
   "waris": {
     "title": "Waris",
@@ -240,5 +247,6 @@
     "deleteRoot": "Orang ini adalah akar silsilah. Gunakan \"Jadikan akar silsilah\" pada orang lain terlebih dahulu.",
     "cutOff_one": "Tidak bisa dihapus: {{count}} orang lain akan terputus dari silsilah.",
     "cutOff_other": "Tidak bisa dihapus: {{count}} orang lain akan terputus dari silsilah."
-  }
+  },
+  "cancel": "Batal"
 }

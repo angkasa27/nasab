@@ -123,14 +123,11 @@
     "viewingAsHint": "Labels are relative to this person",
     "resetView": "Back to the default view",
     "centerOnViewpoint": "Center on viewpoint",
-    "mahram": "Mahram",
-    "fitAll": "Fit all",
     "undo": "Undo",
     "redo": "Redo",
     "export": "Export",
     "import": "Import",
     "exportFileName": "family-tree.json",
-    "searchOption": "{{name}} ({{label}})",
     "saveFailed": "Could not save to this browser. Use Export to keep a copy.",
     "importInvalid": "That file isn't a family tree export.",
     "importConfirm": "Replace the current tree with this file? (You can undo.)",
@@ -138,7 +135,15 @@
     "badgeNothingLeft": "Nothing left",
     "badgeBlocked": "Blocked",
     "mahramTip": "{{who}} ({{basis}})",
-    "language": "Language"
+    "language": "Language",
+    "modes": "Mode",
+    "mode_build": "Build",
+    "mode_mahram": "Mahram",
+    "mode_waris": "Waris",
+    "more": "More",
+    "mahramHint": "Click someone to see who is mahram to them.",
+    "warisHint": "Click someone to calculate their waris.",
+    "noMatches": "No one found."
   },
   "start": {
     "title": "Family Tree",
@@ -151,11 +156,16 @@
   },
   "canvas": {
     "showDescendants": "Show descendants",
-    "hideDescendants": "Hide descendants"
+    "hideDescendants": "Hide descendants",
+    "addParent": "Add parent",
+    "addSibling": "Add sibling",
+    "addSpouse": "Add spouse",
+    "addChild": "Add child",
+    "newSpouse_male": "New wife",
+    "newSpouse_female": "New husband"
   },
   "panel": {
     "also": "also: {{list}}",
-    "addRelative": "Add relative",
     "father": "Father",
     "mother": "Mother",
     "olderBrother": "Older brother",
@@ -164,8 +174,6 @@
     "youngerSister": "Younger sister",
     "twinBrother": "Twin brother",
     "twinSister": "Twin sister",
-    "addSpouse_male": "Wife",
-    "addSpouse_female": "Husband",
     "son": "Son",
     "daughter": "Daughter",
     "spouses_male": "Wives",
@@ -174,14 +182,8 @@
     "divorced": "Divorced",
     "consummated": "Consummated (dukhul)",
     "childrenImplyDukhul": "Children imply dukhul",
-    "addSon": "+ Son",
-    "addDaughter": "+ Daughter",
     "linkSpouse_male": "Link existing person as wife",
     "linkSpouse_female": "Link existing person as husband",
-    "link": "Link",
-    "manage": "Manage",
-    "calculateWaris": "Calculate waris",
-    "warisIfDiedToday": "Waris: if {{name}} died today",
     "viewFromHere": "View from here",
     "setRoot": "Set as tree root",
     "clearDetails": "Clear details",
@@ -199,7 +201,12 @@
     "orderWarning": "Birth year doesn't match the birth order with {{name}}. The order on the chart is what counts.",
     "yearHint": "Year",
     "monthHint": "Month",
-    "dayHint": "Day"
+    "dayHint": "Day",
+    "edit": "Edit details",
+    "details": "Details",
+    "moreActions": "More actions",
+    "status": "Marriage status",
+    "deleteHint": "Their links to others are removed too. You can undo this."
   },
   "waris": {
     "title": "Waris",
@@ -240,5 +247,6 @@
     "deleteRoot": "This person is the tree root. Use \"Set as tree root\" on someone else first.",
     "cutOff_one": "Can't delete: {{count}} other person would be cut off from the tree.",
     "cutOff_other": "Can't delete: {{count}} other people would be cut off from the tree."
-  }
+  },
+  "cancel": "Cancel"
 }

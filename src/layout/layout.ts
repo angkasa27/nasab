@@ -2,7 +2,7 @@ import type { TreeDoc } from '../model/types'
 import { parentUnion, partnerOf, unionsOf } from '../model/ops'
 import { generations } from './generations'
 
-export const CARD = { w: 180, h: 76 }
+export const CARD = { w: 200, h: 72 }
 const DOT = 10
 const GAP = 56
 const ROW = CARD.h + 110
