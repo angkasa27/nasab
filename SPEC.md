@@ -121,6 +121,7 @@ Build order: perspective, then mahram, then waris (Syafi'i first, then KHI).
   - **Unknown placeholders** (people created automatically, with no details) are left out. If one of them would inherit if alive, the result lists them so the user can name them or mark them deceased.
   - **Questions, skipped people and non-Muslims** are only mentioned when that person would actually inherit otherwise. This is checked by re-running the calculation with them included.
   - **Spouse:** only current marriages inherit (`status` married).
+  - **Prophets** leave no inheritance (hadith), so the calculator shows that instead of a calculation. A prophet is recognised by the ﷺ honorific in the name.
   - **Dzawil arham (tanzil):** covered for daughters' and son's daughters' descendants, sisters' children, maternal brothers' children, brothers' daughters, and the maternal grandfather. Within one line, a male gets twice a female. Aunts, maternal uncles and cousins' daughters aren't covered yet, because the tanzil scholars differ on them.
 - **Out of scope:**
   - exclusion flags other than Muslim (killer, slander)

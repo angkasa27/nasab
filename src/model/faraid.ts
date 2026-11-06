@@ -539,3 +539,10 @@ function dzawilArham(doc: TreeDoc, D: string, eligible: (id: string) => boolean)
   }
   return out
 }
+
+/**
+ * Prophets leave no inheritance (hadith: "We prophets are not inherited from;
+ * what we leave is charity"), so faraid isn't calculated for them.
+ * ponytail: recognised by the ﷺ honorific in the name; add a field if other prophets are added.
+ */
+export const leavesNoInheritance = (name: string | null) => !!name && name.includes('ﷺ')

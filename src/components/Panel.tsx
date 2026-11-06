@@ -11,13 +11,14 @@ interface Props {
   apply: (r: ops.Result) => void
   viewpoint: string
   onViewFrom: (id: string) => void
+  onWaris: (id: string) => void
   onClose: () => void
   onDeleted: () => void
 }
 
 const he = (g: Gender, male: string, female: string) => (g === 'male' ? male : female)
 
-export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onClose, onDeleted }: Props) {
+export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onWaris, onClose, onDeleted }: Props) {
   const { t } = useTranslation()
   const p = doc.people[id]
   const name = (pid: string) => doc.people[pid].name ?? 'Unknown'
@@ -104,6 +105,9 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onClose, on
 
       <h3>Manage</h3>
       <div className="actions">
+        <button className="wide" onClick={() => onWaris(id)}>
+          {p.deceased ? 'Calculate waris' : `Waris: if ${p.name ?? 'they'} died today`}
+        </button>
         {id !== viewpoint && <button onClick={() => onViewFrom(id)}>View from here</button>}
         {id !== doc.rootId && <button onClick={() => apply(ops.setRoot(doc, id))}>Set as tree root</button>}
         <button onClick={() => apply(ops.clearDetails(doc, id))}>Clear details</button>

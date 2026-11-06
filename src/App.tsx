@@ -6,6 +6,9 @@ import { createTree, type Result } from './model/ops'
 import { parseTree } from './model/io'
 import { label, relationships, resolvePerspective } from './model/kinship'
 import { mahram } from './model/mahram'
+import { leavesNoInheritance, waris, type Answers } from './model/faraid'
+import { show } from './model/fraction'
+import { WarisPanel } from './components/WarisPanel'
 import type { BadgeInfo } from './components/Badge'
 import { Canvas } from './components/Canvas'
 import { Panel } from './components/Panel'
@@ -99,7 +102,34 @@ export function App() {
 
   const rels = useMemo(() => (doc && perspective ? relationships(doc, perspective) : {}), [doc, perspective])
   const [showMahram, setShowMahram] = useStored('family-tree:mahram', true)
+  // Waris calculator: who for, the user's answers to "who died first?", and the result.
+  const [warisFor, setWarisFor] = useState<string | null>(null)
+  const [answers, setAnswers] = useState<Answers>({})
+  const warisOn = !!(doc && warisFor && doc.people[warisFor])
+  const warisResult = useMemo(
+    () => (warisOn && !leavesNoInheritance(doc!.people[warisFor!].name) ? waris(doc!, warisFor!, answers) : null),
+    [warisOn, doc, warisFor, answers],
+  )
+  const warisRels = useMemo(() => (warisOn ? relationships(doc!, warisFor!) : {}), [warisOn, doc, warisFor])
+
   const badges = useMemo((): Record<string, BadgeInfo> => {
+    // While the calculator is open, cards show shares instead of mahram status.
+    if (warisOn) {
+      if (!warisResult) return {}
+      const heirs = warisResult.heirs.map((h) => [
+        h.id,
+        { text: show(h.share), tip: `${t(`role_${h.role}`)} · ${t(`basis_${h.basis}`)}`, tone: 'accent' },
+      ])
+      const out = warisResult.blocked.map((b) => [
+        b.id,
+        {
+          text: b.reason === 'not-muslim' ? 'Excluded' : b.reason === 'nothing-left' ? 'Nothing left' : 'Blocked',
+          tip: b.reason === 'blocked' ? (b.by ? t('blocked_blocked', { by: doc!.people[b.by].name ?? 'Unknown' }) : t('blocked_blocked_nobody')) : t(`blocked_${b.reason}`),
+          tone: 'muted',
+        },
+      ])
+      return Object.fromEntries([...out, ...heirs]) as Record<string, BadgeInfo>
+    }
     if (!doc || !perspective || !showMahram) return {}
     const tone = { mahram: 'good', 'non-mahram': 'muted', 'cannot-marry-now': 'warn' } as const
     return Object.fromEntries(
@@ -108,7 +138,7 @@ export function App() {
         return [id, { text: t(`mahram_${m.status}`), tip: m.basis ? `${who} (${t(`basis_${m.basis}`)})` : who, tone: tone[m.status] }]
       }),
     )
-  }, [doc, perspective, showMahram, rels, t])
+  }, [warisOn, warisResult, doc, perspective, showMahram, rels, t])
   const labels = useMemo(
     () => Object.fromEntries(Object.entries(rels).map(([id, r]) => [id, label(t, r[0])])),
     [rels, t],
@@ -217,7 +247,18 @@ export function App() {
             })
           }
         />
-        {selected && doc.people[selected] && (
+        {warisOn ? (
+          <WarisPanel
+            key={warisFor}
+            doc={doc}
+            deceasedId={warisFor!}
+            result={warisResult}
+            answers={answers}
+            onAnswer={(id, a) => setAnswers((x) => ({ ...x, [id]: a }))}
+            labelOf={(id) => (warisRels[id]?.[0] ? label(t, warisRels[id][0]) : '')}
+            onClose={() => setWarisFor(null)}
+          />
+        ) : selected && doc.people[selected] && (
           <Panel
             key={selected}
             doc={doc}
@@ -226,6 +267,10 @@ export function App() {
             apply={apply}
             viewpoint={perspective!}
             onViewFrom={(id) => setSavedPerspective(id)}
+            onWaris={(id) => {
+              setAnswers({})
+              setWarisFor(id)
+            }}
             onClose={() => setSelected(null)}
             onDeleted={() => setSelected(null)}
           />

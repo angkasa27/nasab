@@ -114,6 +114,21 @@ button.on { border-color: var(--accent); background: color-mix(in srgb, var(--ac
 .link { display: flex; gap: 6px; }
 .link select { flex: 1; min-width: 0; }
 .warning { font-size: 13px; color: var(--danger); }
+.actions .wide { grid-column: 1 / -1; }
+
+/* Waris panel */
+.waris .madhhab { display: flex; gap: 6px; margin-top: 12px; }
+.waris .total { display: grid; gap: 4px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.waris .questions label { display: grid; gap: 4px; font-size: 14px; margin-bottom: 8px; }
+.waris ul.heirs, .waris ul.blocked { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.waris .heirs li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.waris .heir-head { display: flex; justify-content: space-between; gap: 8px; }
+.waris .share { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.waris .amount { font-variant-numeric: tabular-nums; margin-top: 2px; }
+.waris .heir-sub { font-size: 12px; color: var(--muted); }
+.waris .steps { margin-top: 16px; font-size: 13px; }
+.waris .steps summary { cursor: pointer; font-weight: 600; }
+.waris .disclaimer { margin-top: 20px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 
 .toast {
   position: fixed;

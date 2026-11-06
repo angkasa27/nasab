@@ -258,3 +258,12 @@ describe('dzawil arham and baitul mal', () => {
     expect(show(r.baitulMal)).toBe('1')
   })
 })
+
+describe('prophets', () => {
+  it('leave no inheritance', async () => {
+    const { leavesNoInheritance } = await import('./faraid')
+    expect(leavesNoInheritance('Muhammad ﷺ')).toBe(true)
+    expect(leavesNoInheritance('Muhammad Budi')).toBe(false)
+    expect(leavesNoInheritance(null)).toBe(false)
+  })
+})
