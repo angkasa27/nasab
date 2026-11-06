@@ -98,11 +98,21 @@
   "note_pengganti": "KHI Art. 185: a child who died before the deceased is replaced by their own children (ahli waris pengganti).",
   "note_penggantiCap": "KHI Art. 185(2): a substitute gets no more than the living child with the largest share; the excess goes back to the living children.",
   "note_baitulMal": "Part of the estate has no heir and goes to the baitul mal.",
-  "possessive": "{{owner}}'s {{rel}}",
-  "ex": "Ex-{{rel}}",
-  "former": "Former {{rel}}",
+  "possessive": "{{owner}}'s {{relLower}}",
+  "ex": "Ex-{{relLower}}",
+  "former": "Former {{relLower}}",
   "great_first": "Great-",
   "great_more": "great-",
+  "great_up_1": "Great-",
+  "great_up_2": "Great-great-",
+  "great_up_3": "Great-great-great-",
+  "great_up_4": "Great-great-great-great-",
+  "great_up_5": "Great-great-great-great-great-",
+  "great_down_1": "Great-",
+  "great_down_2": "Great-great-",
+  "great_down_3": "Great-great-great-",
+  "great_down_4": "Great-great-great-great-",
+  "great_down_5": "Great-great-great-great-great-",
   "unknown": "Unknown",
   "close": "Close",
   "choose": "Choose…",
@@ -127,7 +137,8 @@
     "badgeExcluded": "Excluded",
     "badgeNothingLeft": "Nothing left",
     "badgeBlocked": "Blocked",
-    "mahramTip": "{{who}} ({{basis}})"
+    "mahramTip": "{{who}} ({{basis}})",
+    "language": "Language"
   },
   "start": {
     "title": "Family Tree",
@@ -185,7 +196,10 @@
     "month": "Month",
     "day": "Day",
     "dateFieldPart": "{{field}} {{part}}",
-    "orderWarning": "Birth year doesn't match the birth order with {{name}}. The order on the chart is what counts."
+    "orderWarning": "Birth year doesn't match the birth order with {{name}}. The order on the chart is what counts.",
+    "yearHint": "Year",
+    "monthHint": "Month",
+    "dayHint": "Day"
   },
   "waris": {
     "title": "Waris",

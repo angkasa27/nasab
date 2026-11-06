@@ -173,16 +173,31 @@ export function relationships(doc: TreeDoc, from = doc.rootId): Record<string, R
 
 type T = (key: string, opts?: Record<string, unknown>) => string
 
-/** "Great-great-" for great-grandparents: the prefix words come from the locale. */
-const greats = (t: T, count: unknown) =>
-  typeof count === 'number' ? { greats: t('great_first') + t('great_more').repeat(count - 1) } : {}
+/**
+ * The words for great-grandparents and great-grandchildren come from the locale, one per
+ * level (great_up_1 … great_up_5, great_down_1 … great_down_5: English "Great-",
+ * "Great-great-" …; Indonesian buyut, canggah … and cicit, piut …). Deeper levels repeat
+ * great_first + great_more.
+ */
+function greats(t: T, key: string, count: unknown) {
+  if (typeof count !== 'number') return {}
+  const dir = key.startsWith('great_grandparent') ? 'up' : 'down'
+  const word = t(`great_${dir}_${count}`, { defaultValue: '' })
+  return { greats: word || t('great_first') + t('great_more').repeat(count - 1) }
+}
 
+/**
+ * A relationship as text in the current language. Composed labels pass both the original and a
+ * lower-case form, so each language picks its own word order and capitalisation
+ * (English "{{owner}}'s {{relLower}}" → "Wife's aunt"; Indonesian "{{rel}} {{ownerLower}}" → "Tante istri").
+ */
 export function label(t: T, rel: Rel): string {
+  const both = (name: string, text: string) => ({ [name]: text, [`${name}Lower`]: text.toLowerCase() })
   const base =
     rel.key === 'possessive'
-      ? t('possessive', { owner: label(t, rel.owner!), rel: label(t, rel.inner!).toLowerCase() })
-      : t(rel.key, { context: rel.ctx, ...rel.params, ...greats(t, rel.params?.count) })
-  return rel.flag ? t(rel.flag, { rel: base.toLowerCase() }) : base
+      ? t('possessive', { ...both('owner', label(t, rel.owner!)), ...both('rel', label(t, rel.inner!)) })
+      : t(rel.key, { context: rel.ctx, ...rel.params, ...greats(t, rel.key, rel.params?.count) })
+  return rel.flag ? t(rel.flag, both('rel', base)) : base
 }
 
 /** The saved perspective if that person still exists, otherwise the tree root. */

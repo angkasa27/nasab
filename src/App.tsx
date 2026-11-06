@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Gender, TreeDoc } from './model/types'
 import { createTree, type Result } from './model/ops'
 import { parseTree } from './model/io'
+import { LANGUAGES, setLanguage, type Language } from './i18n'
 import { label, relationships, resolvePerspective } from './model/kinship'
 import { mahram } from './model/mahram'
 import { leavesNoInheritance, waris, type Answers, type Madhhab } from './model/faraid'
@@ -63,7 +64,7 @@ function load(): TreeDoc | null {
 }
 
 export function App() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [h, dispatch] = useReducer(reducer, null, () => ({ past: [], present: load(), future: [] }))
   const doc = h.present
   const [selected, setSelected] = useState<string | null>(null)
@@ -82,6 +83,10 @@ export function App() {
       setToast(t('app.saveFailed'))
     }
   }, [doc])
+
+  useEffect(() => {
+    document.title = t('app.title')
+  }, [t, i18n.language])
 
   useEffect(() => {
     if (!toast) return
@@ -217,6 +222,18 @@ export function App() {
           {t('app.redo')}
         </button>
         <button onClick={exportJson}>{t('app.export')}</button>
+        <select
+          className="lang"
+          aria-label={t('app.language')}
+          value={i18n.language}
+          onChange={(e) => setLanguage(e.target.value as Language)}
+        >
+          {Object.entries(LANGUAGES).map(([code, name]) => (
+            <option key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </select>
         <label className="button">
           {t('app.import')}
           <input

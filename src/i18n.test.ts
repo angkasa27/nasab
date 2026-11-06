@@ -3,10 +3,14 @@
  * key the code uses exists there. Adding a language = translating en.json.
  */
 import { describe, expect, it } from 'vitest'
+import i18next from 'i18next'
 import en from './locales/en.json'
+import id from './locales/id.json'
 import { BASES, BLOCK_REASONS, NOTES, ROLES } from './model/faraid'
 import { MAHRAM_BASES, MAHRAM_STATUSES } from './model/mahram'
-import { t } from './model/fixtures'
+import * as ops from './model/ops'
+import { label, relationships } from './model/kinship'
+import { family, t } from './model/fixtures'
 
 const sources = import.meta.glob(['./**/*.{ts,tsx}', '!./**/*.test.ts', '!./model/fixtures.ts'], {
   query: '?raw',
@@ -76,5 +80,77 @@ describe('every key used exists in en.json', () => {
     expect((t as unknown as (k: string, o?: object) => string)('great_grandparent', { context: 'male', greats: 'X' })).toBe(
       'Xgrandfather',
     )
+  })
+})
+
+/** All keys of a locale, flattened: { "panel.father": "Father", … }. */
+const flatten = (o: object, prefix = ''): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(o).flatMap(([k, v]) =>
+      typeof v === 'string' ? [[prefix + k, v]] : Object.entries(flatten(v as object, `${prefix}${k}.`)),
+    ),
+  )
+const vars = (text: string) => new Set([...text.matchAll(/{{(\w+)}}/g)].map((m) => m[1]))
+
+describe('Indonesian (id.json)', () => {
+  const enFlat = flatten(en)
+  const idFlat = flatten(id)
+
+  it('has exactly the same keys as English', () => {
+    expect(Object.keys(idFlat).filter((k) => !(k in enFlat))).toEqual([])
+    expect(Object.keys(enFlat).filter((k) => !(k in idFlat))).toEqual([])
+  })
+
+  it('uses only {{placeholders}} the code supplies', () => {
+    // Composed labels get both cases of each part, so each language picks its own word order.
+    const composed = new Set(['owner', 'ownerLower', 'rel', 'relLower'])
+    const bad = Object.entries(idFlat).flatMap(([k, text]) =>
+      [...vars(text)].filter((v) => !vars(enFlat[k]).has(v) && !composed.has(v)).map((v) => `${k}: {{${v}}}`),
+    )
+    expect(bad).toEqual([])
+  })
+
+  it('every literal translation is filled in', () => {
+    expect(Object.entries(idFlat).filter(([, v]) => !v.trim())).toEqual([])
+  })
+})
+
+describe('Indonesian relationship labels', () => {
+  const idT = i18next.createInstance()
+  idT.init({ lng: 'id', resources: { id: { translation: id } }, interpolation: { escapeValue: false } })
+  const tt = idT.t.bind(idT) as never
+  const lbl = (doc: Parameters<typeof relationships>[0], who: string, from = doc.rootId) => label(tt, relationships(doc, from)[who][0])
+
+  it('distinguishes Pakde/Bude (older) from Om/Tante (younger)', () => {
+    const b = family()
+    b.do('aunt', (d) => ops.addSibling(d, b.ids.father, 'female', 'younger'))
+    expect(lbl(b.doc, b.ids.uncleOld)).toBe('Pakde')
+    expect(lbl(b.doc, b.ids.aunt)).toBe('Tante')
+    expect(lbl(b.doc, b.ids.father)).toBe('Ayah')
+    expect(lbl(b.doc, b.ids.bigBro)).toBe('Kakak laki-laki')
+    expect(lbl(b.doc, b.ids.littleSis)).toBe('Adik perempuan')
+    expect(lbl(b.doc, b.ids.cousin)).toBe('Sepupu')
+  })
+
+  it('uses Indonesian word order and buyut/cicit levels', () => {
+    const b = family()
+    expect(lbl(b.doc, b.ids.wifeAunt)).toBe('Tante istri') // "Wife's aunt": her father's younger sister
+    expect(lbl(b.doc, b.ids.wifeFather)).toBe('Ayah mertua')
+    b.do('gf', (d) => ops.addParent(d, b.ids.father, 'male'))
+      .do('ggf', (d) => ops.addParent(d, b.ids.gf, 'male'))
+      .do('gggf', (d) => ops.addParent(d, b.ids.ggf, 'male'))
+      .do('grandson', (d) => ops.addChild(d, b.ids.son, 'male'))
+      .do('ggs', (d) => ops.addChild(d, b.ids.grandson, 'male'))
+    expect(lbl(b.doc, b.ids.ggf)).toBe('Kakek buyut')
+    expect(lbl(b.doc, b.ids.gggf)).toBe('Kakek canggah')
+    expect(lbl(b.doc, b.ids.ggs)).toBe('Cicit laki-laki')
+    const u = ops.unionsOf(b.doc, b.ids.me)[0]
+    b.do(null, (d) => ops.editUnion(d, u.id, { status: 'divorced' }))
+    expect(lbl(b.doc, b.ids.wife)).toBe('Mantan istri')
+  })
+
+  it('marks the deceased with Alm./Almh.', () => {
+    expect(idT.t('deceased', { context: 'male' })).toBe('Alm.')
+    expect(idT.t('deceased', { context: 'female' })).toBe('Almh.')
   })
 })

@@ -196,9 +196,9 @@ function DateField({ label, value, onSave }: { label: string; value: PartialDate
   return (
     <fieldset className="date" ref={ref} onBlur={save}>
       <legend>{label}</legend>
-      <input inputMode="numeric" placeholder={t('panel.year')} defaultValue={value?.year ?? ''} aria-label={part('panel.year')} />
-      <input inputMode="numeric" placeholder={t('panel.month')} defaultValue={value?.month ?? ''} aria-label={part('panel.month')} />
-      <input inputMode="numeric" placeholder={t('panel.day')} defaultValue={value?.day ?? ''} aria-label={part('panel.day')} />
+      <input inputMode="numeric" placeholder={t('panel.yearHint')} defaultValue={value?.year ?? ''} aria-label={part('panel.year')} />
+      <input inputMode="numeric" placeholder={t('panel.monthHint')} defaultValue={value?.month ?? ''} aria-label={part('panel.month')} />
+      <input inputMode="numeric" placeholder={t('panel.dayHint')} defaultValue={value?.day ?? ''} aria-label={part('panel.day')} />
     </fieldset>
   )
 }
