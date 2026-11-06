@@ -117,6 +117,11 @@ Build order: perspective, then mahram, then waris (Syafi'i first, then KHI).
   - While the calculator is open, cards show share badges instead of mahram badges. Closing it brings the mahram badges back.
   - Terms are in English with the fiqh term in brackets: "Blocked (mahjub)", "Residuary ('ashabah)".
   - A one-line note: "For guidance. Confirm with a scholar or the Pengadilan Agama."
+- **Engine notes** (`src/model/faraid.ts`, Syafi'i):
+  - **Unknown placeholders** (people created automatically, with no details) are left out. If one of them would inherit if alive, the result lists them so the user can name them or mark them deceased.
+  - **Questions, skipped people and non-Muslims** are only mentioned when that person would actually inherit otherwise. This is checked by re-running the calculation with them included.
+  - **Spouse:** only current marriages inherit (`status` married).
+  - **Dzawil arham (tanzil):** covered for daughters' and son's daughters' descendants, sisters' children, maternal brothers' children, brothers' daughters, and the maternal grandfather. Within one line, a male gets twice a female. Aunts, maternal uncles and cousins' daughters aren't covered yet, because the tanzil scholars differ on them.
 - **Out of scope:**
   - exclusion flags other than Muslim (killer, slander)
   - haml (unborn), mafqud (missing), khuntsa
