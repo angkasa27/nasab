@@ -75,9 +75,51 @@ Click a node (or tap it on mobile) to open the action menu.
 - **Divorce**: the spouse becomes "Ex-wife/Ex-husband", and relatives through them get the "former" prefix (for example "former father-in-law"). Children stay "Son/Daughter", since blood wins.
 - **i18n**: react-i18next with English JSON files. Keys keep the older/younger distinction even when English doesn't (`uncle.older`, `uncle.younger`), so Indonesian (Pakde/Om, Bude/Tante…) can be added later without changing the data.
 
-## Next: mahram and waris
+## Next: perspective, mahram and waris (v2)
 
-Planned. The data is being prepared first (`muslim`, `consummated`). Still open: death order when dates are unknown, which rules to follow (a madhhab or KHI), and estate/debt/wasiyyah inputs. Radha'ah (milk kinship) is skipped for now.
+Build order: perspective, then mahram, then waris (Syafi'i first, then KHI).
+
+### Perspective (replaces "Me")
+
+- **Switching:** "View from here" in a person's panel. A toolbar chip "Viewing as: X ×" resets to the default view.
+- **What changes:** relationship labels and mahram badges.
+- **What doesn't:** the layout stays put. It is anchored to a hidden tree root, which "Set as tree root" changes.
+- **Saved where:** in the browser, not in the tree file, so an exported tree opens from the default view.
+- **The perspective person's card:** labelled "Viewpoint", with the gold ring.
+
+### Mahram
+
+- **Who gets a badge:** opposite-gender cards only. The spouse gets none.
+- **Toggle:** a toolbar button "Mahram", on by default and remembered.
+- **Statuses:** Mahram, Non-mahram, and Can't marry now. The reason shows in a tooltip on hover, or on tap on touch screens, e.g. "Mother's sister (nasab)".
+- **Nasab:** ancestors, descendants, siblings and their descendants, and the children of any ancestor beyond the parents (aunts and uncles at every level). The children of aunts and uncles (cousins) are not mahram.
+- **Musaharah** (permanent, and kept after divorce):
+  - by the akad alone: the spouse's ancestors, a parent's or grandparent's spouse (stepparent), and a descendant's spouse
+  - only ba'da dukhul (`Union.consummated`): the spouse's descendants
+- **Can't marry now:** only the wife's sister, paternal/maternal aunt or niece, while the marriage lasts. Other temporary cases (a woman married to someone else, the four-wife limit) are not shown.
+- **Not yet:** radha'ah (milk kinship).
+
+### Waris (faraid)
+
+- **Opening it:** "Calculate waris" in a person's panel. For a living person it is labelled "If X died today" (a simulation). For a deceased person it uses who was alive at their death.
+- **Rules:**
+  - A Syafi'i / KHI switch, with Syafi'i built first. KHI is then added as a set of differences, such as ahli waris pengganti.
+  - Dzawil arham inherit when there is no regular heir (as later Syafi'i scholars and Indonesian practice do).
+  - Radd: in Syafi'i mode the surplus goes back to the fixed-share heirs, not the spouse. KHI's radd rule is to be confirmed from the law text (Article 193 and how courts apply it) when KHI is built.
+- **Who inherits:**
+  - A non-Muslim (`Person.muslim` false) does not inherit.
+  - Death order comes from death dates. When dates can't settle it, the calculator asks "Did X die before Y?" only where the answer changes the result. "I don't know" counts as having died together, so neither inherits from the other.
+- **Results:**
+  - Each heir's share as a fraction, plus who is blocked (mahjub) and by whom.
+  - An optional total. Amounts are plain numbers with a dot every three digits (`1.250.000`), no currency, rounded to whole numbers, with any rounding remainder shown so the parts add up exactly.
+  - A collapsible "How it was calculated" section: asal masalah, 'awl or radd if applied, and who blocks whom.
+  - While the calculator is open, cards show share badges instead of mahram badges. Closing it brings the mahram badges back.
+  - Terms are in English with the fiqh term in brackets: "Blocked (mahjub)", "Residuary ('ashabah)".
+  - A one-line note: "For guidance. Confirm with a scholar or the Pengadilan Agama."
+- **Out of scope:**
+  - exclusion flags other than Muslim (killer, slander)
+  - haml (unborn), mafqud (missing), khuntsa
+  - debts and wasiyyah (a later feature)
 
 ## Out of v1
 
