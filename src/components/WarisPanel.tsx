@@ -21,41 +21,38 @@ interface Props {
 export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab, onMadhhab, labelOf, onClose }: Props) {
   const { t } = useTranslation()
   const [total, setTotal] = useState('')
-  const name = (id: string) => doc.people[id].name ?? 'Unknown'
+  const name = (id: string) => doc.people[id].name ?? t('unknown')
   const deceased = doc.people[deceasedId]
   const amount = Number(total.replace(/\D/g, '')) || 0
   const split = result && amount ? splitAmount(amount, result.heirs.map((h) => h.share)) : null
 
   return (
     <aside className="panel waris">
-      <button className="close" onClick={onClose} aria-label="Close">
+      <button className="close" onClick={onClose} aria-label={t('close')}>
         ×
       </button>
-      <h2>Waris</h2>
-      <p className="rel">{deceased.deceased ? `Estate of ${name(deceasedId)}` : `If ${name(deceasedId)} died today`}</p>
+      <h2>{t('waris.title')}</h2>
+      <p className="rel">{t(deceased.deceased ? 'waris.estateOf' : 'waris.ifDiedToday', { name: name(deceasedId) })}</p>
 
       {!result ? (
-        <p className="warning">
-          Faraid doesn't apply: prophets leave no inheritance ("We prophets are not inherited from; what we leave is
-          charity").
-        </p>
+        <p className="warning">{t('waris.prophet')}</p>
       ) : result.error ? (
-        <p className="warning">Faraid applies to a Muslim's estate; {name(deceasedId)} is marked as not Muslim.</p>
+        <p className="warning">{t('waris.notMuslim', { name: name(deceasedId) })}</p>
       ) : (
         <>
-          <div className="madhhab" role="group" aria-label="Rules">
+          <div className="madhhab" role="group" aria-label={t('waris.rules')}>
             {(['syafii', 'khi'] as const).map((m) => (
               <button key={m} className={madhhab === m ? 'on' : ''} aria-pressed={madhhab === m} onClick={() => onMadhhab(m)}>
-                {m === 'syafii' ? "Syafi'i" : 'KHI'}
+                {t(`waris.${m}`)}
               </button>
             ))}
           </div>
 
           <label className="total">
-            Total estate (optional)
+            {t('waris.total')}
             <input
               inputMode="numeric"
-              placeholder="e.g. 1.250.000"
+              placeholder={t('waris.totalPlaceholder')}
               value={amount ? formatNumber(amount) : total}
               onChange={(e) => setTotal(e.target.value)}
             />
@@ -63,17 +60,17 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
 
           {result.questions.length > 0 && (
             <div className="questions">
-              <h3>Who died first?</h3>
+              <h3>{t('waris.whoDiedFirst')}</h3>
               {result.questions.map((id) => (
                 <label key={id}>
-                  Did {name(id)} die before or after {name(deceasedId)}?
+                  {t('waris.diedBeforeOrAfter', { name: name(id), deceased: name(deceasedId) })}
                   <select value={answers[id] ?? ''} onChange={(e) => onAnswer(id, e.target.value as Answers[string])}>
                     <option value="" disabled>
-                      Choose…
+                      {t('choose')}
                     </option>
-                    <option value="before">Before</option>
-                    <option value="after">After</option>
-                    <option value="unknown">Don't know (treat as died together)</option>
+                    <option value="before">{t('waris.before')}</option>
+                    <option value="after">{t('waris.after')}</option>
+                    <option value="unknown">{t('waris.dontKnow')}</option>
                   </select>
                 </label>
               ))}
@@ -82,13 +79,12 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
 
           {result.skipped.length > 0 && (
             <p className="warning">
-              Left out {result.skipped.length} Unknown {result.skipped.length === 1 ? 'person' : 'people'} who would inherit if
-              alive ({result.skipped.map(labelOf).join(', ')}). Name them, or mark them deceased.
+              {t('waris.skipped', { count: result.skipped.length, list: result.skipped.map(labelOf).join(', ') })}
             </p>
           )}
 
-          <h3>Heirs</h3>
-          {result.heirs.length === 0 && <p>No heirs.</p>}
+          <h3>{t('waris.heirs')}</h3>
+          {result.heirs.length === 0 && <p>{t('waris.noHeirs')}</p>}
           <ul className="heirs">
             {result.heirs.map((h, i) => (
               <li key={h.id}>
@@ -97,23 +93,27 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
                   <span className="share">{show(h.share)}</span>
                 </div>
                 <div className="heir-sub">
-                  {t(`role_${h.role}`)} · {t(`basis_${h.basis}`)}
+                  {t('waris.roleAndBasis', { role: t(`role_${h.role}`), basis: t(`basis_${h.basis}`) })}
                 </div>
                 {split && <div className="amount">{formatNumber(split.parts[i])}</div>}
               </li>
             ))}
           </ul>
-          {split && split.remainder > 0 && <p className="heir-sub">Rounding remainder: {formatNumber(split.remainder)}</p>}
+          {split && split.remainder > 0 && <p className="heir-sub">{t('waris.roundingRemainder', { amount: formatNumber(split.remainder) })}</p>}
           {result.baitulMal.n > 0 && (
             <p className="heir-sub">
-              Baitul mal: {show(result.baitulMal)}
-              {amount ? ` (${formatNumber(Math.floor((amount * result.baitulMal.n) / result.baitulMal.d))})` : ''}
+              {amount
+                ? t('waris.baitulMalAmount', {
+                    share: show(result.baitulMal),
+                    amount: formatNumber(Math.floor((amount * result.baitulMal.n) / result.baitulMal.d)),
+                  })
+                : t('waris.baitulMal', { share: show(result.baitulMal) })}
             </p>
           )}
 
           {result.blocked.length > 0 && (
             <>
-              <h3>Not inheriting</h3>
+              <h3>{t('waris.notInheriting')}</h3>
               <ul className="blocked">
                 {result.blocked.map((b) => (
                   <li key={b.id + b.reason}>
@@ -132,10 +132,11 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
           )}
 
           <details className="steps">
-            <summary>How it was calculated</summary>
+            <summary>{t('waris.howCalculated')}</summary>
             <p>
-              Base (asal masalah): {result.steps.base}
-              {result.steps.awlTo ? `, raised by 'awl to ${result.steps.awlTo}` : ''}
+              {result.steps.awlTo
+                ? t('waris.baseAwl', { base: result.steps.base, awl: result.steps.awlTo })
+                : t('waris.base', { base: result.steps.base })}
             </p>
             <ul>
               {result.steps.notes.map((n) => (
@@ -146,7 +147,7 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
         </>
       )}
 
-      <p className="disclaimer">For guidance. Confirm with a scholar or the Pengadilan Agama.</p>
+      <p className="disclaimer">{t('waris.disclaimer')}</p>
     </aside>
   )
 }

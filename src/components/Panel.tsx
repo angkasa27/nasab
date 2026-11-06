@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Gender, PartialDate, Person, TreeDoc } from '../model/types'
+import type { PartialDate, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { label, type Rel } from '../model/kinship'
 
@@ -16,50 +16,48 @@ interface Props {
   onDeleted: () => void
 }
 
-const he = (g: Gender, male: string, female: string) => (g === 'male' ? male : female)
-
 export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onWaris, onClose, onDeleted }: Props) {
   const { t } = useTranslation()
   const p = doc.people[id]
-  const name = (pid: string) => doc.people[pid].name ?? 'Unknown'
+  const name = (pid: string) => doc.people[pid].name ?? t('unknown')
   const unions = ops.unionsOf(doc, id)
   const [linkTo, setLinkTo] = useState('')
   const linkable = ops.linkCandidates(doc, id)
 
   return (
     <aside className="panel">
-      <button className="close" onClick={onClose} aria-label="Close">
+      <button className="close" onClick={onClose} aria-label={t('close')}>
         ×
       </button>
-      <h2>{p.name ?? 'Unknown'}</h2>
+      <h2>{name(id)}</h2>
       {rels[0] && <p className="rel">{label(t, rels[0])}</p>}
       {rels.length > 1 && (
-        <p className="also">also: {rels.slice(1).map((r) => label(t, r)).join(', ')}</p>
+        <p className="also">{t('panel.also', { list: rels.slice(1).map((r) => label(t, r)).join(', ') })}</p>
       )}
 
       <EditForm person={p} onSave={(patch) => apply(ops.editPerson(doc, id, patch))} />
       <OrderWarning doc={doc} person={p} />
 
-      <h3>Add relative</h3>
+      <h3>{t('panel.addRelative')}</h3>
       <div className="actions">
-        <button onClick={() => apply(ops.addParent(doc, id, 'male'))}>Father</button>
-        <button onClick={() => apply(ops.addParent(doc, id, 'female'))}>Mother</button>
-        <button onClick={() => apply(ops.addSibling(doc, id, 'male', 'older'))}>Older brother</button>
-        <button onClick={() => apply(ops.addSibling(doc, id, 'female', 'older'))}>Older sister</button>
-        <button onClick={() => apply(ops.addSibling(doc, id, 'male', 'younger'))}>Younger brother</button>
-        <button onClick={() => apply(ops.addSibling(doc, id, 'female', 'younger'))}>Younger sister</button>
-        <button onClick={() => apply(ops.addSibling(doc, id, 'male', 'twin'))}>Twin brother</button>
-        <button onClick={() => apply(ops.addSibling(doc, id, 'female', 'twin'))}>Twin sister</button>
-        <button onClick={() => apply(ops.addSpouse(doc, id))}>{he(p.gender, 'Wife', 'Husband')}</button>
+        <button onClick={() => apply(ops.addParent(doc, id, 'male'))}>{t('panel.father')}</button>
+        <button onClick={() => apply(ops.addParent(doc, id, 'female'))}>{t('panel.mother')}</button>
+        <button onClick={() => apply(ops.addSibling(doc, id, 'male', 'older'))}>{t('panel.olderBrother')}</button>
+        <button onClick={() => apply(ops.addSibling(doc, id, 'female', 'older'))}>{t('panel.olderSister')}</button>
+        <button onClick={() => apply(ops.addSibling(doc, id, 'male', 'younger'))}>{t('panel.youngerBrother')}</button>
+        <button onClick={() => apply(ops.addSibling(doc, id, 'female', 'younger'))}>{t('panel.youngerSister')}</button>
+        <button onClick={() => apply(ops.addSibling(doc, id, 'male', 'twin'))}>{t('panel.twinBrother')}</button>
+        <button onClick={() => apply(ops.addSibling(doc, id, 'female', 'twin'))}>{t('panel.twinSister')}</button>
+        <button onClick={() => apply(ops.addSpouse(doc, id))}>{t('panel.addSpouse', { context: p.gender })}</button>
         {unions.length === 0 && (
           <>
-            <button onClick={() => apply(ops.addChild(doc, id, 'male'))}>Son</button>
-            <button onClick={() => apply(ops.addChild(doc, id, 'female'))}>Daughter</button>
+            <button onClick={() => apply(ops.addChild(doc, id, 'male'))}>{t('panel.son')}</button>
+            <button onClick={() => apply(ops.addChild(doc, id, 'female'))}>{t('panel.daughter')}</button>
           </>
         )}
       </div>
 
-      {unions.length > 0 && <h3>{he(p.gender, 'Wives', 'Husbands')}</h3>}
+      {unions.length > 0 && <h3>{t('panel.spouses', { context: p.gender })}</h3>}
       {unions.map((u) => (
         <div className="spouse" key={u.id}>
           <div className="spouse-row">
@@ -68,60 +66,60 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onWaris, on
               value={u.status}
               onChange={(e) => apply(ops.editUnion(doc, u.id, { status: e.target.value as 'married' | 'divorced' }))}
             >
-              <option value="married">Married</option>
-              <option value="divorced">Divorced</option>
+              <option value="married">{t('panel.married')}</option>
+              <option value="divorced">{t('panel.divorced')}</option>
             </select>
           </div>
-          <label className="check" title={u.children.length ? 'Children imply dukhul' : undefined}>
+          <label className="check" title={u.children.length ? t('panel.childrenImplyDukhul') : undefined}>
             <input
               type="checkbox"
               checked={u.consummated || u.children.length > 0}
               disabled={u.children.length > 0}
               onChange={(e) => apply(ops.editUnion(doc, u.id, { consummated: e.target.checked }))}
             />
-            Consummated (dukhul)
+            {t('panel.consummated')}
           </label>
           <div className="actions">
-            <button onClick={() => apply(ops.addChild(doc, id, 'male', u.id))}>+ Son</button>
-            <button onClick={() => apply(ops.addChild(doc, id, 'female', u.id))}>+ Daughter</button>
+            <button onClick={() => apply(ops.addChild(doc, id, 'male', u.id))}>{t('panel.addSon')}</button>
+            <button onClick={() => apply(ops.addChild(doc, id, 'female', u.id))}>{t('panel.addDaughter')}</button>
           </div>
         </div>
       ))}
 
-      <h3>Link existing person as {he(p.gender, 'wife', 'husband')}</h3>
+      <h3>{t('panel.linkSpouse', { context: p.gender })}</h3>
       <div className="link">
         <select value={linkTo} onChange={(e) => setLinkTo(e.target.value)}>
-          <option value="">Choose…</option>
+          <option value="">{t('choose')}</option>
           {linkable.map((q) => (
             <option key={q.id} value={q.id}>
-              {q.name ?? 'Unknown'}
+              {name(q.id)}
             </option>
           ))}
         </select>
         <button disabled={!linkTo} onClick={() => apply(ops.linkSpouse(doc, id, linkTo))}>
-          Link
+          {t('panel.link')}
         </button>
       </div>
 
-      <h3>Manage</h3>
+      <h3>{t('panel.manage')}</h3>
       <div className="actions">
         <button className="wide" onClick={() => onWaris(id)}>
-          {p.deceased ? 'Calculate waris' : `Waris: if ${p.name ?? 'they'} died today`}
+          {p.deceased ? t('panel.calculateWaris') : t('panel.warisIfDiedToday', { name: name(id) })}
         </button>
-        {id !== viewpoint && <button onClick={() => onViewFrom(id)}>View from here</button>}
-        {id !== doc.rootId && <button onClick={() => apply(ops.setRoot(doc, id))}>Set as tree root</button>}
-        <button onClick={() => apply(ops.clearDetails(doc, id))}>Clear details</button>
+        {id !== viewpoint && <button onClick={() => onViewFrom(id)}>{t('panel.viewFromHere')}</button>}
+        {id !== doc.rootId && <button onClick={() => apply(ops.setRoot(doc, id))}>{t('panel.setRoot')}</button>}
+        <button onClick={() => apply(ops.clearDetails(doc, id))}>{t('panel.clearDetails')}</button>
         {id !== doc.rootId && (
           <button
             className="danger"
             onClick={() => {
-              if (!confirm(`Delete ${p.name ?? 'this person'}?`)) return
+              if (!confirm(t('panel.deleteConfirm', { name: name(id) }))) return
               const r = ops.deletePerson(doc, id)
               apply(r)
               if ('doc' in r) onDeleted()
             }}
           >
-            Delete
+            {t('panel.delete')}
           </button>
         )}
       </div>
@@ -141,26 +139,27 @@ function useSync(ref: React.RefObject<HTMLElement | null>, values: string[]) {
 }
 
 function EditForm({ person, onSave }: { person: Person; onSave: (patch: Partial<Person>) => void }) {
+  const { t } = useTranslation()
   const nameRef = useRef<HTMLInputElement>(null)
   useSync(nameRef, [person.name ?? ''])
   return (
     <form className="edit" onSubmit={(e) => e.preventDefault()}>
       <label>
-        Name
+        {t('panel.name')}
         <input
           ref={nameRef}
           defaultValue={person.name ?? ''}
-          placeholder="Unknown"
+          placeholder={t('unknown')}
           onBlur={(e) => {
             const v = e.target.value.trim() || null
             if (v !== person.name) onSave({ name: v })
           }}
         />
       </label>
-      <DateField label="Born" value={person.birth} onSave={(birth) => onSave({ birth })} />
+      <DateField label={t('panel.born')} value={person.birth} onSave={(birth) => onSave({ birth })} />
       <label className="check">
         <input type="checkbox" checked={person.muslim} onChange={(e) => onSave({ muslim: e.target.checked })} />
-        Muslim
+        {t('panel.muslim')}
       </label>
       <label className="check">
         <input
@@ -168,9 +167,9 @@ function EditForm({ person, onSave }: { person: Person; onSave: (patch: Partial<
           checked={person.deceased}
           onChange={(e) => onSave(e.target.checked ? { deceased: true } : { deceased: false, death: null })}
         />
-        Deceased
+        {t('panel.deceased')}
       </label>
-      {person.deceased && <DateField label="Died (optional)" value={person.death} onSave={(death) => onSave({ death })} />}
+      {person.deceased && <DateField label={t('panel.died')} value={person.death} onSave={(death) => onSave({ death })} />}
     </form>
   )
 }
@@ -181,6 +180,8 @@ const num = (v: string, min: number, max: number) => {
 }
 
 function DateField({ label, value, onSave }: { label: string; value: PartialDate | null; onSave: (d: PartialDate | null) => void }) {
+  const { t } = useTranslation()
+  const part = (key: string) => t('panel.dateFieldPart', { field: label, part: t(key).toLowerCase() })
   const ref = useRef<HTMLFieldSetElement>(null)
   useSync(ref, [value?.year, value?.month, value?.day].map((v) => (v ? String(v) : '')))
   const save = (e: React.FocusEvent<HTMLFieldSetElement>) => {
@@ -195,20 +196,19 @@ function DateField({ label, value, onSave }: { label: string; value: PartialDate
   return (
     <fieldset className="date" ref={ref} onBlur={save}>
       <legend>{label}</legend>
-      <input inputMode="numeric" placeholder="Year" defaultValue={value?.year ?? ''} aria-label={`${label} year`} />
-      <input inputMode="numeric" placeholder="Month" defaultValue={value?.month ?? ''} aria-label={`${label} month`} />
-      <input inputMode="numeric" placeholder="Day" defaultValue={value?.day ?? ''} aria-label={`${label} day`} />
+      <input inputMode="numeric" placeholder={t('panel.year')} defaultValue={value?.year ?? ''} aria-label={part('panel.year')} />
+      <input inputMode="numeric" placeholder={t('panel.month')} defaultValue={value?.month ?? ''} aria-label={part('panel.month')} />
+      <input inputMode="numeric" placeholder={t('panel.day')} defaultValue={value?.day ?? ''} aria-label={part('panel.day')} />
     </fieldset>
   )
 }
 
 /** Birth order is the source of truth; warn when known birth years disagree with it. */
 function OrderWarning({ doc, person }: { doc: TreeDoc; person: Person }) {
+  const { t } = useTranslation()
   const clash = ops.birthOrderClash(doc, person.id)
   if (!clash) return null
   return (
-    <p className="warning">
-      Birth year doesn't match the birth order with {clash.name ?? 'Unknown'}. The order on the chart is what counts.
-    </p>
+    <p className="warning">{t('panel.orderWarning', { name: clash.name ?? t('unknown') })}</p>
   )
 }

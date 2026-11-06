@@ -13,41 +13,46 @@ import type { PartialDate, TreeDoc } from './types'
 import { isPlaceholder, parentUnion, partnerOf, unionsOf } from './ops'
 import { type Q, ONE, ZERO, add, cmp, div, eq, lcm, max, mul, q, sub, sum } from './fraction'
 
-export type Role =
-  | 'husband'
-  | 'wife'
-  | 'father'
-  | 'mother'
-  | 'grandfather'
-  | 'grandmother'
-  | 'son'
-  | 'daughter'
-  | 'grandson'
-  | 'granddaughter'
-  | 'fullBrother'
-  | 'fullSister'
-  | 'paternalBrother'
-  | 'paternalSister'
-  | 'maternalSibling'
-  | 'agnate'
-  | 'arham'
+export const ROLES = [
+  'husband',
+  'wife',
+  'father',
+  'mother',
+  'grandfather',
+  'grandmother',
+  'son',
+  'daughter',
+  'grandson',
+  'granddaughter',
+  'fullBrother',
+  'fullSister',
+  'paternalBrother',
+  'paternalSister',
+  'maternalSibling',
+  'agnate',
+  'arham',
+] as const
+export type Role = (typeof ROLES)[number]
 
-export type Basis = 'fard' | 'ashabah' | 'fard+ashabah' | 'radd' | 'musyarakah' | 'arham' | 'pengganti'
-export type Note =
-  | 'umariyyatain'
-  | 'musyarakah'
-  | 'akdariyyah'
-  | 'muadah'
-  | 'grandfatherSiblings'
-  | 'awl'
-  | 'radd'
-  | 'arham'
-  | 'baitulMal'
+export const BASES = ['fard', 'ashabah', 'fard+ashabah', 'radd', 'musyarakah', 'arham', 'pengganti'] as const
+export type Basis = (typeof BASES)[number]
+export const NOTES = [
+  'umariyyatain',
+  'musyarakah',
+  'akdariyyah',
+  'muadah',
+  'grandfatherSiblings',
+  'awl',
+  'radd',
+  'arham',
+  'baitulMal',
   // KHI
-  | 'raddSpouse'
-  | 'childBlocksSiblings'
-  | 'pengganti'
-  | 'penggantiCap'
+  'raddSpouse',
+  'childBlocksSiblings',
+  'pengganti',
+  'penggantiCap',
+] as const
+export type Note = (typeof NOTES)[number]
 
 /**
  * syafii: classical Syafi'i faraid.
@@ -69,11 +74,12 @@ export interface Heir {
   share: Q
   basis: Basis
 }
+export const BLOCK_REASONS = ['blocked', 'not-muslim', 'nothing-left'] as const
 export interface Blocked {
   id: string
   role: Role
   /** blocked: hajb by `by`. nothing-left: a residuary heir with no residue. */
-  reason: 'blocked' | 'not-muslim' | 'nothing-left'
+  reason: (typeof BLOCK_REASONS)[number]
   by?: string
 }
 export interface WarisResult {

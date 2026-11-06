@@ -1,9 +1,10 @@
 import type { Gender, Person, TreeDoc, Union } from './types'
 
-export type Result = { doc: TreeDoc; focus?: string } | { error: string }
+/** On failure, `error` is an i18n key (with `params`), so the UI shows it in the user's language. */
+export type Result = { doc: TreeDoc; focus?: string } | { error: string; params?: Record<string, unknown> }
 
 const uid = () => crypto.randomUUID().slice(0, 8)
-const fail = (error: string): Result => ({ error })
+const fail = (error: string, params?: Record<string, unknown>): Result => ({ error, params })
 
 export const opposite = (g: Gender): Gender => (g === 'male' ? 'female' : 'male')
 
@@ -106,13 +107,13 @@ export function addSpouse(doc0: TreeDoc, id: string): Result {
 export function linkSpouse(doc0: TreeDoc, a: string, b: string): Result {
   const pa = doc0.people[a]
   const pb = doc0.people[b]
-  if (!pa || !pb || a === b) return fail('Pick another person.')
-  if (pa.gender === pb.gender) return fail('A spouse must be the opposite gender.')
-  if (unionsOf(doc0, a).some((u) => u.partners.includes(b))) return fail('They are already spouses.')
+  if (!pa || !pb || a === b) return fail('errors.pickAnother')
+  if (pa.gender === pb.gender) return fail('errors.spouseGender')
+  if (unionsOf(doc0, a).some((u) => u.partners.includes(b))) return fail('errors.alreadySpouses')
   const ua = parentUnion(doc0, a)
   const ub = parentUnion(doc0, b)
-  if (ua && ua === ub) return fail("Siblings can't be linked as spouses.")
-  if (ua?.partners.includes(b) || ub?.partners.includes(a)) return fail("A parent and child can't be linked as spouses.")
+  if (ua && ua === ub) return fail('errors.siblingsSpouses')
+  if (ua?.partners.includes(b) || ub?.partners.includes(a)) return fail('errors.parentChildSpouses')
   const doc = structuredClone(doc0)
   makeUnion(doc, doc.people[a], doc.people[b])
   return { doc, focus: b }
@@ -182,7 +183,7 @@ export function reachable(doc: TreeDoc, start: string): Set<string> {
 }
 
 export function deletePerson(doc0: TreeDoc, id: string): Result {
-  if (id === doc0.rootId) return fail('This person is the tree root. Use "Set as tree root" on someone else first.')
+  if (id === doc0.rootId) return fail('errors.deleteRoot')
   const doc = structuredClone(doc0)
   const gender = doc.people[id].gender
   delete doc.people[id]
@@ -203,7 +204,7 @@ export function deletePerson(doc0: TreeDoc, id: string): Result {
   const lost = Object.values(doc.people).filter((p) => !reach.has(p.id))
   const real = lost.filter((p) => !isPlaceholder(p))
   if (real.length)
-    return fail(`Can't delete: ${real.length} other ${real.length === 1 ? 'person' : 'people'} would be cut off from the tree.`)
+    return fail('errors.cutOff', { count: real.length })
   for (const p of lost) delete doc.people[p.id]
   for (const u of Object.values(doc.unions))
     if (!u.partners.every((p) => doc.people[p])) delete doc.unions[u.id]

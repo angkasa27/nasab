@@ -77,7 +77,7 @@ function describe(doc: TreeDoc, toks: Tok[]): Omit<Rel, 'marriages'> | null {
     const n = pattern.length
     if (n === 1) return r(base)
     if (n === 2) return r(`grand${base}`)
-    return r(`great_grand${base}`, { count: n - 2, greats: 'Great-' + 'great-'.repeat(n - 3) })
+    return r(`great_grand${base}`, { count: n - 2 })
   }
   switch (pattern) {
     case 'B': {
@@ -173,11 +173,15 @@ export function relationships(doc: TreeDoc, from = doc.rootId): Record<string, R
 
 type T = (key: string, opts?: Record<string, unknown>) => string
 
+/** "Great-great-" for great-grandparents: the prefix words come from the locale. */
+const greats = (t: T, count: unknown) =>
+  typeof count === 'number' ? { greats: t('great_first') + t('great_more').repeat(count - 1) } : {}
+
 export function label(t: T, rel: Rel): string {
   const base =
     rel.key === 'possessive'
       ? t('possessive', { owner: label(t, rel.owner!), rel: label(t, rel.inner!).toLowerCase() })
-      : t(rel.key, { context: rel.ctx, ...rel.params })
+      : t(rel.key, { context: rel.ctx, ...rel.params, ...greats(t, rel.params?.count) })
   return rel.flag ? t(rel.flag, { rel: base.toLowerCase() }) : base
 }
 

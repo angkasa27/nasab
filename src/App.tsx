@@ -79,7 +79,7 @@ export function App() {
     try {
       if (doc) localStorage.setItem(KEY, JSON.stringify(doc))
     } catch {
-      setToast('Could not save to this browser. Use Export to keep a copy.')
+      setToast(t('app.saveFailed'))
     }
   }, [doc])
 
@@ -119,13 +119,13 @@ export function App() {
       if (!warisResult) return {}
       const heirs = warisResult.heirs.map((h) => [
         h.id,
-        { text: show(h.share), tip: `${t(`role_${h.role}`)} · ${t(`basis_${h.basis}`)}`, tone: 'accent' },
+        { text: show(h.share), tip: t('waris.roleAndBasis', { role: t(`role_${h.role}`), basis: t(`basis_${h.basis}`) }), tone: 'accent' },
       ])
       const out = warisResult.blocked.map((b) => [
         b.id,
         {
-          text: b.reason === 'not-muslim' ? 'Excluded' : b.reason === 'nothing-left' ? 'Nothing left' : 'Blocked',
-          tip: b.reason === 'blocked' ? (b.by ? t('blocked_blocked', { by: doc!.people[b.by].name ?? 'Unknown' }) : t('blocked_blocked_nobody')) : t(`blocked_${b.reason}`),
+          text: t(b.reason === 'not-muslim' ? 'app.badgeExcluded' : b.reason === 'nothing-left' ? 'app.badgeNothingLeft' : 'app.badgeBlocked'),
+          tip: b.reason === 'blocked' ? (b.by ? t('blocked_blocked', { by: doc!.people[b.by].name ?? t('unknown') }) : t('blocked_blocked_nobody')) : t(`blocked_${b.reason}`),
           tone: 'muted',
         },
       ])
@@ -136,7 +136,7 @@ export function App() {
     return Object.fromEntries(
       Object.entries(mahram(doc, perspective)).map(([id, m]) => {
         const who = rels[id]?.[0] ? label(t, rels[id][0]) : ''
-        return [id, { text: t(`mahram_${m.status}`), tip: m.basis ? `${who} (${t(`basis_${m.basis}`)})` : who, tone: tone[m.status] }]
+        return [id, { text: t(`mahram_${m.status}`), tip: m.basis ? t('app.mahramTip', { who, basis: t(`basis_${m.basis}`) }) : who, tone: tone[m.status] }]
       }),
     )
   }, [warisOn, warisResult, doc, perspective, showMahram, rels, t])
@@ -148,7 +148,7 @@ export function App() {
   if (!doc) return <Start onCreate={(name, g) => dispatch({ type: 'commit', doc: createTree(name, g) })} />
 
   const apply = (r: Result) => {
-    if ('error' in r) return setToast(r.error)
+    if ('error' in r) return setToast(t(r.error, r.params))
     dispatch({ type: 'commit', doc: r.doc })
     if (r.focus) setSelected(r.focus)
   }
@@ -161,21 +161,21 @@ export function App() {
   const exportJson = () => {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }))
-    a.download = 'family-tree.json'
+    a.download = t('app.exportFileName')
     a.click()
     URL.revokeObjectURL(a.href)
   }
 
   const importJson = async (file: File) => {
     const next = parseTree(await file.text())
-    if (!next) return setToast("That file isn't a family tree export.")
-    if (!confirm('Replace the current tree with this file? (You can undo.)')) return
+    if (!next) return setToast(t('app.importInvalid'))
+    if (!confirm(t('app.importConfirm'))) return
     dispatch({ type: 'commit', doc: next })
     setSelected(null)
   }
 
-  const nameOf = (id: string) => doc.people[id].name ?? 'Unknown'
-  const searchOptions = Object.keys(doc.people).map((id) => ({ id, text: `${nameOf(id)} (${labels[id]})` }))
+  const nameOf = (id: string) => doc.people[id].name ?? t('unknown')
+  const searchOptions = Object.keys(doc.people).map((id) => ({ id, text: t('app.searchOption', { name: nameOf(id), label: labels[id] }) }))
 
   return (
     <div className="app">
@@ -183,7 +183,7 @@ export function App() {
         <input
           className="search"
           list="people"
-          placeholder="Search…"
+          placeholder={t('app.search')}
           onChange={(e) => {
             const hit = searchOptions.find((o) => o.text === e.target.value)
             if (hit) {
@@ -197,28 +197,28 @@ export function App() {
             <option key={o.id} value={o.text} />
           ))}
         </datalist>
-        <span className="chip" title="Labels are relative to this person">
-          Viewing as: <b>{nameOf(perspective!)}</b>
+        <span className="chip" title={t('app.viewingAsHint')}>
+          {t('app.viewingAs')} <b>{nameOf(perspective!)}</b>
           {perspective !== doc.rootId && (
-            <button aria-label="Back to the default view" onClick={() => setSavedPerspective(null)}>
+            <button aria-label={t('app.resetView')} onClick={() => setSavedPerspective(null)}>
               ×
             </button>
           )}
         </span>
-        <button onClick={() => focusOn(perspective!)}>Center on viewpoint</button>
+        <button onClick={() => focusOn(perspective!)}>{t('app.centerOnViewpoint')}</button>
         <button aria-pressed={showMahram} className={showMahram ? 'on' : ''} onClick={() => setShowMahram(!showMahram)}>
-          Mahram
+          {t('app.mahram')}
         </button>
-        <button onClick={() => flow.fitView({ duration: 400 })}>Fit all</button>
+        <button onClick={() => flow.fitView({ duration: 400 })}>{t('app.fitAll')}</button>
         <button disabled={!h.past.length} onClick={() => dispatch({ type: 'undo' })}>
-          Undo
+          {t('app.undo')}
         </button>
         <button disabled={!h.future.length} onClick={() => dispatch({ type: 'redo' })}>
-          Redo
+          {t('app.redo')}
         </button>
-        <button onClick={exportJson}>Export</button>
+        <button onClick={exportJson}>{t('app.export')}</button>
         <label className="button">
-          Import
+          {t('app.import')}
           <input
             type="file"
             accept="application/json,.json"
@@ -289,6 +289,7 @@ export function App() {
 }
 
 function Start({ onCreate }: { onCreate: (name: string | null, g: Gender) => void }) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [gender, setGender] = useState<Gender>('male')
   return (
@@ -299,22 +300,22 @@ function Start({ onCreate }: { onCreate: (name: string | null, g: Gender) => voi
         onCreate(name.trim() || null, gender)
       }}
     >
-      <h1>Family Tree</h1>
-      <p>Start with yourself. Then click your card to add relatives.</p>
+      <h1>{t('start.title')}</h1>
+      <p>{t('start.intro')}</p>
       <label>
-        Your name
+        {t('start.yourName')}
         <input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
       </label>
       <fieldset>
-        <legend>Gender</legend>
+        <legend>{t('start.gender')}</legend>
         <label>
-          <input type="radio" checked={gender === 'male'} onChange={() => setGender('male')} /> Male
+          <input type="radio" checked={gender === 'male'} onChange={() => setGender('male')} /> {t('start.male')}
         </label>
         <label>
-          <input type="radio" checked={gender === 'female'} onChange={() => setGender('female')} /> Female
+          <input type="radio" checked={gender === 'female'} onChange={() => setGender('female')} /> {t('start.female')}
         </label>
       </fieldset>
-      <button type="submit">Create tree</button>
+      <button type="submit">{t('start.create')}</button>
     </form>
   )
 }

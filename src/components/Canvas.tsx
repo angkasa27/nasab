@@ -42,7 +42,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
     <div className={`card ${p.gender} ${data.isViewpoint ? 'me' : ''} ${data.selected ? 'selected' : ''} ${p.name ? '' : 'unknown'} ${p.deceased ? 'deceased' : ''}`}>
       <Handle type="target" position={Position.Top} />
       <div className="name">
-        {p.name ?? 'Unknown'}
+        {p.name ?? t('unknown')}
       </div>
       <div className="rel">{data.label}</div>
       {(years || p.deceased) && (
@@ -55,7 +55,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
       {data.canCollapse && (
         <button
           className="collapse"
-          title={data.collapsed ? 'Show descendants' : 'Hide descendants'}
+          title={t(data.collapsed ? 'canvas.showDescendants' : 'canvas.hideDescendants')}
           onClick={(e) => {
             e.stopPropagation()
             data.onToggle(p.id)

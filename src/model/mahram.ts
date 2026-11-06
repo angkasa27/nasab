@@ -1,9 +1,11 @@
 import type { TreeDoc, Union } from './types'
 import { parentUnion, partnerOf, unionsOf } from './ops'
 
-export type MahramStatus = 'mahram' | 'non-mahram' | 'cannot-marry-now'
+export const MAHRAM_STATUSES = ['mahram', 'non-mahram', 'cannot-marry-now'] as const
+export type MahramStatus = (typeof MAHRAM_STATUSES)[number]
 /** nasab: blood. musaharah: through a marriage. jam: can't be married together with a current wife. */
-export type MahramBasis = 'nasab' | 'musaharah' | 'jam'
+export const MAHRAM_BASES = ['nasab', 'musaharah', 'jam'] as const
+export type MahramBasis = (typeof MAHRAM_BASES)[number]
 
 export interface MahramInfo {
   status: MahramStatus
