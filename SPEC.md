@@ -104,9 +104,14 @@ Build order: perspective, then mahram, then waris (Syafi'i first, then KHI).
 
 - **Opening it:** "Calculate waris" in a person's panel. For a living person it is labelled "If X died today" (a simulation). For a deceased person it uses who was alive at their death.
 - **Rules:**
-  - A Syafi'i / KHI switch, with Syafi'i built first. KHI is then added as a set of differences, such as ahli waris pengganti.
+  - A Syafi'i / KHI switch (remembered in this browser). KHI is implemented as overrides on Syafi'i (`Madhhab` in `faraid.ts`):
+    - **Art. 193:** radd also goes to the spouse. The text makes no exception; court practice varies.
+    - **Supreme Court decision 86 K/AG/1994:** any child, son or daughter, blocks the deceased's siblings and other collateral relatives (case law, not the KHI text; the majority of classical scholars disagree).
+    - **Art. 185, ahli waris pengganti:** a child who died before the deceased is replaced by their own children, at the grandchild degree only (Supreme Court). A substitute gets no more than the living child with the largest share, and the excess goes back to the living children. This reading of Art. 185(2) is ours; the text doesn't settle it.
+    - **Art. 177 with SEMA 2/1994** (the father's ⅓ only with a husband and mother) gives the same result as Syafi'i.
+    - Anything KHI doesn't regulate (grandfather with siblings, grandmothers, …) follows Syafi'i.
   - Dzawil arham inherit when there is no regular heir (as later Syafi'i scholars and Indonesian practice do).
-  - Radd: in Syafi'i mode the surplus goes back to the fixed-share heirs, not the spouse. KHI's radd rule is to be confirmed from the law text (Article 193 and how courts apply it) when KHI is built.
+  - Radd: in Syafi'i mode the surplus goes back to the fixed-share heirs, not the spouse (KHI: see above).
 - **Who inherits:**
   - A non-Muslim (`Person.muslim` false) does not inherit.
   - Death order comes from death dates. When dates can't settle it, the calculator asks "Did X die before Y?" only where the answer changes the result. "I don't know" counts as having died together, so neither inherits from the other.

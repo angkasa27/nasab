@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TreeDoc } from '../model/types'
 import { show } from '../model/fraction'
-import type { Answers, WarisResult } from '../model/faraid'
+import type { Answers, Madhhab, WarisResult } from '../model/faraid'
 import { formatNumber, splitAmount } from '../model/format'
 
 interface Props {
@@ -11,12 +11,14 @@ interface Props {
   result: WarisResult | null // null: faraid doesn't apply (a prophet)
   answers: Answers
   onAnswer: (id: string, a: Answers[string]) => void
+  madhhab: Madhhab
+  onMadhhab: (m: Madhhab) => void
   labelOf: (id: string) => string
   onClose: () => void
 }
 
 /** Shows a waris result. All the rules live in model/faraid.ts; this only displays them. */
-export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, labelOf, onClose }: Props) {
+export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab, onMadhhab, labelOf, onClose }: Props) {
   const { t } = useTranslation()
   const [total, setTotal] = useState('')
   const name = (id: string) => doc.people[id].name ?? 'Unknown'
@@ -42,12 +44,11 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, labelOf
       ) : (
         <>
           <div className="madhhab" role="group" aria-label="Rules">
-            <button className="on" aria-pressed="true">
-              Syafi'i
-            </button>
-            <button disabled title="Coming next">
-              KHI
-            </button>
+            {(['syafii', 'khi'] as const).map((m) => (
+              <button key={m} className={madhhab === m ? 'on' : ''} aria-pressed={madhhab === m} onClick={() => onMadhhab(m)}>
+                {m === 'syafii' ? "Syafi'i" : 'KHI'}
+              </button>
+            ))}
           </div>
 
           <label className="total">

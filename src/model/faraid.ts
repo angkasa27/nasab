@@ -32,8 +32,36 @@ export type Role =
   | 'agnate'
   | 'arham'
 
-export type Basis = 'fard' | 'ashabah' | 'fard+ashabah' | 'radd' | 'musyarakah' | 'arham'
-export type Note = 'umariyyatain' | 'musyarakah' | 'akdariyyah' | 'muadah' | 'grandfatherSiblings' | 'awl' | 'radd' | 'arham' | 'baitulMal'
+export type Basis = 'fard' | 'ashabah' | 'fard+ashabah' | 'radd' | 'musyarakah' | 'arham' | 'pengganti'
+export type Note =
+  | 'umariyyatain'
+  | 'musyarakah'
+  | 'akdariyyah'
+  | 'muadah'
+  | 'grandfatherSiblings'
+  | 'awl'
+  | 'radd'
+  | 'arham'
+  | 'baitulMal'
+  // KHI
+  | 'raddSpouse'
+  | 'childBlocksSiblings'
+  | 'pengganti'
+  | 'penggantiCap'
+
+/**
+ * syafii: classical Syafi'i faraid.
+ * khi: Kompilasi Hukum Islam as applied by Indonesian religious courts, as overrides on Syafi'i:
+ *   - Art. 193: radd also goes to the spouse.
+ *   - MA decision 86 K/AG/1994: any child (son or daughter) blocks the deceased's siblings and
+ *     other collateral relatives (walad in QS 4:176 read as covering daughters).
+ *   - Art. 185: a child who died before the deceased is replaced by their own children
+ *     (grandchildren only, per the Supreme Court); a substitute gets at most what the largest-share
+ *     living child gets, any excess going back to the living children.
+ *   - Art. 177 with SEMA 2/1994 (father's ⅓ only with a husband and mother) gives the same result
+ *     as Syafi'i, so needs no override. Anything KHI doesn't regulate follows Syafi'i.
+ */
+export type Madhhab = 'syafii' | 'khi'
 
 export interface Heir {
   id: string
@@ -72,7 +100,7 @@ function compareDates(a: PartialDate, b: PartialDate): number | null {
   return a.day - b.day || null
 }
 
-export function waris(doc: TreeDoc, deceasedId: string, answers: Answers = {}): WarisResult {
+export function waris(doc: TreeDoc, deceasedId: string, answers: Answers = {}, madhhab: Madhhab = 'syafii'): WarisResult {
   const P = doc.people
   const dead = P[deceasedId]
   if (!dead.muslim)
@@ -91,11 +119,12 @@ export function waris(doc: TreeDoc, deceasedId: string, answers: Answers = {}): 
     return c === null ? 'ask' : c > 0 ? 'alive' : 'dead'
   }
   const eligible = (id: string) => status(id) === 'alive' && P[id].muslim
-  const result = core(doc, deceasedId, eligible, true)
+  const khi = madhhab === 'khi'
+  const run = (el: (id: string) => boolean) => (khi ? withPengganti(doc, deceasedId, el, status) : core(doc, deceasedId, el, true, false))
+  const result = run(eligible)
 
   // Only mention someone (a question, a skipped Unknown, a non-Muslim) if they would inherit otherwise.
-  const wouldInherit = (id: string) =>
-    core(doc, deceasedId, (x) => x === id || eligible(x), true).heirs.some((h) => h.id === id && cmp(h.share, ZERO) > 0)
+  const wouldInherit = (id: string) => run((x) => x === id || eligible(x)).heirs.some((h) => h.id === id && cmp(h.share, ZERO) > 0)
   const ids = Object.keys(P)
   const questions = ids.filter((id) => status(id) === 'ask' && wouldInherit(id))
   const skipped = ids.filter((id) => status(id) === 'skip' && wouldInherit(id))
@@ -144,7 +173,7 @@ type Group = { ids: string[]; weight: (id: string) => number; role: (id: string)
  * The regular heirs. `eligible` says who is alive, Muslim and present; the
  * dzawil arham step reuses this with "principals" standing in as heirs.
  */
-function core(doc: TreeDoc, D: string, eligible: (id: string) => boolean, withSpouse: boolean): Core {
+function core(doc: TreeDoc, D: string, eligible: (id: string) => boolean, withSpouse: boolean, khi: boolean): Core {
   const P = doc.people
   const father = (id: string) => parentUnion(doc, id)?.partners[0] ?? null
   const mother = (id: string) => parentUnion(doc, id)?.partners[1] ?? null
@@ -218,7 +247,9 @@ function core(doc: TreeDoc, D: string, eligible: (id: string) => boolean, withSp
   const siblingCount = allFullPat.length + matSibs.length
   const sibRole = (id: string): Role =>
     fullSibs.includes(id) ? (male(id) ? 'fullBrother' : 'fullSister') : male(id) ? 'paternalBrother' : 'paternalSister'
-  const grandfatherWithSiblings = !!g && !anyMaleDesc && allFullPat.length > 0
+  // KHI (MA 86 K/AG/1994): any child, son or daughter, blocks siblings and other collaterals.
+  const childBlocks = khi ? (maleAt[1]?.[0] ?? femAt[1]?.[0]) : undefined
+  const grandfatherWithSiblings = !!g && !anyMaleDesc && !childBlocks && allFullPat.length > 0
 
   const spouses = withSpouse
     ? unionsOf(doc, D)
@@ -321,7 +352,8 @@ function core(doc: TreeDoc, D: string, eligible: (id: string) => boolean, withSp
 
   // ── Full and paternal siblings ─────────────────────────────────────────
   let sibGroup: Group | null = null
-  const sibBlocker = firstMaleDesc ?? (hasFather ? f! : undefined)
+  const sibBlocker = firstMaleDesc ?? childBlocks ?? (hasFather ? f! : undefined)
+  if (childBlocks && !firstMaleDesc && allFullPat.length) notes.push('childBlocksSiblings')
   if (allFullPat.length && sibBlocker) block(allFullPat, sibRole, sibBlocker)
   else if (allFullPat.length && !grandfatherWithSiblings) {
     for (const id of allFullPat) roles.set(id, sibRole(id))
@@ -408,7 +440,7 @@ function core(doc: TreeDoc, D: string, eligible: (id: string) => boolean, withSp
   if (descGroup.length) residuary = { ids: descGroup, weight: twoToOne, role: (id) => roles.get(id)! }
   else if (ascendant && !grandfatherWithSiblings) residuary = { ids: [ascendant], weight: () => 1, role: () => ascRole }
   else if (sibGroup) residuary = sibGroup
-  else if (agnates.length && !grandfatherWithSiblings) {
+  else if (agnates.length && !grandfatherWithSiblings && !childBlocks) {
     const best = agnates[0]
     residuary = {
       ids: agnates.filter((a) => a.k === best.k && a.degree === best.degree && a.full === best.full).map((a) => a.id),
@@ -416,7 +448,7 @@ function core(doc: TreeDoc, D: string, eligible: (id: string) => boolean, withSp
       role: () => 'agnate',
     }
   }
-  const agnateBlocker = residuary?.ids[0] ?? g ?? sibBlocker ?? undefined
+  const agnateBlocker = residuary?.ids[0] ?? childBlocks ?? g ?? sibBlocker ?? undefined
   block(
     agnates.filter((a) => !residuary?.ids.includes(a.id)).map((a) => a.id),
     () => 'agnate',
@@ -472,10 +504,13 @@ function core(doc: TreeDoc, D: string, eligible: (id: string) => boolean, withSp
     left = ZERO
   } else if (residuary) block(residuary.ids.filter((id) => !fard.has(id)), residuary.role, undefined, 'nothing-left')
 
-  // ── Radd: the surplus goes back to the fixed-share heirs, never to the spouse ──
-  const raddable = heirs.filter((h) => h.role !== 'husband' && h.role !== 'wife')
+  // ── Radd: the surplus goes back to the fixed-share heirs — not the spouse in Syafi'i;
+  // KHI Art. 193 makes no exception, so there the spouse shares it too. ──
+  const isSpouse = (h: Heir) => h.role === 'husband' || h.role === 'wife'
+  const blood = heirs.filter((h) => !isSpouse(h))
+  const raddable = khi && blood.length ? heirs : blood
   if (cmp(left, ZERO) > 0 && raddable.length) {
-    notes.push('radd')
+    notes.push(raddable.some(isSpouse) ? 'raddSpouse' : 'radd')
     const pool = sum(raddable.map((h) => h.share))
     for (const h of raddable) {
       h.share = add(h.share, mul(left, div(h.share, pool)))
@@ -485,6 +520,60 @@ function core(doc: TreeDoc, D: string, eligible: (id: string) => boolean, withSp
   }
 
   return { heirs, blocked, notes, base, awlTo, left, roleOf: (id) => roles.get(id) ?? 'arham' }
+}
+
+/**
+ * KHI Art. 185, ahli waris pengganti: a child of the deceased who died before them stands in
+ * the calculation as if alive, and their share passes to their own eligible children (a male
+ * getting twice a female). Grandchildren only: a substitute's own children don't substitute.
+ * Art. 185(2): a substitute may not get more than an heir of the same degree as the one
+ * replaced — read here as the largest share among the living children; the excess goes back
+ * to the living children in proportion to their shares.
+ */
+function withPengganti(
+  doc: TreeDoc,
+  D: string,
+  eligible: (id: string) => boolean,
+  status: (id: string) => 'alive' | 'dead' | 'ask' | 'skip',
+): Core {
+  const P = doc.people
+  const children = unionsOf(doc, D).flatMap((u) => u.children)
+  const kidsOf = (id: string) => unionsOf(doc, id).flatMap((u) => u.children)
+  const replaced = new Map<string, string[]>() // dead child → their eligible children
+  for (const c of children)
+    if (status(c) === 'dead') {
+      const subs = kidsOf(c).filter(eligible)
+      if (subs.length) replaced.set(c, subs)
+    }
+  const substitutes = new Set([...replaced.values()].flat())
+  const result = core(doc, D, (id) => replaced.has(id) || (eligible(id) && !substitutes.has(id)), true, true)
+  if (!replaced.size) return result
+
+  const heirs = result.heirs.filter((h) => !replaced.has(h.id))
+  const living = heirs.filter((h) => children.includes(h.id))
+  const cap = living.length ? living.map((h) => h.share).reduce((a, b) => (cmp(a, b) >= 0 ? a : b)) : null
+  for (const [child, subs] of replaced) {
+    let share = result.heirs.find((h) => h.id === child)?.share ?? ZERO
+    if (eq(share, ZERO)) continue
+    if (cap && cmp(share, cap) > 0) {
+      const excess = sub(share, cap)
+      share = cap
+      const pool = sum(living.map((h) => h.share))
+      for (const h of living) h.share = add(h.share, mul(excess, div(h.share, pool)))
+      result.notes.push('penggantiCap')
+    }
+    const w = subs.reduce((n, id) => n + (P[id].gender === 'male' ? 2 : 1), 0)
+    for (const id of subs)
+      heirs.push({
+        id,
+        role: P[id].gender === 'male' ? 'grandson' : 'granddaughter',
+        share: mul(share, q(P[id].gender === 'male' ? 2 : 1, w)),
+        basis: 'pengganti',
+      })
+  }
+  result.notes.push('pengganti')
+  const blocked = result.blocked.filter((b) => !replaced.has(b.id))
+  return { ...result, heirs, blocked }
 }
 
 /**
@@ -529,7 +618,7 @@ function dzawilArham(doc: TreeDoc, D: string, eligible: (id: string) => boolean)
   const principals = [...lines].filter(([, arham]) => arham.length)
   if (!principals.length) return []
   const stand = new Set(principals.map(([p]) => p))
-  const virtual = core(doc, D, (id) => stand.has(id), false)
+  const virtual = core(doc, D, (id) => stand.has(id), false, false)
   const out: { id: string; weight: Q }[] = []
   for (const [p, arham] of principals) {
     const share = virtual.heirs.find((h) => h.id === p)?.share ?? ZERO

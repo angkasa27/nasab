@@ -1,24 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import * as ops from './ops'
 import { add, show, sum } from './fraction'
-import { waris, type Answers } from './faraid'
+import { waris, type Answers, type Madhhab } from './faraid'
 import { build } from './fixtures'
 
 type B = ReturnType<typeof build>
 
 /** Every result must account for the whole estate: shares + baitul mal = 1. */
-function checked(b: B, answers?: Answers) {
-  const r = waris(b.doc, b.ids.me, answers)
+function checked(b: B, answers?: Answers, madhhab?: Madhhab) {
+  const r = waris(b.doc, b.ids.me, answers, madhhab)
   if (!r.error) expect(show(add(sum(r.heirs.map((h) => h.share)), r.baitulMal))).toBe('1')
   return r
 }
 
 /** Shares by name, e.g. { Husband: '1/4', Daughter: '1/2' }; only heirs with a share. */
-function shares(b: B, answers?: Answers) {
-  const r = checked(b, answers)
+function shares(b: B, answers?: Answers, madhhab?: Madhhab) {
+  const r = checked(b, answers, madhhab)
   return Object.fromEntries(r.heirs.filter((h) => h.share.n).map((h) => [b.doc.people[h.id].name, show(h.share)]))
 }
-const result = (b: B, answers?: Answers) => checked(b, answers)
+const result = (b: B, answers?: Answers, madhhab?: Madhhab) => checked(b, answers, madhhab)
 const dead = (b: B, key: string) => b.do(null, (d) => ops.editPerson(d, b.ids[key], { deceased: true }))
 /** Gives the deceased's parents names so they count as real people (Unknown placeholders are skipped). */
 const realParents = (b: B, father: boolean, mother: boolean) => {
@@ -265,5 +265,77 @@ describe('prophets', () => {
     expect(leavesNoInheritance('Muhammad ﷺ')).toBe(true)
     expect(leavesNoInheritance('Muhammad Budi')).toBe(false)
     expect(leavesNoInheritance(null)).toBe(false)
+  })
+})
+
+describe('KHI (Kompilasi Hukum Islam)', () => {
+  const khi = (b: B) => shares(b, undefined, 'khi')
+
+  it('Art. 193: radd also goes to the spouse — wife + daughter → ⅕, ⅘ (Syafi\'i: ⅛, ⅞)', () => {
+    const b = build('Deceased', 'male')
+    b.do('Wife', (d) => ops.addSpouse(d, b.ids.me)).do('Daughter', (d) => ops.addChild(d, b.ids.me, 'female'))
+    expect(shares(b)).toEqual({ Wife: '1/8', Daughter: '7/8' })
+    expect(khi(b)).toEqual({ Wife: '1/5', Daughter: '4/5' })
+    expect(result(b, undefined, 'khi').steps.notes).toContain('raddSpouse')
+    expect(result(b, undefined, 'khi').steps.notes).not.toContain('radd') // no contradicting "not to the spouse" note
+  })
+
+  it('MA 86 K/AG/1994: a daughter blocks the sister (Syafi\'i: the sister takes the residue)', () => {
+    const b = build('Deceased', 'male')
+    b.do('Daughter', (d) => ops.addChild(d, b.ids.me, 'female')).do('Sister', (d) => ops.addSibling(d, b.ids.me, 'female', 'older'))
+    expect(shares(b)).toEqual({ Daughter: '1/2', Sister: '1/2' })
+    expect(khi(b)).toEqual({ Daughter: '1' })
+    const r = result(b, undefined, 'khi')
+    expect(r.blocked.find((x) => x.id === b.ids.Sister)?.by).toBe(b.ids.Daughter)
+    expect(r.steps.notes).toContain('childBlocksSiblings')
+  })
+
+  it('MA 86 K/AG/1994: a daughter also blocks the uncle', () => {
+    const b = build('Deceased', 'male')
+    realParents(b, true, false)
+    b.do('Uncle', (d) => ops.addSibling(d, b.ids.Father, 'male', 'older')).do('Daughter', (d) => ops.addChild(d, b.ids.me, 'female'))
+    dead(b, 'Father')
+    expect(shares(b)).toEqual({ Daughter: '1/2', Uncle: '1/2' })
+    expect(khi(b)).toEqual({ Daughter: '1' })
+  })
+
+  it("Art. 185: a daughter's son stands in for his mother who died first (Syafi'i: blocked)", () => {
+    const b = build('Deceased', 'male')
+    b.do('Son', (d) => ops.addChild(d, b.ids.me, 'male'))
+      .do('Daughter', (d) => ops.addChild(d, b.ids.me, 'female'))
+      .do('DaughtersSon', (d) => ops.addChild(d, b.ids.Daughter, 'male'))
+    dead(b, 'Daughter')
+    expect(shares(b)).toEqual({ Son: '1' })
+    expect(khi(b)).toEqual({ Son: '2/3', DaughtersSon: '1/3' })
+    expect(result(b, undefined, 'khi').heirs.find((h) => h.id === b.ids.DaughtersSon)?.basis).toBe('pengganti')
+  })
+
+  it('Art. 185(2): a substitute gets no more than the living child with the largest share', () => {
+    const b = build('Deceased', 'male')
+    b.do('Son', (d) => ops.addChild(d, b.ids.me, 'male'))
+      .do('Daughter', (d) => ops.addChild(d, b.ids.me, 'female'))
+      .do('SonsDaughter', (d) => ops.addChild(d, b.ids.Son, 'female'))
+    dead(b, 'Son')
+    // The son would take ⅔ against the daughter's ⅓; his daughter is capped at ⅓ and the excess goes to the daughter.
+    expect(khi(b)).toEqual({ Daughter: '2/3', SonsDaughter: '1/3' })
+    expect(result(b, undefined, 'khi').steps.notes).toContain('penggantiCap')
+  })
+
+  it('Art. 177 with SEMA 2/1994: the father without children matches Syafi\'i', () => {
+    const b = build('Deceased', 'male')
+    realParents(b, true, true)
+    expect(khi(b)).toEqual(shares(b))
+    const h = build('Deceased', 'female')
+    h.do('Husband', (d) => ops.addSpouse(d, h.ids.me))
+    realParents(h, true, true)
+    expect(khi(h)).toEqual({ Husband: '1/2', Mother: '1/6', Father: '1/3' })
+  })
+
+  it('anything KHI does not regulate follows Syafi\'i (grandfather with a brother)', () => {
+    const b = build('Deceased', 'male')
+    realParents(b, true, false)
+    b.do('Grandfather', (d) => ops.addParent(d, b.ids.Father, 'male')).do('Brother', (d) => ops.addSibling(d, b.ids.me, 'male', 'older'))
+    dead(b, 'Father')
+    expect(khi(b)).toEqual({ Grandfather: '1/2', Brother: '1/2' })
   })
 })

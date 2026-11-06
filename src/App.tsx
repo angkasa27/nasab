@@ -6,7 +6,7 @@ import { createTree, type Result } from './model/ops'
 import { parseTree } from './model/io'
 import { label, relationships, resolvePerspective } from './model/kinship'
 import { mahram } from './model/mahram'
-import { leavesNoInheritance, waris, type Answers } from './model/faraid'
+import { leavesNoInheritance, waris, type Answers, type Madhhab } from './model/faraid'
 import { show } from './model/fraction'
 import { WarisPanel } from './components/WarisPanel'
 import type { BadgeInfo } from './components/Badge'
@@ -105,10 +105,11 @@ export function App() {
   // Waris calculator: who for, the user's answers to "who died first?", and the result.
   const [warisFor, setWarisFor] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Answers>({})
+  const [madhhab, setMadhhab] = useStored<Madhhab>('family-tree:madhhab', 'syafii')
   const warisOn = !!(doc && warisFor && doc.people[warisFor])
   const warisResult = useMemo(
-    () => (warisOn && !leavesNoInheritance(doc!.people[warisFor!].name) ? waris(doc!, warisFor!, answers) : null),
-    [warisOn, doc, warisFor, answers],
+    () => (warisOn && !leavesNoInheritance(doc!.people[warisFor!].name) ? waris(doc!, warisFor!, answers, madhhab) : null),
+    [warisOn, doc, warisFor, answers, madhhab],
   )
   const warisRels = useMemo(() => (warisOn ? relationships(doc!, warisFor!) : {}), [warisOn, doc, warisFor])
 
@@ -255,6 +256,8 @@ export function App() {
             result={warisResult}
             answers={answers}
             onAnswer={(id, a) => setAnswers((x) => ({ ...x, [id]: a }))}
+            madhhab={madhhab}
+            onMadhhab={setMadhhab}
             labelOf={(id) => (warisRels[id]?.[0] ? label(t, warisRels[id][0]) : '')}
             onClose={() => setWarisFor(null)}
           />
