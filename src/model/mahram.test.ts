@@ -138,3 +138,16 @@ describe('mahram from a woman', () => {
     expect(status(b, 'me', 'stepfather').status).toBe('non-mahram')
   })
 })
+
+describe('dukhul implied by children', () => {
+  it('a stepdaughter is mahram when the couple has children, even with the box unticked', () => {
+    const b = build('Me', 'male')
+    const { ids } = b
+    b.do('wife', (d) => ops.addSpouse(d, ids.me))
+      .do('wifesEx', (d) => ops.addSpouse(d, ids.wife))
+      .do('stepdaughter', (d) => ops.addChild(d, ids.wife, 'female', b.union('wife', 'wifesEx').id))
+      .do('son', (d) => ops.addChild(d, ids.me, 'male', b.union('me', 'wife').id))
+    b.do(null, (d) => ops.editUnion(d, b.union('me', 'wife').id, { consummated: false }))
+    expect(mahram(b.doc, ids.me)[ids.stepdaughter].status).toBe('mahram')
+  })
+})

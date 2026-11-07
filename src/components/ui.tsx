@@ -343,12 +343,12 @@ export function Confirm({ open, title, description, confirmLabel, cancelLabel, d
   )
 }
 
-/** A search field with a filtered dropdown. Picking an item calls onPick and clears the field. */
-export function SearchBox<T>({ items, toText, render, onPick, placeholder, empty, icon, className = '' }: {
-  items: T[]
-  toText: (item: T) => string
-  render: (item: T) => ReactNode
-  onPick: (item: T) => void
+/** A search field with a filtered dropdown of ids. Picking one calls onPick and clears the field. */
+export function SearchBox({ items, toText, render, onPick, placeholder, empty, icon, className = '' }: {
+  items: string[]
+  toText: (item: string) => string
+  render: (item: string) => ReactNode
+  onPick: (item: string) => void
   placeholder: string
   empty: string
   icon?: ReactNode
@@ -366,9 +366,9 @@ export function SearchBox<T>({ items, toText, render, onPick, placeholder, empty
           <Autocomplete.Popup className="ui-popup ui-menu ui-search">
             <Autocomplete.Empty className="ui-empty">{empty}</Autocomplete.Empty>
             <Autocomplete.List>
-              {(item: T) => (
+              {(item: string) => (
                 <Autocomplete.Item
-                  key={toText(item)}
+                  key={item}
                   value={item}
                   className="ui-item"
                   onClick={() => onPick(item)}

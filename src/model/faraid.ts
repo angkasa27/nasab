@@ -322,17 +322,25 @@ function core(doc: TreeDoc, D: string, eligible: (id: string) => boolean, withSp
 
   // True grandmothers (going up, no male after a female). The mother blocks all of them; a male
   // ascendant blocks those above him; a nearer maternal one blocks a farther paternal one.
-  const gms: { id: string; dist: number; side: 'm' | 'f'; via: string[] }[] = []
+  type Gm = { id: string; dist: number; side: 'm' | 'f'; via: string[] }
+  // When the parents are related, one grandmother is reached by two paths: keep her nearest
+  // (on a tie, the maternal path, which no male ascendant can block).
+  const nearest = new Map<string, Gm>()
   const up = (id: string, path: string, via: string[]) => {
     const u = parentUnion(doc, id)
     if (!u) return
     const [pf, pm] = u.partners
     const mp = path + 'M'
-    if (mp.length >= 2 && eligible(pm)) gms.push({ id: pm, dist: mp.length, side: mp[0] === 'M' ? 'm' : 'f', via })
+    if (mp.length >= 2 && eligible(pm)) {
+      const x: Gm = { id: pm, dist: mp.length, side: mp[0] === 'M' ? 'm' : 'f', via }
+      const seen = nearest.get(pm)
+      if (!seen || x.dist < seen.dist || (x.dist === seen.dist && x.side === 'm')) nearest.set(pm, x)
+    }
     up(pm, mp, via)
     if (!path.endsWith('M')) up(pf, path + 'F', [...via, pf])
   }
   up(D, '', [])
+  const gms = [...nearest.values()]
   if (gms.length) {
     if (hasMother) block(gms.map((x) => x.id), () => 'grandmother', m!)
     else {
@@ -547,7 +555,7 @@ function withPengganti(
   const kidsOf = (id: string) => unionsOf(doc, id).flatMap((u) => u.children)
   const replaced = new Map<string, string[]>() // dead child → their eligible children
   for (const c of children)
-    if (status(c) === 'dead') {
+    if (status(c) === 'dead' && P[c].muslim) { // a non-Muslim child had no share to pass on
       const subs = kidsOf(c).filter(eligible)
       if (subs.length) replaced.set(c, subs)
     }

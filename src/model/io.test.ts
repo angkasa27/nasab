@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseTree } from './io'
 import { family } from './fixtures'
+import * as ops from './ops'
 import example from '../../examples/prophet-muhammad-family.json'
 
 describe('parseTree', () => {
@@ -29,6 +30,23 @@ describe('parseTree', () => {
       const bad = structuredClone(doc)
       Object.assign(bad.people[id], patch)
       expect(parseTree(JSON.stringify(bad)), JSON.stringify(patch)).toBeNull()
+    }
+  })
+
+  it('rejects files that would crash or freeze the app', () => {
+    const { doc, ids } = family()
+    const cases: Record<string, (d: typeof doc) => void> = {
+      'union without order': (d) => delete (Object.values(d.unions)[0] as Partial<(typeof d.unions)[string]>).order,
+      'bad status': (d) => ((Object.values(d.unions)[0] as { status: string }).status = 'x'),
+      'id not matching key': (d) => (d.people[ids.son].id = 'other'),
+      'partners not [male, female]': (d) => (Object.values(d.unions)[0].partners.reverse()),
+      'own ancestor (endless loop)': (d) => ops.parentUnion(d, ids.son) && ops.parentUnion(d, ids.father)!.children.push(ids.son),
+      'person cut off from the root': (d) => (d.people.lonely = { ...d.people[ids.son], id: 'lonely' }),
+    }
+    for (const [name, breakIt] of Object.entries(cases)) {
+      const bad = structuredClone(doc)
+      breakIt(bad)
+      expect(parseTree(JSON.stringify(bad)), name).toBeNull()
     }
   })
 

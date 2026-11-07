@@ -113,6 +113,17 @@ describe('deleting and editing', () => {
   })
 })
 
+describe('linking spouses', () => {
+  it('refuses half-siblings, not just full siblings', () => {
+    const b = build()
+    const { ids } = b
+    b.do('dad', (d) => ops.addParent(d, ids.me, 'male'))
+      .do('dadsWife2', (d) => ops.addSpouse(d, ids.dad))
+      .do('halfSister', (d) => ops.addChild(d, ids.dad, 'female', b.union('dad', 'dadsWife2').id))
+    expect(ops.linkSpouse(b.doc, ids.me, ids.halfSister)).toEqual({ error: 'errors.siblingsSpouses' })
+  })
+})
+
 describe('helpers the UI shows', () => {
   it('warns when known birth years contradict the birth order', () => {
     const b = family()

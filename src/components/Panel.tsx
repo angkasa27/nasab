@@ -89,7 +89,7 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
                   />
                 </div>
                 <Checkbox
-                  checked={u.consummated || u.children.length > 0}
+                  checked={ops.isConsummated(u)}
                   disabled={u.children.length > 0}
                   hint={u.children.length > 0 ? t('panel.childrenImplyDukhul') : undefined}
                   onChange={(consummated) => apply(ops.editUnion(doc, u.id, { consummated }))}

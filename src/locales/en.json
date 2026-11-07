@@ -144,7 +144,8 @@
     "mahramHint": "Click someone to see who is mahram to them.",
     "warisHint": "Click someone to calculate their waris.",
     "noMatches": "No one found.",
-    "deleted": "Deleted {{name}}"
+    "deleted": "Deleted {{name}}",
+    "undoStale": "Other changes came after the delete, so it can't be undone from here. Use Undo in the toolbar."
   },
   "start": {
     "title": "Nasab",

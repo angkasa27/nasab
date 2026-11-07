@@ -310,6 +310,15 @@ describe('KHI (Kompilasi Hukum Islam)', () => {
     expect(result(b, undefined, 'khi').heirs.find((h) => h.id === b.ids.DaughtersSon)?.basis).toBe('pengganti')
   })
 
+  it('Art. 185: a non-Muslim child who died first is not replaced by their children', () => {
+    const b = build('Deceased', 'male')
+    b.do('Son', (d) => ops.addChild(d, b.ids.me, 'male'))
+      .do('Daughter', (d) => ops.addChild(d, b.ids.me, 'female'))
+      .do('DaughtersSon', (d) => ops.addChild(d, b.ids.Daughter, 'male'))
+      .do(null, (d) => ops.editPerson(d, b.ids.Daughter, { deceased: true, muslim: false }))
+    expect(khi(b)).toEqual({ Son: '1' })
+  })
+
   it('Art. 185(2): a substitute gets no more than the living child with the largest share', () => {
     const b = build('Deceased', 'male')
     b.do('Son', (d) => ops.addChild(d, b.ids.me, 'male'))
@@ -337,5 +346,36 @@ describe('KHI (Kompilasi Hukum Islam)', () => {
     b.do('Grandfather', (d) => ops.addParent(d, b.ids.Father, 'male')).do('Brother', (d) => ops.addSibling(d, b.ids.me, 'male', 'older'))
     dead(b, 'Father')
     expect(khi(b)).toEqual({ Grandfather: '1/2', Brother: '1/2' })
+  })
+})
+
+describe('related parents', () => {
+  it('a great-grandmother reached through both parents counts once', () => {
+    // Father's mother and mother's mother are sisters, so their mother (GreatGranny) is on both
+    // sides. With FathersFathersMother at the same level, the two share ⅙, then radd: ½ each.
+    const b = build('Deceased', 'male')
+    const { ids } = b
+    b.do('Father', (d) => ops.addParent(d, ids.me, 'male'))
+      .do('FathersMother', (d) => ops.addParent(d, ids.Father, 'female'))
+      .do('FathersFather', (d) => ops.addParent(d, ids.Father, 'male'))
+      .do('FathersFathersMother', (d) => ops.addParent(d, ids.FathersFather, 'female'))
+      .do('GreatGranny', (d) => ops.addParent(d, ids.FathersMother, 'female'))
+      .do('MothersMother', (d) => ops.addSibling(d, ids.FathersMother, 'female', 'younger'))
+      .do('Mother', (d) => ops.addChild(d, ids.MothersMother, 'female'))
+      .do(null, (d) => {
+        // Move the deceased under Father + Mother.
+        const r = ops.linkSpouse(d, ids.Father, ids.Mother)
+        if ('error' in r) return r
+        const doc = r.doc
+        const u = ops.unionsOf(doc, ids.Father).find((x) => x.partners.includes(ids.Mother))!
+        for (const x of Object.values(doc.unions)) x.children = x.children.filter((c) => c !== ids.me)
+        u.children.push(ids.me)
+        return { doc }
+      })
+    for (const p of Object.values(b.doc.people)) {
+      p.name ??= 'Placeholder'
+      if (![ids.me, ids.GreatGranny, ids.FathersFathersMother].includes(p.id)) p.deceased = true
+    }
+    expect(shares(b)).toEqual({ GreatGranny: '1/2', FathersFathersMother: '1/2' })
   })
 })

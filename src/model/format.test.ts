@@ -21,3 +21,10 @@ describe('splitAmount', () => {
     expect(splitAmount(800, [{ n: 1, d: 8 }, { n: 7, d: 8 }])).toEqual({ parts: [100, 700], remainder: 0 })
   })
 })
+
+describe('splitAmount with large totals', () => {
+  it('stays exact past the float limit (15 digits × a share)', () => {
+    // Floats give 180.555.555.555.377 here, one too many.
+    expect(splitAmount(999_999_999_999_011, [{ n: 13, d: 72 }]).parts[0]).toBe(180_555_555_555_376)
+  })
+})

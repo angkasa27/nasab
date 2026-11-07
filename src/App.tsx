@@ -82,6 +82,8 @@ export function App() {
   const { t, i18n } = useTranslation()
   const [h, dispatch] = useReducer(reducer, null, () => ({ past: [], present: load(), future: [] }))
   const doc = h.present
+  const latest = useRef(doc)
+  latest.current = doc
   const [selected, setSelected] = useState<string | null>(null)
   // The details panel is open for the selected person.
   const [editing, setEditing] = useState(false)
@@ -189,7 +191,8 @@ export function App() {
     const { x, y } = node.internals.positionAbsolute
     const tl = flow.flowToScreenPosition({ x, y })
     const br = flow.flowToScreenPosition({ x: x + CARD.w, y: y + CARD.h })
-    const visible = tl.x >= 0 && br.x <= innerWidth - sheetW && br.y <= innerHeight - sheetH
+    const top = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0
+    const visible = tl.x >= 0 && tl.y >= top && br.x <= innerWidth - sheetW && br.y <= innerHeight - sheetH
     if (!center && visible) return
     flow.setCenter(x + CARD.w / 2 + sheetW / 2 / zoom, y + CARD.h / 2 + sheetH / 2 / zoom, { zoom, duration: 300 })
   }
@@ -233,7 +236,11 @@ export function App() {
     dispatch({ type: 'commit', doc: r.doc })
     setSelected(null)
     setEditing(false)
-    toast(t('app.deleted', { name: nameOf(id) }), t('close'), { label: t('app.undo'), onClick: () => dispatch({ type: 'undo' }) })
+    toast(t('app.deleted', { name: nameOf(id) }), t('close'), {
+      label: t('app.undo'),
+      // A plain undo would revert whatever came last, which may be a later edit, not this delete.
+      onClick: () => (latest.current === r.doc ? dispatch({ type: 'undo' }) : setToast(t('app.undoStale'))),
+    })
   }
   deleteKey.current = () => {
     if (mode === 'build' && selected && doc.people[selected] && selected !== doc.rootId) remove(selected)

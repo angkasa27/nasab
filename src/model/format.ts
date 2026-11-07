@@ -15,6 +15,7 @@ export interface Ratio {
  * parts + remainder always equals the total exactly.
  */
 export function splitAmount(total: number, shares: Ratio[]): { parts: number[]; remainder: number } {
-  const parts = shares.map((s) => Math.floor((total * s.n) / s.d))
+  // BigInt: a 15-digit total times a numerator goes past what a float holds exactly.
+  const parts = shares.map((s) => Number((BigInt(total) * BigInt(s.n)) / BigInt(s.d)))
   return { parts, remainder: total - parts.reduce((a, b) => a + b, 0) }
 }

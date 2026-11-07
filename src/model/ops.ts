@@ -112,7 +112,7 @@ export function linkSpouse(doc0: TreeDoc, a: string, b: string): Result {
   if (unionsOf(doc0, a).some((u) => u.partners.includes(b))) return fail('errors.alreadySpouses')
   const ua = parentUnion(doc0, a)
   const ub = parentUnion(doc0, b)
-  if (ua && ua === ub) return fail('errors.siblingsSpouses')
+  if (ua && ub && ua.partners.some((p) => ub.partners.includes(p))) return fail('errors.siblingsSpouses') // full or half
   if (ua?.partners.includes(b) || ub?.partners.includes(a)) return fail('errors.parentChildSpouses')
   const doc = structuredClone(doc0)
   makeUnion(doc, doc.people[a], doc.people[b])
@@ -159,10 +159,16 @@ export function normalize(doc: TreeDoc): TreeDoc {
   const old = doc as TreeDoc & { meId?: string }
   if (old.meId && !doc.rootId) doc.rootId = old.meId
   delete old.meId
-  for (const p of Object.values(doc.people)) p.muslim ??= true
+  for (const p of Object.values(doc.people)) {
+    p.muslim ??= true
+    p.multipleBirthGroup ??= null
+  }
   for (const u of Object.values(doc.unions)) u.consummated ??= true
   return doc
 }
+
+/** Dukhul: the stored flag, or implied once the couple has children. */
+export const isConsummated = (u: Union) => u.consummated || u.children.length > 0
 
 /** Everyone connected to `start` through unions (partners and children). */
 export function reachable(doc: TreeDoc, start: string): Set<string> {

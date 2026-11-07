@@ -1,5 +1,5 @@
 import type { TreeDoc, Union } from './types'
-import { parentUnion, partnerOf, unionsOf } from './ops'
+import { isConsummated, parentUnion, partnerOf, unionsOf } from './ops'
 
 export const MAHRAM_STATUSES = ['mahram', 'non-mahram', 'cannot-marry-now'] as const
 export type MahramStatus = (typeof MAHRAM_STATUSES)[number]
@@ -59,7 +59,7 @@ function musaharah(doc: TreeDoc, man: string, woman: string): boolean {
     const wife = partnerOf(u, man)
     if (wife === woman) continue
     if (ancestors(doc, wife).has(woman)) return true
-    if (u.consummated && descendants(doc, wife).has(woman)) return true
+    if (isConsummated(u) && descendants(doc, wife).has(woman)) return true
   }
   for (const a of ancestors(doc, man)) if (isSpouseOf(doc, a, woman)) return true
   for (const d of descendants(doc, man)) if (isSpouseOf(doc, d, woman)) return true

@@ -26,7 +26,8 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
   const name = (id: string) => doc.people[id].name ?? t('unknown')
   const deceased = doc.people[deceasedId]
   const amount = Number(total.replace(/\D/g, '')) || 0
-  const split = result && amount ? splitAmount(amount, result.heirs.map((h) => h.share)) : null
+  // Baitul mal is split like one more heir, so the remainder is only what rounding left over.
+  const split = result && amount ? splitAmount(amount, [...result.heirs.map((h) => h.share), result.baitulMal]) : null
 
   return (
     <div className="panel waris">
@@ -115,10 +116,10 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
           {split && split.remainder > 0 && <p className="heir-sub">{t('waris.roundingRemainder', { amount: formatNumber(split.remainder) })}</p>}
           {result.baitulMal.n > 0 && (
             <p className="heir-sub">
-              {amount
+              {split
                 ? t('waris.baitulMalAmount', {
                     share: show(result.baitulMal),
-                    amount: formatNumber(Math.floor((amount * result.baitulMal.n) / result.baitulMal.d)),
+                    amount: formatNumber(split.parts[result.heirs.length]),
                   })
                 : t('waris.baitulMal', { share: show(result.baitulMal) })}
             </p>
