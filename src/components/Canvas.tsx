@@ -145,6 +145,8 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
       <Handle type="source" position={Position.Bottom} />
       <Handle type="source" id="sl" position={Position.Left} />
       <Handle type="source" id="sr" position={Position.Right} />
+      <Handle type="target" id="tl" position={Position.Left} />
+      <Handle type="target" id="tb" position={Position.Bottom} />
     </div>
   )
 })
@@ -278,7 +280,12 @@ function ChildEdge({ sourceX, sourceY, targetX, targetY, sourcePosition, targetP
   const [path] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, borderRadius: 0, centerY })
   return <BaseEdge path={path} />
 }
-const edgeTypes = { child: ChildEdge }
+/** A childless couple who don't sit side by side: down from one, across, and up to the other. */
+function CoupleEdge({ sourceX, sourceY, targetX, targetY, data }: EdgeProps) {
+  const y = data?.y as number
+  return <BaseEdge path={`M ${sourceX} ${sourceY} V ${y} H ${targetX} V ${targetY}`} />
+}
+const edgeTypes = { child: ChildEdge, couple: CoupleEdge }
 
 interface Props {
   doc: TreeDoc
@@ -382,7 +389,8 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
           },
         }),
       ),
-      ...placed.l.unions.map(
+      // A couple without children has no dot: one line runs straight from spouse to spouse.
+      ...placed.l.unions.filter((u) => d.unions[u.id].children.length).map(
         (u): UnionNodeT => ({
           id: u.id,
           type: 'union',
@@ -409,7 +417,25 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
     const ux = Object.fromEntries(placed.l.unions.map((u) => [u.id, u.x + 5])) // dot centre (10px dot)
     const sideUnion = new Set(placed.l.unions.filter((u) => u.side).map((u) => u.id))
     const enter = (p: number, u: number) => (Math.abs(p - u) < 6 ? 't' : p < u ? 'l' : 'r')
-    return placed.l.edges.map((e) => {
+    const d = placed.doc
+    const childless = (unionId: string) => !d.unions[unionId].children.length
+    const couples: Edge[] = placed.l.unions
+      .filter((u) => childless(u.id))
+      .map((u) => {
+        const [a, b] = [...d.unions[u.id].partners].sort((p, q) => px[p] - px[q])
+        const side = sideUnion.has(u.id)
+        return {
+          id: `couple-${u.id}`,
+          source: a,
+          target: b,
+          sourceHandle: side ? 'sr' : undefined,
+          targetHandle: side ? 'tl' : 'tb',
+          type: side ? 'straight' : 'couple',
+          data: { y: u.y + 5 + offset.y }, // where the dot would be: the line's lane
+          className: d.unions[u.id].status === 'divorced' ? 'partner divorced' : 'partner',
+        }
+      })
+    return [...couples, ...placed.l.edges.filter((e) => !(e.kind === 'partner' && childless(e.target))).map((e) => {
       const partner = e.kind === 'partner'
       const flat = partner && sideUnion.has(e.target)
       const leftOfDot = px[e.source] < ux[e.target]
@@ -423,7 +449,7 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
         data: e.barY === undefined ? undefined : { barY: e.barY + offset.y },
         className: e.divorced ? `${e.kind} divorced` : e.kind,
       }
-    })
+    })]
   }, [placed, offset])
 
   return (
