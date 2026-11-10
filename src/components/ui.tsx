@@ -157,17 +157,26 @@ interface MenuProps {
   className?: string
   side?: Side
   align?: Align
+  /** A tooltip naming an icon-only trigger; leave it off when the trigger shows text. */
+  tip?: boolean
   children: ReactNode
 }
 
-export function Menu({ trigger, label, className = 'ui-button icon', side = 'bottom', align = 'end', children }: MenuProps) {
+export function Menu({ trigger, label, className = 'ui-button icon', side = 'bottom', align = 'end', tip = true, children }: MenuProps) {
+  const button = (
+    <BaseMenu.Trigger className={className} aria-label={label} onClick={stop}>
+      {trigger}
+    </BaseMenu.Trigger>
+  )
   return (
     <BaseMenu.Root>
-      <Tip label={label} side={side === 'bottom' ? 'top' : 'bottom'}>
-        <BaseMenu.Trigger className={className} aria-label={label} onClick={stop}>
-          {trigger}
-        </BaseMenu.Trigger>
-      </Tip>
+      {tip ? (
+        <Tip label={label} side={side === 'bottom' ? 'top' : 'bottom'}>
+          {button}
+        </Tip>
+      ) : (
+        button
+      )}
       <BaseMenu.Portal>
         <BaseMenu.Positioner side={side} align={align} sideOffset={8} collisionPadding={12} className="ui-layer">
           <BaseMenu.Popup className="ui-popup ui-menu" onClick={stop}>

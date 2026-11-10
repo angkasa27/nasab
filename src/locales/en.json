@@ -162,7 +162,7 @@
     "male": "Male",
     "female": "Female",
     "create": "Create tree",
-    "sample": "Or explore a sample tree:"
+    "sample": "Use sample tree"
   },
   "canvas": {
     "showDescendants": "Show descendants",

@@ -531,17 +531,13 @@ function Start({ onCreate, onSample }: { onCreate: (name: string | null, g: Gend
           {t('start.create')}
           <ArrowRight size={18} />
         </Button>
-        <div className="start-samples">
-          <span>
-            <BookOpen size={16} />
-            {t('start.sample')}
-          </span>
+        <Menu trigger={t('start.sample')} label={t('start.sample')} className="ui-button ghost start-sample" align="center" tip={false}>
           {SAMPLES.map((s) => (
-            <Button key={s.key} variant="ghost" onClick={() => onSample(s)}>
+            <MenuItem key={s.key} onClick={() => onSample(s)}>
               {sampleName(t, s)}
-            </Button>
+            </MenuItem>
           ))}
-        </div>
+        </Menu>
       </form>
     </div>
   )
