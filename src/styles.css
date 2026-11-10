@@ -331,7 +331,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 
 /* Person card */
 .card {
-  width: 200px;
+  width: 240px; /* CARD in layout.ts: 10 × 3 grid dots */
   height: 72px;
   padding: 0 12px;
   display: flex;
@@ -417,8 +417,9 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .card .up-toggle.collapsed { width: auto; min-width: 28px; }
 .card .up-toggle.collapsed::before { display: none; }
 
-.react-flow__edge-path { stroke: var(--line-strong); stroke-width: 1.5; }
-.react-flow__edge.partner .react-flow__edge-path { stroke: var(--bond); stroke-width: 2; }
+/* One width for every line (colour tells marriage from parent-child), with rounded ends and corners like a pill. */
+.react-flow__edge-path { stroke: var(--line-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.react-flow__edge.partner .react-flow__edge-path { stroke: var(--bond); }
 .react-flow__edge.divorced .react-flow__edge-path { stroke-dasharray: 6 5; }
 .react-flow__background { background: var(--bg); }
 .react-flow__background circle { fill: var(--line-strong); }

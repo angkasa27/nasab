@@ -2,13 +2,19 @@ import type { TreeDoc, Union } from '../model/types'
 import { parentUnion, partnerOf, unionsOf } from '../model/ops'
 import { generations } from './generations'
 
-export const CARD = { w: 200, h: 72 }
+/**
+ * Every size here is a whole number of background dots (GRID apart), so cards, lines and rows
+ * sit on the dot grid. The card is an even number of dots wide, so its centre is on a dot too,
+ * which keeps parents centred over their children without leaving the grid.
+ */
+export const GRID = 24
+export const CARD = { w: 10 * GRID, h: 3 * GRID }
 const DOT = 10
-const GAP = 56
+const GAP = 2 * GRID
 /** Between spouses in one household: room for the marriage dot (a button) and the + buttons. */
-export const SPOUSE_GAP = 120
-const ROW = CARD.h + 110
-const LANE = 12
+export const SPOUSE_GAP = 6 * GRID
+const ROW = 8 * GRID
+const LANE = GRID
 
 export interface Placed {
   id: string
@@ -403,14 +409,14 @@ export function layout(doc: TreeDoc, collapsed = new Set<string>()): Layout {
     rowY.push(rowY[r] + ROW + (brackets + bars) * LANE)
   }
   for (const e of edges)
-    if (e.kind === 'child') e.barY = rowY[unionRow(doc.unions[e.source])! + 1] - 24 - barLane[e.source] * LANE
+    if (e.kind === 'child') e.barY = rowY[unionRow(doc.unions[e.source])! + 1] - GRID - barLane[e.source] * LANE
 
   return {
     people: people.map((p) => ({ id: p.id, x: x[p.id], y: rowY[row(p.id)] })),
     unions: unions.map((u) => ({
       id: u.id,
       x: unionX[u.id],
-      y: side.has(u.id) ? rowY[unionRow(u)] + (CARD.h - DOT) / 2 : rowY[unionRow(u)] + CARD.h + 20 + lane[u.id] * LANE,
+      y: side.has(u.id) ? rowY[unionRow(u)] + (CARD.h - DOT) / 2 : rowY[unionRow(u)] + CARD.h + GRID + lane[u.id] * LANE - DOT / 2, // centred on the grid line
       side: side.has(u.id),
     })),
     edges,

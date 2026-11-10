@@ -19,7 +19,7 @@ import { ChevronDown, ChevronUp, LocateFixed, Pencil, Plus, User } from 'lucide-
 import type { Gender, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { useTranslation } from 'react-i18next'
-import { CARD, hiddenAbove, hiddenBy, layout, upKey } from '../layout/layout'
+import { CARD, GRID, hiddenAbove, hiddenBy, layout, upKey } from '../layout/layout'
 import { Badge, type BadgeInfo } from './Badge'
 import { IconButton, Menu, MenuChip, MenuGroup, MenuItem, Tip } from './ui'
 
@@ -63,6 +63,8 @@ type Folded = { keys: string[]; at: string; count: number }
 type PersonNodeT = Node<PersonData, 'person'>
 type UnionNodeT = Node<UnionData, 'union'>
 
+const DOT_SIZE = 1.5
+
 const year = (d: Person['birth']) => d?.year ?? '?'
 
 /** First letter of the name, for the avatar. */
@@ -83,7 +85,11 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
   const { t } = useTranslation()
   const editor = useContext(EditorContext)
   const p = data.person
-  const years = p.birth || p.death ? `${year(p.birth)} – ${p.death ? year(p.death) : p.deceased ? '?' : ''}` : ''
+  // Living: just the birth year ("1990"). Deceased: a range with "?" for an unknown year
+  // ("1990 – ?"), or, when both years are unknown, only the "Alm." tag.
+  const years = p.deceased
+    ? p.birth || p.death ? `${year(p.birth)} – ${year(p.death)}` : ''
+    : p.birth ? `${year(p.birth)}` : ''
   return (
     <div className={`card ${p.gender} ${data.isViewpoint ? 'me' : ''} ${data.selected ? 'selected' : ''} ${p.name ? '' : 'unknown'} ${p.deceased ? 'deceased' : ''}`}>
       <Handle type="target" position={Position.Top} />
@@ -94,7 +100,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
         {(years || p.deceased) && (
           <div className="years">
             {years}
-            {p.deceased && !p.death && <span className="tag">{t('deceased', { context: p.gender })}</span>}
+            {p.deceased && !p.birth && !p.death && <span className="tag">{t('deceased', { context: p.gender })}</span>}
           </div>
         )}
       </div>
@@ -468,7 +474,10 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
       zoomOnDoubleClick={false}
       minZoom={0.1}
     >
-      <Background gap={24} size={1.5} />
+      {/* React Flow draws each dot half a cell in, plus its radius; offsetting by the radius puts
+          the dots exactly between grid lines, so lines run midway between them, and the line
+          through a card's middle runs along a row of dots. */}
+      <Background gap={GRID} size={DOT_SIZE} offset={DOT_SIZE / 2} />
       <Controls showInteractive={false} position="bottom-right">
         <ControlButton onClick={onCenter} title={t('app.centerOnViewpoint')} aria-label={t('app.centerOnViewpoint')}>
           <LocateFixed />

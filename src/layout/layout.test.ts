@@ -3,7 +3,7 @@ import * as ops from '../model/ops'
 import type { TreeDoc } from '../model/types'
 import { build, family, idByName, indonesianTree, prophetTree } from '../model/fixtures'
 import { generations } from './generations'
-import { CARD, hiddenAbove, hiddenBelow, layout, upKey, type Layout } from './layout'
+import { CARD, GRID, hiddenAbove, hiddenBelow, layout, upKey, type Layout } from './layout'
 
 const centre = (l: Layout, id: string) => l.people.find((p) => p.id === id)!.x + CARD.w / 2
 const pos = (l: Layout) => Object.fromEntries(l.people.map((p) => [p.id, p]))
@@ -20,6 +20,10 @@ function invariantsWith(doc: TreeDoc, collapsed: Set<string>) {
 function invariants(doc: TreeDoc) {
   const l = layout(doc)
   const at = pos(l)
+  // Everything sits on the dot grid: card corners, and the marriage dots' centres.
+  for (const p of l.people) expect([Math.abs(p.x % GRID), Math.abs(p.y % GRID)], 'card on grid').toEqual([0, 0])
+  // Marriage lines below the cards run along grid lines too (the dot's centre is the line).
+  for (const u of l.unions) if (!u.side) expect(Math.abs((u.y + 5) % GRID), 'bracket on grid').toBe(0)
   // Everyone visible is placed.
   expect(l.people).toHaveLength(Object.keys(doc.people).length)
   // No two cards overlap within a row.
@@ -346,7 +350,7 @@ describe('a wife with her own family', () => {
     const l = invariants(doc)
     const at = pos(l)
     const [anisa, rizal] = ['Anisa Rahmawati', 'Rizal Firmansyah'].map((n) => at[idByName(doc, n)])
-    expect(Math.abs(anisa.x - rizal.x)).toBe(CARD.w + 56)
+    expect(Math.abs(anisa.x - rizal.x)).toBe(CARD.w + 2 * GRID)
     // Her husband Rizky's sisters and brother stay together, with nobody from her family between.
     const rizkySide = ['Ratna Sari', 'Rizky Pratama', 'Dinda Ayu Lestari', 'Dimas Arya Saputra'].map((n) => at[idByName(doc, n)].x)
     expect(anisa.x > Math.max(...rizkySide) || anisa.x < Math.min(...rizkySide)).toBe(true)
