@@ -277,9 +277,39 @@ export function arrange(doc: TreeDoc, visible: Set<string>, closeness: string[],
   return x
 }
 
+/**
+ * Rows when some people are folded away. Rows normally come from the whole tree (true
+ * generations), but a fold can hide the link that put a couple on different rows: Fatimah sits
+ * a row below her husband Ali because she is the Prophet's daughter, and with her father's branch
+ * folded, nothing on screen explains that. So the rows are worked out again from the people still
+ * shown, then lined up with the full rows at the visible person nearest the root: everyone keeps
+ * their row, except those whose row only came from someone hidden. Pieces not connected to that
+ * person keep their full rows.
+ */
+function visibleGenerations(doc: TreeDoc, hidden: Set<string>, full: Map<string, number>): Map<string, number> {
+  const anchor = [...full.keys()].find((id) => !hidden.has(id))
+  if (!anchor) return full
+  const shown = (id: string) => !hidden.has(id)
+  const sub: TreeDoc = {
+    rootId: anchor,
+    people: Object.fromEntries(Object.entries(doc.people).filter(([id]) => shown(id))),
+    unions: Object.fromEntries(
+      Object.entries(doc.unions)
+        .filter(([, u]) => u.partners.every(shown))
+        .map(([id, u]) => [id, { ...u, children: u.children.filter(shown) }]),
+    ),
+  }
+  const g = generations(sub)
+  const shift = full.get(anchor)! - g.get(anchor)!
+  const out = new Map(full)
+  for (const [id, v] of g) out.set(id, v + shift)
+  return out
+}
+
 export function layout(doc: TreeDoc, collapsed = new Set<string>()): Layout {
   const hidden = hiddenBy(doc, collapsed)
-  const gen = generations(doc)
+  const full = generations(doc)
+  const gen = hidden.size ? visibleGenerations(doc, hidden, full) : full
   const minGen = Math.min(...gen.values())
   const row = (id: string) => gen.get(id)! - minGen
 

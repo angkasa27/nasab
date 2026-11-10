@@ -352,3 +352,25 @@ describe('a wife with her own family', () => {
     expect(anisa.x > Math.max(...rizkySide) || anisa.x < Math.min(...rizkySide)).toBe(true)
   })
 })
+
+describe('rows with a fold', () => {
+  it('puts a couple on one row when the link that made them two rows is folded away', () => {
+    // Ali (the Prophet's cousin) married Fatimah (the Prophet's daughter): two rows, one generation apart.
+    // al-Abbas (the Prophet's uncle) married Lubabah, sister of the Prophet's wife Maymunah: also two rows.
+    const doc = prophetTree()
+    const y = (l: Layout, n: string) => pos(l)[idByName(doc, n)].y
+    const all = layout(doc)
+    expect(y(all, 'Fatimah al-Zahra')).toBeGreaterThan(y(all, 'Ali ibn Abi Talib'))
+    expect(y(all, 'Lubabah bint al-Harith (Umm al-Fadl)')).toBeGreaterThan(y(all, 'al-Abbas ibn Abd al-Muttalib'))
+
+    // Fold Abdullah & Aminah: the Prophet's branch (and his wife Maymunah) are hidden.
+    const abdullah = ops.parentUnion(doc, idByName(doc, 'Muhammad ﷺ'))!.id
+    const folded = invariantsWith(doc, new Set([abdullah]))
+    expect(y(folded, 'Fatimah al-Zahra')).toBe(y(folded, 'Ali ibn Abi Talib'))
+    expect(y(folded, 'Lubabah bint al-Harith (Umm al-Fadl)')).toBe(y(folded, 'al-Abbas ibn Abd al-Muttalib'))
+    // Everyone else keeps their row (by row number: rows can get taller or shorter with fewer lines).
+    const rowOf = (l: Layout, n: string) => [...new Set(l.people.map((p) => p.y))].sort((a, b) => a - b).indexOf(y(l, n))
+    for (const n of ['Abu Talib', 'al-Abbas ibn Abd al-Muttalib', 'Ali ibn Abi Talib', 'Abd al-Muttalib'])
+      expect(rowOf(folded, n), n).toBe(rowOf(all, n))
+  })
+})
