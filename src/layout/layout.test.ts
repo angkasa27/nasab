@@ -3,10 +3,18 @@ import * as ops from '../model/ops'
 import type { TreeDoc } from '../model/types'
 import { build, family, idByName, indonesianTree, prophetTree } from '../model/fixtures'
 import { generations } from './generations'
-import { CARD, layout, type Layout } from './layout'
+import { CARD, hiddenAbove, layout, upKey, type Layout } from './layout'
 
 const centre = (l: Layout, id: string) => l.people.find((p) => p.id === id)!.x + CARD.w / 2
 const pos = (l: Layout) => Object.fromEntries(l.people.map((p) => [p.id, p]))
+
+/** Shown cards never overlap within a row, with some branches folded. */
+function invariantsWith(doc: TreeDoc, collapsed: Set<string>) {
+  const l = layout(doc, collapsed)
+  for (const a of l.people)
+    for (const c of l.people) if (a !== c && a.y === c.y) expect(Math.abs(a.x - c.x)).toBeGreaterThanOrEqual(CARD.w)
+  return l
+}
 
 /** Rules every layout must keep, whatever the UI looks like. */
 function invariants(doc: TreeDoc) {
@@ -116,5 +124,74 @@ describe('layout', () => {
     const shown = layout(r2.doc, new Set([first.id])).people.map((p) => p.id)
     expect(shown).not.toContain(ids.son)
     expect(shown).toContain(r2.focus)
+  })
+})
+
+describe('folding the parents\' side', () => {
+  const names = (doc: TreeDoc, ids: Iterable<string>) => [...ids].map((id) => doc.people[id].name).sort()
+
+  it("hides the mother's parents and siblings' families, keeping her and her children", () => {
+    const doc = indonesianTree()
+    const siti = idByName(doc, 'Siti Aminah')
+    expect(names(doc, hiddenAbove(doc, siti))).toEqual(['Ahmad Fauzi', 'H. Abdul Rahman', 'Hana Salsabila', 'Hj. Fatimah', 'Nur Aini'])
+    const l = layout(doc, new Set([upKey(siti)]))
+    expect(l.people).toHaveLength(Object.keys(doc.people).length - 5)
+    // With her family away, she sits right next to her husband: a straight side-to-side line.
+    const couple = ops.parentUnion(doc, idByName(doc, 'Rizky Pratama'))!
+    expect(l.unions.find((u) => u.id === couple.id)!.side).toBe(true)
+  })
+
+  it("folding above an uncle shows just his branch, even hiding the root", () => {
+    const doc = indonesianTree()
+    const joko = idByName(doc, 'Joko Purnomo')
+    const hidden = hiddenAbove(doc, joko)
+    const shown = Object.keys(doc.people).filter((p) => !hidden.has(p)).map((p) => doc.people[p].name).sort()
+    expect(shown).toEqual(['Bayu Aji', 'Citra Kirana', 'Joko Purnomo', 'Lestari', 'Wulan Sari'])
+    expect(hidden.has(doc.rootId)).toBe(true)
+    expect(invariantsWith(doc, new Set([upKey(joko)])).people).toHaveLength(5)
+  })
+
+
+  it('still folds when I married my cousin: she stays as my wife, her line and mine above us hide', () => {
+    const b = family()
+    b.do('cousinWife', (d) => ops.addChild(d, b.ids.uncleOld, 'female'))
+      .do(null, (d) => ops.linkSpouse(d, b.ids.me, b.ids.cousinWife))
+    const hidden = hiddenAbove(b.doc, b.ids.me)
+    for (const k of ['father', 'mother', 'bigBro', 'littleSis', 'uncleOld', 'cousin']) expect(hidden.has(b.ids[k]), k).toBe(true)
+    for (const k of ['me', 'cousinWife', 'son', 'wife']) expect(hidden.has(b.ids[k]), k).toBe(false)
+  })
+
+  it("still folds when a grandchild married a cousin from that side; the spouse stays, her parents hide", () => {
+    let doc = indonesianTree()
+    const siti = idByName(doc, 'Siti Aminah')
+    const r = ops.addChild(doc, idByName(doc, 'Hana Salsabila'), 'female')
+    if (!('doc' in r)) throw new Error()
+    const putri = r.focus!
+    const linked = ops.linkSpouse(r.doc, idByName(r.doc, 'Muhammad Alif'), putri)
+    if (!('doc' in linked)) throw new Error()
+    doc = linked.doc
+    const hidden = hiddenAbove(doc, siti)
+    expect(hidden.has(putri)).toBe(false) // Alif's wife stays beside him
+    expect(hidden.has(idByName(doc, 'Hana Salsabila'))).toBe(true)
+    expect(hidden.has(idByName(doc, 'H. Abdul Rahman'))).toBe(true)
+    expect(invariantsWith(doc, new Set([upKey(siti)]))).toBeTruthy()
+  })
+
+  it("still folds when her cousin married into her husband's family; that cousin stays with him", () => {
+    let doc = indonesianTree()
+    const siti = idByName(doc, 'Siti Aminah')
+    const step = (r: ops.Result) => {
+      if (!('doc' in r)) throw new Error(r.error)
+      doc = r.doc
+      return r.focus!
+    }
+    const greatAunt = step(ops.addSibling(doc, idByName(doc, 'H. Abdul Rahman'), 'female', 'younger'))
+    const cousin = step(ops.addChild(doc, greatAunt, 'female'))
+    step(ops.linkSpouse(doc, idByName(doc, 'Joko Purnomo'), cousin))
+    const hidden = hiddenAbove(doc, siti)
+    expect(hidden.has(cousin)).toBe(false) // Om Joko's wife stays
+    expect(hidden.has(greatAunt)).toBe(true)
+    expect(hidden.has(idByName(doc, 'Ahmad Fauzi'))).toBe(true)
+    expect(hidden.has(idByName(doc, 'Joko Purnomo'))).toBe(false)
   })
 })

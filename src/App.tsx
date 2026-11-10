@@ -15,7 +15,7 @@ import type { BadgeInfo } from './components/Badge'
 import { Canvas, EditorContext, type Editor } from './components/Canvas'
 import { Panel } from './components/Panel'
 import { Avatar } from './components/Canvas'
-import { CARD } from './layout/layout'
+import { CARD, hiddenBy } from './layout/layout'
 import { Button, Confirm, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
 import {
   ArrowRight, BookOpen, Check, Download, Eye, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
@@ -220,10 +220,21 @@ export function App() {
     flow.setCenter(x + CARD.w / 2 + sheetW / 2 / zoom, y + CARD.h / 2 + sheetH / 2 / zoom, { zoom, duration: 300 })
   }
 
+  /**
+   * Opens the folds that hide `id` (say, the viewpoint, or a child just added to a folded
+   * couple), so going to someone never lands on nothing. True if anything was opened.
+   */
+  const unfoldFor = (d: TreeDoc, id: string) => {
+    const hiding = [...collapsed].filter((k) => hiddenBy(d, new Set([k])).has(id))
+    if (hiding.length) setCollapsed((s) => new Set([...s].filter((k) => !hiding.includes(k))))
+    return hiding.length > 0
+  }
+
   const apply = (r: Result, edit = false) => {
     if ('error' in r) return setToast(t(r.error, r.params))
     dispatch({ type: 'commit', doc: r.doc })
     if (r.focus) {
+      unfoldFor(r.doc, r.focus)
       setSelected(r.focus)
       // Center the new person once the layout has placed them.
       const id = r.focus
@@ -271,7 +282,10 @@ export function App() {
 
   const focusOn = (id: string) => {
     setSelected(id)
-    flow.fitView({ nodes: [{ id }], maxZoom: 1.2, duration: 400 })
+    const go = () => flow.fitView({ nodes: [{ id }], maxZoom: 1.2, duration: 400 })
+    // A folded-away card has to be laid out again before the view can go to it.
+    if (unfoldFor(doc, id)) setTimeout(go, 50)
+    else go()
   }
 
   const exportJson = () => {

@@ -15,11 +15,11 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react'
-import { ChevronUp, LocateFixed, Pencil, Plus, User } from 'lucide-react'
+import { ChevronDown, ChevronUp, EyeOff, LocateFixed, Pencil, Plus, User } from 'lucide-react'
 import type { Gender, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { useTranslation } from 'react-i18next'
-import { CARD, hiddenBy, layout } from '../layout/layout'
+import { CARD, hiddenAbove, hiddenBy, layout, upKey } from '../layout/layout'
 import { Badge, type BadgeInfo } from './Badge'
 import { IconButton, Menu, MenuChip, MenuGroup, MenuItem, Tip } from './ui'
 
@@ -40,6 +40,12 @@ type PersonData = {
   selected: boolean
   /** Show the + buttons (build mode, selected). */
   building: boolean
+  /** How many people folding this person's parents' side hides (0: nothing to fold, or not shown). */
+  upHides: number
+  upCollapsed: boolean
+  /** Folds (collapsed keys) that hide this person's parents, and whose fold it is, for the tooltip. */
+  parentsHiddenBy: { keys: string[]; at: string } | null
+  onToggle: (key: string) => void
 }
 type UnionData = {
   /** How many people collapsing this couple hides (0 when they have no children). */
@@ -86,6 +92,37 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
         )}
       </div>
       {data.badge && <Badge info={data.badge} />}
+      {data.parentsHiddenBy ? (
+        <Tip label={t('canvas.parentsHidden', { name: data.parentsHiddenBy.at })} side="top">
+          <button
+            type="button"
+            className="union-toggle up-toggle collapsed nopan nodrag"
+            aria-expanded={false}
+            onClick={(e) => {
+              e.stopPropagation()
+              data.parentsHiddenBy!.keys.forEach(data.onToggle)
+            }}
+          >
+            <span className="union-count">
+              <EyeOff size={11} strokeWidth={2.5} />
+            </span>
+          </button>
+        </Tip>
+      ) : data.upHides > 0 && (
+        <Tip label={t(data.upCollapsed ? 'canvas.showAncestors' : 'canvas.hideAncestors')} side="top">
+          <button
+            type="button"
+            className={`union-toggle up-toggle nopan nodrag ${data.upCollapsed ? 'collapsed' : ''}`}
+            aria-expanded={!data.upCollapsed}
+            onClick={(e) => {
+              e.stopPropagation()
+              data.onToggle(upKey(p.id))
+            }}
+          >
+            {data.upCollapsed ? <span className="union-count">+{data.upHides}</span> : <ChevronDown size={12} strokeWidth={3} />}
+          </button>
+        </Tip>
+      )}
       {data.building && editor && (
         <IconButton
           className="card-edit"
@@ -242,7 +279,15 @@ interface Props {
 
 export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, collapsed, onToggle, building, onOpen, onCenter }: Props) {
   const { t } = useTranslation()
-  const placed = useMemo(() => ({ doc, l: layout(doc, collapsed) }), [doc, collapsed])
+  const placed = useMemo(
+    () => ({
+      doc,
+      l: layout(doc, collapsed),
+      // What each fold hides on its own, to tell a card which folds took its parents away.
+      folds: [...collapsed].map((key) => ({ key, hides: hiddenBy(doc, new Set([key])) })),
+    }),
+    [doc, collapsed],
+  )
   const flow = useReactFlow()
   const first = useRef(true)
   useEffect(() => {
@@ -253,6 +298,17 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
 
   const nodes = useMemo((): (PersonNodeT | UnionNodeT)[] => {
     const d = placed.doc
+    const parentsHiddenBy = (id: string) => {
+      const pu = ops.parentUnion(d, id)
+      if (!pu) return null
+      const folds = placed.folds.filter((f) => f.key !== upKey(id) && pu.partners.some((p) => f.hides.has(p)))
+      if (!folds.length) return null
+      // Name the fold: the person folded upward, or the couple folded down.
+      const subject = (key: string) =>
+        key.startsWith('up:') ? [key.slice(3)] : (d.unions[key]?.partners ?? [])
+      const at = subject(folds[0].key).map((p) => d.people[p]?.name ?? t('unknown')).join(' & ')
+      return { keys: folds.map((f) => f.key), at }
+    }
     return [
       ...placed.l.people.map(
         (p): PersonNodeT => ({
@@ -270,6 +326,11 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
             isViewpoint: p.id === viewpoint,
             selected: p.id === selected,
             building: building && p.id === selected,
+            // The fold-up button shows on the selected card, and stays (as +N) once folded.
+            upHides: p.id === selected || collapsed.has(upKey(p.id)) ? hiddenAbove(d, p.id).size : 0,
+            upCollapsed: collapsed.has(upKey(p.id)),
+            parentsHiddenBy: parentsHiddenBy(p.id),
+            onToggle,
           },
         }),
       ),
@@ -290,7 +351,7 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
         }),
       ),
     ]
-  }, [placed, viewpoint, badges, labels, selected, collapsed, onToggle, building])
+  }, [placed, viewpoint, badges, labels, selected, collapsed, onToggle, building, t])
 
   // Right angles only: a spouse goes down then sideways into the marriage dot; children hang below it.
   const edges = useMemo((): Edge[] => {

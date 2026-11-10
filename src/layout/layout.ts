@@ -1,4 +1,4 @@
-import type { TreeDoc } from '../model/types'
+import type { TreeDoc, Union } from '../model/types'
 import { parentUnion, partnerOf, unionsOf } from '../model/ops'
 import { generations } from './generations'
 
@@ -31,7 +31,56 @@ export interface Layout {
   edges: LayoutEdge[]
 }
 
-/** Who disappears when these couples (union ids) are collapsed: their children, everyone below, and spouses who married in. */
+/** A `collapsed` entry that folds a person's parents' side away (other entries are union ids). */
+export const upKey = (personId: string) => `up:${personId}`
+
+/**
+ * Folding upward from `id`: hides id's parents' side, meaning all their ancestors and
+ * everyone descended from those, at any depth, while keeping id's own branch.
+ *
+ * Shown is everything reached from id by these rules: anyone outside that side, plus, from
+ * inside it, a person married to someone shown (a cousin who married into the family stays,
+ * as a spouse) and the children of a couple who are both shown. Nobody climbs from id, or
+ * from anyone on that side, to their parents. Whoever isn't reached is hidden, so relatives
+ * who married each other don't block the fold. The root may be hidden too: folding above an
+ * uncle shows just his branch. Empty when id has no parents.
+ */
+export function hiddenAbove(doc: TreeDoc, id: string): Set<string> {
+  const ancestors = new Set<string>()
+  const up = (p: string) => parentUnion(doc, p)?.partners.forEach((a) => !ancestors.has(a) && (ancestors.add(a), up(a)))
+  up(id)
+  if (!ancestors.size) return new Set()
+  const below = (start: Iterable<string>) => {
+    const out = new Set(start)
+    for (const p of out) for (const u of unionsOf(doc, p)) u.children.forEach((c) => out.add(c))
+    return out
+  }
+  const own = below([id])
+  const side = new Set([...below(ancestors)].filter((p) => !own.has(p)))
+
+  const shown = new Set([id])
+  const queue = [id]
+  const show = (p: string) => !shown.has(p) && (shown.add(p), queue.push(p))
+  while (queue.length) {
+    const q = queue.shift()!
+    for (const u of unionsOf(doc, q)) {
+      const other = partnerOf(u, q)
+      if (!side.has(other) || !side.has(q)) show(other) // married to someone shown
+      if (shown.has(other) && !(side.has(q) && side.has(other))) u.children.forEach(show)
+    }
+    const pu = parentUnion(doc, q)
+    if (pu && q !== id && !side.has(q)) {
+      pu.partners.forEach(show)
+      pu.children.forEach(show)
+    }
+  }
+  return new Set(Object.keys(doc.people).filter((p) => !shown.has(p)))
+}
+
+/**
+ * Who disappears for these collapsed entries: for a couple (union id), their children,
+ * everyone below, and spouses who married in; for upKey(person), their parents' side.
+ */
 export function hiddenBy(doc: TreeDoc, collapsed: Set<string>): Set<string> {
   const hidden = new Set<string>()
   const hideKids = (u: TreeDoc['unions'][string]) => {
@@ -45,7 +94,10 @@ export function hiddenBy(doc: TreeDoc, collapsed: Set<string>): Set<string> {
       }
     }
   }
-  collapsed.forEach((id) => doc.unions[id] && hideKids(doc.unions[id]))
+  collapsed.forEach((key) => {
+    if (key.startsWith('up:')) hiddenAbove(doc, key.slice(3)).forEach((h) => hidden.add(h))
+    else if (doc.unions[key]) hideKids(doc.unions[key])
+  })
   return hidden
 }
 
@@ -97,7 +149,11 @@ export function arrange(doc: TreeDoc, visible: Set<string>, closeness: string[],
     ids.forEach((id, i) => {
       if (claimed.has(id) || !visible.has(id)) return
       const sps = freeSpouses(id)
-      const inline = sps.filter((sp) => i === ids.length - 1 || !parentUnion(doc, sp))
+      const parentsShown = (sp: string) => {
+        const pu = parentUnion(doc, sp)
+        return !!pu && pu.partners.some((p) => visible.has(p))
+      }
+      const inline = sps.filter((sp) => i === ids.length - 1 || !parentsShown(sp))
       deferred.push(...sps.filter((sp) => !inline.includes(sp)))
       out.push(...household([id, ...inline]))
     })
