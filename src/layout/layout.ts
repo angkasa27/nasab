@@ -190,10 +190,14 @@ export function arrange(doc: TreeDoc, visible: Set<string>, closeness: string[],
       .map((u) => partnerOf(u, id))
       .filter((sp) => visible.has(sp) && row(sp) === row(id) && !claimed.has(sp))
 
-  /** Siblings left to right; returns everyone placed, for shifting. */
+  /**
+   * Siblings left to right; returns everyone placed, for shifting. A spouse sits right beside
+   * them when she has no family shown, or when they're the last sibling (so her family can
+   * follow on the right). Otherwise she's left for her own family, to sit with her siblings,
+   * and the couple is joined by a longer marriage line.
+   */
   const block = (ids: string[]): string[] => {
     const out: string[] = []
-    const deferred: string[] = []
     ids.forEach((id, i) => {
       if (claimed.has(id) || !visible.has(id)) return
       const sps = freeSpouses(id)
@@ -202,10 +206,8 @@ export function arrange(doc: TreeDoc, visible: Set<string>, closeness: string[],
         return !!pu && pu.partners.some((p) => visible.has(p))
       }
       const inline = sps.filter((sp) => i === ids.length - 1 || !parentsShown(sp))
-      deferred.push(...sps.filter((sp) => !inline.includes(sp)))
       out.push(...household([id, ...inline]))
     })
-    for (const sp of deferred) if (!claimed.has(sp)) out.push(...household([sp]))
     return out
   }
 
@@ -253,7 +255,9 @@ export function arrange(doc: TreeDoc, visible: Set<string>, closeness: string[],
     let prev = (next.get(row(lead)) ?? -Infinity) - step
     members.forEach((m, i) => {
       const w = want(i)
-      let at = Math.max(w, prev + (i === 0 ? step : spouseStep))
+      // Only the first spouse sits beside the leader with the marriage dot between them; later
+      // spouses' lines run below, so they're spaced like any other card.
+      let at = Math.max(w, prev + (i === 1 ? spouseStep : step))
       if (!Number.isFinite(at)) at = 0
       // Pushed right of where it wants to be: move this and later families along.
       if (Number.isFinite(w) && at > w) for (let j = i; j < members.length; j++) shift(subs[j], at - w)

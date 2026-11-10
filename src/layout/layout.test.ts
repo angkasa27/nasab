@@ -70,9 +70,11 @@ describe('layout', () => {
     const at = pos(l)
     // Father's siblings stay together: nobody from the wife's family between uncle and father.
     for (const p of [ids.wifeAunt, ids.wifeFather]) expect(at[p].x < at[ids.uncleOld].x || at[p].x > at[ids.father].x).toBe(true)
-    // A wife with her own family sits right after my sibling block.
-    const lastSibling = Math.max(...[ids.bigBro, ids.me, ids.littleSis].map((id) => at[id].x))
-    expect(at[ids.wife].x).toBe(lastSibling + CARD.w + 56)
+    // A wife with her own family sits with her family, under her parents, not inside my sibling block.
+    const wifeMother = ops.parentUnion(b.doc, ids.wife)!.partners[1]
+    expect(centre(l, ids.wife)).toBe((centre(l, ids.wifeFather) + centre(l, wifeMother)) / 2)
+    const siblings = [ids.bigBro, ids.me, ids.littleSis].map((id) => at[id].x)
+    expect(at[ids.wife].x < Math.min(...siblings) || at[ids.wife].x > Math.max(...siblings)).toBe(true)
     expect(at[ids.me].y).toBe(at[ids.wife].y)
     expect(at[ids.wifeAunt].y).toBeLessThan(at[ids.cousin].y)
   })
@@ -335,5 +337,18 @@ describe('the simple loop: second cousins Rudi and Maya married', () => {
   it('a folded couple\'s child goes with their spouse', () => {
     const b = simpleLoop()
     expect(named(b, hiddenBelow(b.doc, b.union('sari', 'tono').id))).toEqual(['bayu', 'maya', 'rudi'])
+  })
+})
+
+describe('a wife with her own family', () => {
+  it('sits beside her own siblings, under her parents (Anisa next to Rizal)', () => {
+    const doc = indonesianTree()
+    const l = invariants(doc)
+    const at = pos(l)
+    const [anisa, rizal] = ['Anisa Rahmawati', 'Rizal Firmansyah'].map((n) => at[idByName(doc, n)])
+    expect(Math.abs(anisa.x - rizal.x)).toBe(CARD.w + 56)
+    // Her husband Rizky's sisters and brother stay together, with nobody from her family between.
+    const rizkySide = ['Ratna Sari', 'Rizky Pratama', 'Dinda Ayu Lestari', 'Dimas Arya Saputra'].map((n) => at[idByName(doc, n)].x)
+    expect(anisa.x > Math.max(...rizkySide) || anisa.x < Math.min(...rizkySide)).toBe(true)
   })
 })
