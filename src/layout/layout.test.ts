@@ -3,7 +3,7 @@ import * as ops from '../model/ops'
 import type { TreeDoc } from '../model/types'
 import { build, family, idByName, indonesianTree, prophetTree } from '../model/fixtures'
 import { generations } from './generations'
-import { CARD, hiddenAbove, layout, upKey, type Layout } from './layout'
+import { CARD, hiddenAbove, hiddenBelow, layout, upKey, type Layout } from './layout'
 
 const centre = (l: Layout, id: string) => l.people.find((p) => p.id === id)!.x + CARD.w / 2
 const pos = (l: Layout) => Object.fromEntries(l.people.map((p) => [p.id, p]))
@@ -152,13 +152,14 @@ describe('folding the parents\' side', () => {
   })
 
 
-  it('still folds when I married my cousin: she stays as my wife, her line and mine above us hide', () => {
+  it('when I married my cousin, folding above me stops at our shared grandparents', () => {
     const b = family()
     b.do('cousinWife', (d) => ops.addChild(d, b.ids.uncleOld, 'female'))
       .do(null, (d) => ops.linkSpouse(d, b.ids.me, b.ids.cousinWife))
     const hidden = hiddenAbove(b.doc, b.ids.me)
-    for (const k of ['father', 'mother', 'bigBro', 'littleSis', 'uncleOld', 'cousin']) expect(hidden.has(b.ids[k]), k).toBe(true)
-    for (const k of ['me', 'cousinWife', 'son', 'wife']) expect(hidden.has(b.ids[k]), k).toBe(false)
+    // My parents and siblings hide; the grandparents are hers too, so they stay, with my uncle (her father).
+    for (const k of ['father', 'mother', 'bigBro', 'littleSis']) expect(hidden.has(b.ids[k]), k).toBe(true)
+    for (const k of ['me', 'cousinWife', 'son', 'wife', 'uncleOld', 'cousin']) expect(hidden.has(b.ids[k]), k).toBe(false)
   })
 
   it("still folds when a grandchild married a cousin from that side; the spouse stays, her parents hide", () => {
@@ -177,7 +178,7 @@ describe('folding the parents\' side', () => {
     expect(invariantsWith(doc, new Set([upKey(siti)]))).toBeTruthy()
   })
 
-  it("still folds when her cousin married into her husband's family; that cousin stays with him", () => {
+  it("still folds when her cousin married into her husband's family; the cousin stays with him", () => {
     let doc = indonesianTree()
     const siti = idByName(doc, 'Siti Aminah')
     const step = (r: ops.Result) => {
@@ -189,9 +190,150 @@ describe('folding the parents\' side', () => {
     const cousin = step(ops.addChild(doc, greatAunt, 'female'))
     step(ops.linkSpouse(doc, idByName(doc, 'Joko Purnomo'), cousin))
     const hidden = hiddenAbove(doc, siti)
-    expect(hidden.has(cousin)).toBe(false) // Om Joko's wife stays
+    expect(hidden.has(cousin)).toBe(false) // spouses are one package: she stays with Om Joko
     expect(hidden.has(greatAunt)).toBe(true)
     expect(hidden.has(idByName(doc, 'Ahmad Fauzi'))).toBe(true)
     expect(hidden.has(idByName(doc, 'Joko Purnomo'))).toBe(false)
+  })
+})
+
+describe('folding a couple down', () => {
+  it("takes in-laws reached only through the folded branch with it", () => {
+    // Folding Hadi & Siti hides their children, and Anisa's family too: it only hangs on Rizky.
+    const doc = indonesianTree()
+    const hadiSiti = ops.parentUnion(doc, doc.rootId)!.id
+    const hidden = hiddenBelow(doc, hadiSiti)
+    for (const n of ['Rizky Pratama', 'Ratna Sari', 'Anisa Rahmawati', 'Suryadi', 'Rizal Firmansyah', 'Muhammad Alif'])
+      expect(hidden.has(idByName(doc, n)), n).toBe(true)
+    for (const n of ['Hadi Susanto', 'Siti Aminah', 'Joko Purnomo']) expect(hidden.has(idByName(doc, n)), n).toBe(false)
+  })
+
+  it("keeps a grandchild married to a cousin's grandchild beside her, without his line up", () => {
+    let doc = indonesianTree()
+    const step = (r: ops.Result) => {
+      if (!('doc' in r)) throw new Error(r.error)
+      doc = r.doc
+      return r.focus!
+    }
+    const alifSon = step(ops.addChild(doc, idByName(doc, 'Muhammad Alif'), 'male'))
+    const ekoKid = step(ops.addChild(doc, idByName(doc, 'Eko Prasetyo'), 'female'))
+    const ekoGrandchild = step(ops.addChild(doc, ekoKid, 'female'))
+    step(ops.linkSpouse(doc, alifSon, ekoGrandchild))
+    const couple = ops.unionsOf(doc, alifSon).find((u) => u.partners.includes(ekoGrandchild))!.id
+    const baby = step(ops.addChild(doc, alifSon, 'male', couple))
+
+    const rizkyAnisa = ops.unionsOf(doc, doc.rootId)[0].id
+    const hidden = hiddenBelow(doc, rizkyAnisa)
+    expect(hidden.has(idByName(doc, 'Muhammad Alif'))).toBe(true)
+    expect(hidden.has(idByName(doc, 'Aisyah Zahra'))).toBe(true)
+    // The couple's children hide; a grandchild married to someone still shown stays with them.
+    expect(hidden.has(ekoGrandchild)).toBe(false)
+    expect(hidden.has(alifSon)).toBe(false)
+    expect(hidden.has(baby)).toBe(false)
+    expect(invariantsWith(doc, new Set([rizkyAnisa]))).toBeTruthy()
+  })
+})
+
+/** The Indonesian sample with relatives marrying each other across branches, in a loop. */
+function fullCircleTree() {
+  let doc = indonesianTree()
+  const add = (r: ops.Result) => {
+    if (!('doc' in r)) throw new Error(r.error)
+    doc = r.doc
+    return r.focus!
+  }
+  const id = (n: string) => idByName(doc, n)
+  const couple = (a: string, b: string) => ops.unionsOf(doc, a).find((u) => u.partners.includes(b))!.id
+  // Siti's cousin Laila marries Eko (Hadi's side).
+  const sister = add(ops.addSibling(doc, id('H. Abdul Rahman'), 'female', 'younger'))
+  const laila = add(ops.addChild(doc, sister, 'female'))
+  add(ops.linkSpouse(doc, id('Eko Prasetyo'), laila))
+  const salma = add(ops.addChild(doc, id('Eko Prasetyo'), 'female', couple(id('Eko Prasetyo'), laila)))
+  // Hana's daughter marries Siti's grandson Alif.
+  const putri = add(ops.addChild(doc, id('Hana Salsabila'), 'female'))
+  add(ops.linkSpouse(doc, id('Muhammad Alif'), putri))
+  const rafi = add(ops.addChild(doc, id('Muhammad Alif'), 'male', couple(id('Muhammad Alif'), putri)))
+  // Rizky's grandchild Rafi marries Eko's grandchild Nadia, and they have a child.
+  const nadia = add(ops.addChild(doc, salma, 'female'))
+  add(ops.linkSpouse(doc, rafi, nadia))
+  add(ops.addChild(doc, rafi, 'male', couple(rafi, nadia)))
+  return doc
+}
+
+describe('every fold folds, even when relatives married in a loop', () => {
+  const doc = fullCircleTree()
+
+  it('folding up from anyone hides at least their parents, and never them or their children', () => {
+    for (const p of Object.values(doc.people)) {
+      const pu = ops.parentUnion(doc, p.id)
+      if (!pu) continue
+      const hidden = hiddenAbove(doc, p.id)
+      for (const parent of pu.partners) expect(hidden.has(parent), `${p.name}: parent`).toBe(true)
+      expect(hidden.has(p.id)).toBe(false)
+      for (const u of ops.unionsOf(doc, p.id)) for (const c of u.children) expect(hidden.has(c), `${p.name}: child`).toBe(false)
+    }
+  })
+
+  it('folding any couple hides at least their children, and never the couple', () => {
+    for (const u of Object.values(doc.unions)) {
+      if (!u.children.length) continue
+      const hidden = hiddenBelow(doc, u.id)
+      for (const c of u.children) expect(hidden.has(c)).toBe(true)
+      for (const p of u.partners) expect(hidden.has(p)).toBe(false)
+      invariantsWith(doc, new Set([u.id]))
+    }
+  })
+
+  it("folding the in-laws' couple hides their children, each with their spouse, not the whole tree", () => {
+    const anisa = idByName(doc, 'Anisa Rahmawati')
+    const hidden = hiddenBelow(doc, ops.parentUnion(doc, anisa)!.id)
+    expect(hidden.has(anisa)).toBe(true)
+    expect(hidden.has(doc.rootId)).toBe(true) // Rizky goes with Anisa: spouses are one package
+    expect(hidden.has(idByName(doc, 'Rizal Firmansyah'))).toBe(true)
+    expect(hidden.has(idByName(doc, 'Hadi Susanto'))).toBe(false)
+  })
+})
+
+describe('the simple loop: second cousins Rudi and Maya married', () => {
+  // Mbah Karto & Mbah Sumi → Pak Budi (& Bu Rina) → Andi (& Dewi) → Rudi
+  //                        → Bu Ani (& Pak Joko) → Sari (& Tono) → Maya;  Rudi & Maya → Bayu
+  function simpleLoop() {
+    const b = build('Andi')
+    const { ids } = b
+    b.do('budi', (d) => ops.addParent(d, ids.me, 'male'))
+      .do('karto', (d) => ops.addParent(d, ids.budi, 'male'))
+      .do('ani', (d) => ops.addSibling(d, ids.budi, 'female', 'younger'))
+      .do('joko', (d) => ops.addSpouse(d, ids.ani))
+      .do('sari', (d) => ops.addChild(d, ids.ani, 'female', b.union('ani', 'joko').id))
+      .do('tono', (d) => ops.addSpouse(d, ids.sari))
+      .do('maya', (d) => ops.addChild(d, ids.sari, 'female', b.union('sari', 'tono').id))
+      .do('dewi', (d) => ops.addSpouse(d, ids.me))
+      .do('rudi', (d) => ops.addChild(d, ids.me, 'male', b.union('me', 'dewi').id))
+      .do(null, (d) => ops.linkSpouse(d, ids.rudi, ids.maya))
+      .do('bayu', (d) => ops.addChild(d, ids.rudi, 'male', b.union('rudi', 'maya').id))
+    return b
+  }
+  const named = (b: ReturnType<typeof simpleLoop>, s: Set<string>) =>
+    Object.entries(b.ids).filter(([, id]) => s.has(id)).map(([k]) => k).sort()
+
+  it("folding up from Maya hides only her parents; Bu Ani is still Rudi's family, with Pak Joko", () => {
+    const b = simpleLoop()
+    expect(named(b, hiddenAbove(b.doc, b.ids.maya))).toEqual(['sari', 'tono'])
+  })
+
+  it('folding Bu Ani & Pak Joko down leaves the same view: Maya stays with Rudi, without her line up', () => {
+    const b = simpleLoop()
+    expect(named(b, hiddenBelow(b.doc, b.union('ani', 'joko').id))).toEqual(['sari', 'tono'])
+  })
+
+  it('works the same from the other side', () => {
+    const b = simpleLoop()
+    expect(named(b, hiddenAbove(b.doc, b.ids.rudi))).toEqual(['dewi', 'me'])
+    expect(named(b, hiddenBelow(b.doc, ops.parentUnion(b.doc, b.ids.me)!.id))).toEqual(['dewi', 'me'])
+  })
+
+  it('a folded couple\'s child goes with their spouse', () => {
+    const b = simpleLoop()
+    expect(named(b, hiddenBelow(b.doc, b.union('sari', 'tono').id))).toEqual(['bayu', 'maya', 'rudi'])
   })
 })

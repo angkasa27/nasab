@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useEffect, useMemo, useRef } from 'react'
+import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef } from 'react'
 import {
   Background,
   BaseEdge,
@@ -15,7 +15,7 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react'
-import { ChevronDown, ChevronUp, EyeOff, LocateFixed, Pencil, Plus, User } from 'lucide-react'
+import { ChevronDown, ChevronUp, LocateFixed, Pencil, Plus, User } from 'lucide-react'
 import type { Gender, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { useTranslation } from 'react-i18next'
@@ -43,16 +43,23 @@ type PersonData = {
   /** How many people folding this person's parents' side hides (0: nothing to fold, or not shown). */
   upHides: number
   upCollapsed: boolean
-  /** Folds (collapsed keys) that hide this person's parents, and whose fold it is, for the tooltip. */
-  parentsHiddenBy: { keys: string[]; at: string } | null
-  onToggle: (key: string) => void
+  /** Folds (collapsed keys) that hide this person's parents, spouse or children, and whose fold it is. */
+  parentsHiddenBy: Folded | null
+  /** Opens or closes a fold; `anchor` is the card that should stay put on screen. */
+  onToggle: (key: string, anchor?: string) => void
 }
 type UnionData = {
   /** How many people collapsing this couple hides (0 when they have no children). */
   hides: number
   collapsed: boolean
-  onToggle: (id: string) => void
+  /** Another fold hides this couple's children (folding up from a grandchild): shown like a fold here. */
+  foldedElsewhere: Folded | null
+  /** A partner, kept in place on screen when that other fold opens. */
+  anchor: string
+  onToggle: (key: string, anchor?: string) => void
 }
+/** Folds (collapsed keys) that hide someone next to a card or dot, how many they hide, and whose fold it is. */
+type Folded = { keys: string[]; at: string; count: number }
 type PersonNodeT = Node<PersonData, 'person'>
 type UnionNodeT = Node<UnionData, 'union'>
 
@@ -92,20 +99,18 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
         )}
       </div>
       {data.badge && <Badge info={data.badge} />}
-      {data.parentsHiddenBy ? (
-        <Tip label={t('canvas.parentsHidden', { name: data.parentsHiddenBy.at })} side="top">
+      {data.parentsHiddenBy && !data.upCollapsed ? (
+        <Tip label={t('canvas.relativesHidden', { name: data.parentsHiddenBy.at })} side="top">
           <button
             type="button"
             className="union-toggle up-toggle collapsed nopan nodrag"
             aria-expanded={false}
             onClick={(e) => {
               e.stopPropagation()
-              data.parentsHiddenBy!.keys.forEach(data.onToggle)
+              data.parentsHiddenBy!.keys.forEach((k) => data.onToggle(k, p.id))
             }}
           >
-            <span className="union-count">
-              <EyeOff size={11} strokeWidth={2.5} />
-            </span>
+            <span className="union-count">+{data.parentsHiddenBy.count}</span>
           </button>
         </Tip>
       ) : data.upHides > 0 && (
@@ -116,7 +121,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
             aria-expanded={!data.upCollapsed}
             onClick={(e) => {
               e.stopPropagation()
-              data.onToggle(upKey(p.id))
+              data.onToggle(upKey(p.id), p.id)
             }}
           >
             {data.upCollapsed ? <span className="union-count">+{data.upHides}</span> : <ChevronDown size={12} strokeWidth={3} />}
@@ -227,12 +232,26 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
 const UnionDot = memo(({ id, data }: NodeProps<UnionNodeT>) => {
   const { t } = useTranslation()
   return (
-    <div className={`union ${data.hides ? 'has-kids' : ''} ${data.collapsed ? 'collapsed' : ''}`}>
+    <div className={`union ${data.hides ? 'has-kids' : ''} ${data.collapsed || data.foldedElsewhere ? 'collapsed' : ''}`}>
       <Handle type="target" id="t" position={Position.Top} />
       <Handle type="target" id="l" position={Position.Left} />
       <Handle type="target" id="r" position={Position.Right} />
       <Handle type="source" position={Position.Bottom} />
-      {data.hides > 0 && (
+      {data.foldedElsewhere && !data.collapsed ? (
+        <Tip label={t('canvas.relativesHidden', { name: data.foldedElsewhere.at })} side="bottom">
+          <button
+            type="button"
+            className="union-toggle nopan nodrag"
+            aria-expanded={false}
+            onClick={(e) => {
+              e.stopPropagation()
+              data.foldedElsewhere!.keys.forEach((k) => data.onToggle(k, data.anchor))
+            }}
+          >
+            <span className="union-count">+{data.foldedElsewhere.count}</span>
+          </button>
+        </Tip>
+      ) : data.hides > 0 && (
         <Tip label={t(data.collapsed ? 'canvas.showDescendants' : 'canvas.hideDescendants')} side="bottom">
           <button
             type="button"
@@ -289,6 +308,37 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
     [doc, collapsed],
   )
   const flow = useReactFlow()
+
+  // Folding re-arranges the tree. To keep the clicked card where it was, the whole tree is
+  // moved by an offset (not the camera, which would drag the dotted background along).
+  const anchor = useRef<{ id: string; x: number; y: number } | null>(null)
+  const offsetRef = useRef({ x: 0, y: 0 })
+  const toggle = useCallback(
+    (key: string, anchorId?: string) => {
+      const l = placed.l
+      const at = (id: string) => l.people.find((p) => p.id === id)
+      let id = anchorId
+      if (!id && doc.unions[key]) {
+        // A marriage dot: keep the spouse nearest to it.
+        const dot = l.unions.find((u) => u.id === key)
+        const [a, b] = doc.unions[key].partners.map(at)
+        id = a && b && dot && Math.abs(b.x + CARD.w / 2 - dot.x) < Math.abs(a.x + CARD.w / 2 - dot.x) ? b.id : (a ?? b)?.id
+      }
+      const p = id ? at(id) : undefined
+      const off = offsetRef.current
+      anchor.current = p ? { id: p.id, x: p.x + off.x, y: p.y + off.y } : null // where it is on the canvas now
+      onToggle(key)
+    },
+    [placed, doc, onToggle],
+  )
+  // Computed while rendering the new layout, so the shift lands in the same frame as the fold.
+  const offset = useMemo(() => {
+    const was = anchor.current
+    const now = was && placed.l.people.find((p) => p.id === was.id)
+    if (was && now) offsetRef.current = { x: was.x - now.x, y: was.y - now.y }
+    anchor.current = null
+    return offsetRef.current
+  }, [placed])
   const first = useRef(true)
   useEffect(() => {
     if (!first.current) return
@@ -298,23 +348,21 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
 
   const nodes = useMemo((): (PersonNodeT | UnionNodeT)[] => {
     const d = placed.doc
-    const parentsHiddenBy = (id: string) => {
-      const pu = ops.parentUnion(d, id)
-      if (!pu) return null
-      const folds = placed.folds.filter((f) => f.key !== upKey(id) && pu.partners.some((p) => f.hides.has(p)))
+    // The folds (other than `own`) that hide any of `people`, for a marker that opens them.
+    const foldedBy = (people: string[], own: (key: string) => boolean): Folded | null => {
+      const folds = placed.folds.filter((f) => !own(f.key) && people.some((r) => f.hides.has(r)))
       if (!folds.length) return null
       // Name the fold: the person folded upward, or the couple folded down.
-      const subject = (key: string) =>
-        key.startsWith('up:') ? [key.slice(3)] : (d.unions[key]?.partners ?? [])
+      const subject = (key: string) => (key.startsWith('up:') ? [key.slice(3)] : (d.unions[key]?.partners ?? []))
       const at = subject(folds[0].key).map((p) => d.people[p]?.name ?? t('unknown')).join(' & ')
-      return { keys: folds.map((f) => f.key), at }
+      return { keys: folds.map((f) => f.key), at, count: new Set(folds.flatMap((f) => [...f.hides])).size }
     }
     return [
       ...placed.l.people.map(
         (p): PersonNodeT => ({
           id: p.id,
           type: 'person',
-          position: { x: p.x, y: p.y },
+          position: { x: p.x + offset.x, y: p.y + offset.y },
           // Fixed size, so React Flow never has to re-measure (and briefly hide) a card when it changes.
           width: CARD.w,
           height: CARD.h,
@@ -329,8 +377,8 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
             // The fold-up button shows on the selected card, and stays (as +N) once folded.
             upHides: p.id === selected || collapsed.has(upKey(p.id)) ? hiddenAbove(d, p.id).size : 0,
             upCollapsed: collapsed.has(upKey(p.id)),
-            parentsHiddenBy: parentsHiddenBy(p.id),
-            onToggle,
+            parentsHiddenBy: foldedBy(ops.parentUnion(d, p.id)?.partners ?? [], (k) => k === upKey(p.id)),
+            onToggle: toggle,
           },
         }),
       ),
@@ -338,7 +386,7 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
         (u): UnionNodeT => ({
           id: u.id,
           type: 'union',
-          position: { x: u.x, y: u.y },
+          position: { x: u.x + offset.x, y: u.y + offset.y },
           width: 10,
           height: 10,
           selectable: false,
@@ -346,12 +394,14 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
           data: {
             hides: d.unions[u.id].children.length ? hiddenBy(d, new Set([u.id])).size : 0,
             collapsed: collapsed.has(u.id),
-            onToggle,
+            foldedElsewhere: foldedBy(d.unions[u.id].children, (k) => k === u.id),
+            anchor: d.unions[u.id].partners[0],
+            onToggle: toggle,
           },
         }),
       ),
     ]
-  }, [placed, viewpoint, badges, labels, selected, collapsed, onToggle, building, t])
+  }, [placed, offset, viewpoint, badges, labels, selected, collapsed, toggle, building, t])
 
   // Right angles only: a spouse goes down then sideways into the marriage dot; children hang below it.
   const edges = useMemo((): Edge[] => {
@@ -370,11 +420,11 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
         sourceHandle: flat ? (leftOfDot ? 'sr' : 'sl') : undefined,
         targetHandle: flat ? (leftOfDot ? 'l' : 'r') : partner ? enter(px[e.source], ux[e.target]) : undefined,
         type: flat ? 'straight' : partner ? 'step' : 'child',
-        data: e.barY === undefined ? undefined : { barY: e.barY },
+        data: e.barY === undefined ? undefined : { barY: e.barY + offset.y },
         className: e.divorced ? `${e.kind} divorced` : e.kind,
       }
     })
-  }, [placed])
+  }, [placed, offset])
 
   return (
     <div className="canvas">

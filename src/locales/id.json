@@ -169,7 +169,7 @@
     "hideDescendants": "Sembunyikan keturunan",
     "showAncestors": "Tampilkan orang tua dan keluarganya",
     "hideAncestors": "Sembunyikan orang tua dan keluarganya",
-    "parentsHidden": "Orang tua disembunyikan oleh lipatan di {{name}}. Klik untuk menampilkan.",
+    "relativesHidden": "Sebagian kerabat disembunyikan oleh lipatan di {{name}}. Klik untuk menampilkan.",
     "addParent": "Tambah orang tua",
     "addSibling": "Tambah saudara",
     "addSpouse": "Tambah pasangan",

@@ -35,69 +35,117 @@ export interface Layout {
 export const upKey = (personId: string) => `up:${personId}`
 
 /**
- * Folding upward from `id`: hides id's parents' side, meaning all their ancestors and
- * everyone descended from those, at any depth, while keeping id's own branch.
- *
- * Shown is everything reached from id by these rules: anyone outside that side, plus, from
- * inside it, a person married to someone shown (a cousin who married into the family stays,
- * as a spouse) and the children of a couple who are both shown. Nobody climbs from id, or
- * from anyone on that side, to their parents. Whoever isn't reached is hidden, so relatives
- * who married each other don't block the fold. The root may be hidden too: folding above an
- * uncle shows just his branch. Empty when id has no parents.
+ * What a fold leaves on screen. Walking out from `starts` and the root, people are shown as
+ * they're reached, with these rules:
+ * - Spouses are one package: reaching someone shows their spouses too. `forced` (the folded
+ *   couple's children, or the folded person's parents, with their spouses) never show, so
+ *   every fold hides something, and a spouse goes with them.
+ * - A child on the folded side shows only when both parents are shown and `blocked` allows it.
+ * - Nobody on the folded side climbs to their parents; `noClimb` doesn't either, and the folded
+ *   couple (`foldedKids`) shows no children.
+ * Whoever isn't reached is hidden, so in-laws reached only through the folded part go with it.
  */
-export function hiddenAbove(doc: TreeDoc, id: string): Set<string> {
-  const ancestors = new Set<string>()
-  const up = (p: string) => parentUnion(doc, p)?.partners.forEach((a) => !ancestors.has(a) && (ancestors.add(a), up(a)))
-  up(id)
-  if (!ancestors.size) return new Set()
-  const below = (start: Iterable<string>) => {
-    const out = new Set(start)
-    for (const p of out) for (const u of unionsOf(doc, p)) u.children.forEach((c) => out.add(c))
-    return out
+function shownAfterFold(
+  doc: TreeDoc,
+  starts: string[],
+  side: Set<string>,
+  forced: Set<string>,
+  opts: { blocked: (child: string) => boolean; noClimb?: string; foldedKids?: string },
+) {
+  // "The rest of the tree" is anchored at the root. When the root only goes along as the spouse
+  // of someone folded away, it's anchored at the root's nearest ancestors who stay. When the
+  // root is on the folded side itself (folding above an uncle), there is no rest: just his branch.
+  const anchors = () => {
+    if (side.has(doc.rootId)) return []
+    const seen = new Set<string>()
+    for (let gen = [doc.rootId]; gen.length; ) {
+      const ok = gen.filter((p) => !side.has(p) && !forced.has(p))
+      if (ok.length) return ok
+      gen = gen.flatMap((p) => parentUnion(doc, p)?.partners ?? []).filter((p) => !seen.has(p) && (seen.add(p), true))
+    }
+    return []
   }
-  const own = below([id])
-  const side = new Set([...below(ancestors)].filter((p) => !own.has(p)))
-
-  const shown = new Set([id])
-  const queue = [id]
-  const show = (p: string) => !shown.has(p) && (shown.add(p), queue.push(p))
+  const from = [...starts, ...anchors()]
+  const shown = new Set<string>()
+  const queue: string[] = []
+  const show = (p: string) => !shown.has(p) && !forced.has(p) && (shown.add(p), queue.push(p))
+  from.forEach(show)
   while (queue.length) {
     const q = queue.shift()!
     for (const u of unionsOf(doc, q)) {
       const other = partnerOf(u, q)
-      if (!side.has(other) || !side.has(q)) show(other) // married to someone shown
-      if (shown.has(other) && !(side.has(q) && side.has(other))) u.children.forEach(show)
+      show(other)
+      if (u.id === opts.foldedKids || !shown.has(other)) continue
+      for (const c of u.children) if (!side.has(c) || !opts.blocked(c)) show(c)
     }
     const pu = parentUnion(doc, q)
-    if (pu && q !== id && !side.has(q)) {
-      pu.partners.forEach(show)
-      pu.children.forEach(show)
+    if (pu && q !== opts.noClimb && !side.has(q)) {
+      pu.partners.forEach((p) => !side.has(p) && show(p))
+      pu.children.forEach((c) => !side.has(c) && show(c))
     }
   }
   return new Set(Object.keys(doc.people).filter((p) => !shown.has(p)))
 }
 
+/** Everyone below these people (children, grandchildren …), including them. */
+function withDescendants(doc: TreeDoc, start: Iterable<string>): Set<string> {
+  const out = new Set(start)
+  for (const p of out) for (const u of unionsOf(doc, p)) u.children.forEach((c) => out.add(c))
+  return out
+}
+
+function ancestorsOf(doc: TreeDoc, start: Iterable<string>): Set<string> {
+  const out = new Set<string>()
+  const up = (p: string) => parentUnion(doc, p)?.partners.forEach((a) => !out.has(a) && (out.add(a), up(a)))
+  for (const p of start) up(p)
+  return out
+}
+
+/** These people and everyone married to them, and to those, and so on (spouses are one package). */
+function withSpouses(doc: TreeDoc, start: Iterable<string>, except: Set<string>): Set<string> {
+  const out = new Set([...start].filter((p) => !except.has(p)))
+  for (const p of out) for (const u of unionsOf(doc, p)) if (!except.has(partnerOf(u, p))) out.add(partnerOf(u, p))
+  return out
+}
+
 /**
- * Who disappears for these collapsed entries: for a couple (union id), their children,
- * everyone below, and spouses who married in; for upKey(person), their parents' side.
+ * Folding upward from `id`: hides the line above id (parents, grandparents …) with everyone
+ * descended from it, but stops where it meets another line of id's own family. When id's
+ * branch married back into the same family (Maya marrying her cousin Rudi), the ancestors they
+ * share stay, with their children and those children's spouses, since they belong to the other
+ * line too. id's own parents always hide, so the fold always hides something.
  */
+export function hiddenAbove(doc: TreeDoc, id: string): Set<string> {
+  const parents = parentUnion(doc, id)?.partners ?? []
+  if (!parents.length) return new Set()
+  const line = ancestorsOf(doc, [id])
+  const own = withDescendants(doc, [id])
+  const spousesOfOwn = [...own].flatMap((p) => unionsOf(doc, p).map((u) => partnerOf(u, p))).filter((p) => !own.has(p))
+  const shared = new Set([...ancestorsOf(doc, spousesOfOwn)].filter((a) => line.has(a)))
+  const sharedKids = [...line].filter((a) => parentUnion(doc, a)?.partners.some((p) => shared.has(p)))
+  const stays = new Set([...shared, ...withSpouses(doc, sharedKids, own)].filter((a) => line.has(a) && !parents.includes(a)))
+  const hiddenLine = [...line].filter((a) => !stays.has(a))
+  const side = new Set([...withDescendants(doc, hiddenLine)].filter((p) => !own.has(p) && !stays.has(p)))
+  return shownAfterFold(doc, [id], side, withSpouses(doc, parents, own), { blocked: (c) => line.has(c), noClimb: id })
+}
+
+/**
+ * Folding a couple down: hides their children (with their spouses) and everyone below, plus
+ * anyone attached only through them. A grandchild or later who married someone still shown
+ * stays beside them, without the line up to their parents.
+ */
+export function hiddenBelow(doc: TreeDoc, unionId: string): Set<string> {
+  const u = doc.unions[unionId]
+  if (!u?.children.length) return new Set()
+  const kids = withSpouses(doc, u.children, new Set(u.partners))
+  return shownAfterFold(doc, [...u.partners], withDescendants(doc, u.children), kids, { blocked: () => false, foldedKids: unionId })
+}
+
+/** Who disappears for these collapsed entries: union ids fold down, upKey(person) folds up. */
 export function hiddenBy(doc: TreeDoc, collapsed: Set<string>): Set<string> {
   const hidden = new Set<string>()
-  const hideKids = (u: TreeDoc['unions'][string]) => {
-    for (const c of u.children) {
-      if (hidden.has(c)) continue
-      hidden.add(c)
-      for (const cu of unionsOf(doc, c)) {
-        const sp = partnerOf(cu, c)
-        if (!parentUnion(doc, sp)) hidden.add(sp)
-        hideKids(cu)
-      }
-    }
-  }
-  collapsed.forEach((key) => {
-    if (key.startsWith('up:')) hiddenAbove(doc, key.slice(3)).forEach((h) => hidden.add(h))
-    else if (doc.unions[key]) hideKids(doc.unions[key])
-  })
+  for (const key of collapsed)
+    (key.startsWith('up:') ? hiddenAbove(doc, key.slice(3)) : hiddenBelow(doc, key)).forEach((h) => hidden.add(h))
   return hidden
 }
 
