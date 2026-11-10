@@ -11,7 +11,7 @@ import { MAHRAM_BASES, MAHRAM_STATUSES } from './model/mahram'
 import { DATE_ERRORS } from './model/dates'
 import * as ops from './model/ops'
 import { label, relationships } from './model/kinship'
-import { family, t } from './model/fixtures'
+import { family, idByName, indonesianTree, t } from './model/fixtures'
 
 const sources = import.meta.glob(['./**/*.{ts,tsx}', '!./**/*.test.ts', '!./model/fixtures.ts'], {
   query: '?raw',
@@ -122,6 +122,34 @@ describe('Indonesian relationship labels', () => {
   idT.init({ lng: 'id', resources: { id: { translation: id } }, interpolation: { escapeValue: false } })
   const tt = idT.t.bind(idT) as never
   const lbl = (doc: Parameters<typeof relationships>[0], who: string, from = doc.rootId) => label(tt, relationships(doc, from)[who][0])
+
+  it('reads naturally on the Indonesian family sample', () => {
+    const doc = indonesianTree()
+    const by = (name: string) => lbl(doc, idByName(doc, name))
+    expect({
+      bambang: by('Bambang Sudarmo'),
+      endang: by('Endang Sulastri'),
+      joko: by('Joko Purnomo'),
+      yuni: by('Yuni Astuti'),
+      ratna: by('Ratna Sari'),
+      dinda: by('Dinda Ayu Lestari'),
+      mbah: by('Soedarmo'),
+      bayu: by('Bayu Aji'),
+      mertua: by('Suryadi'),
+      alif: by('Muhammad Alif'),
+    }).toEqual({
+      bambang: 'Pakde',
+      endang: 'Bude',
+      joko: 'Om',
+      yuni: 'Tante',
+      ratna: 'Kakak perempuan',
+      dinda: 'Adik perempuan',
+      mbah: 'Kakek',
+      bayu: 'Sepupu',
+      mertua: 'Ayah mertua',
+      alif: 'Anak laki-laki',
+    })
+  })
 
   it('distinguishes Pakde/Bude (older) from Om/Tante (younger)', () => {
     const b = family()

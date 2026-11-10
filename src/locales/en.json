@@ -131,6 +131,9 @@
     "saveFailed": "Could not save to this browser. Use Export to keep a copy.",
     "importInvalid": "That file isn't a family tree export.",
     "importConfirm": "Replace the current tree with this file? (You can undo.)",
+    "loadSample": "Sample trees",
+    "load": "Load",
+    "sampleConfirm": "Replace the current tree with the sample \"{{name}}\"? (You can undo.)",
     "badgeExcluded": "Excluded",
     "badgeNothingLeft": "Nothing left",
     "badgeBlocked": "Blocked",
@@ -147,6 +150,10 @@
     "deleted": "Deleted {{name}}",
     "undoStale": "Other changes came after the delete, so it can't be undone from here. Use Undo in the toolbar."
   },
+  "samples": {
+    "indonesian": "An Indonesian family",
+    "prophet": "Family of Prophet Muhammad ﷺ"
+  },
   "start": {
     "title": "Nasab",
     "intro": "Start with yourself. Then click your card to add relatives.",
@@ -154,7 +161,8 @@
     "gender": "Gender",
     "male": "Male",
     "female": "Female",
-    "create": "Create tree"
+    "create": "Create tree",
+    "sample": "Or explore a sample tree:"
   },
   "canvas": {
     "showDescendants": "Show descendants",

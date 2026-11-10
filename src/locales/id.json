@@ -131,6 +131,9 @@
     "saveFailed": "Tidak dapat menyimpan di peramban ini. Gunakan Ekspor untuk menyimpan salinan.",
     "importInvalid": "Berkas itu bukan ekspor silsilah keluarga.",
     "importConfirm": "Ganti silsilah saat ini dengan berkas ini? (Bisa diurungkan.)",
+    "loadSample": "Contoh silsilah",
+    "load": "Muat",
+    "sampleConfirm": "Ganti silsilah saat ini dengan contoh \"{{name}}\"? (Bisa diurungkan.)",
     "badgeExcluded": "Dikecualikan",
     "badgeNothingLeft": "Tidak ada sisa",
     "badgeBlocked": "Terhalang",
@@ -147,6 +150,10 @@
     "deleted": "{{name}} dihapus",
     "undoStale": "Sudah ada perubahan lain setelah penghapusan, jadi tidak bisa diurungkan dari sini. Gunakan Urungkan di bilah atas."
   },
+  "samples": {
+    "indonesian": "Keluarga Indonesia",
+    "prophet": "Keluarga Nabi Muhammad ﷺ"
+  },
   "start": {
     "title": "Nasab",
     "intro": "Mulai dari diri Anda. Lalu klik kartu Anda untuk menambahkan kerabat.",
@@ -154,6 +161,7 @@
     "gender": "Jenis kelamin",
     "male": "Laki-laki",
     "female": "Perempuan",
+    "sample": "Atau lihat contoh silsilah:",
     "create": "Buat silsilah"
   },
   "canvas": {

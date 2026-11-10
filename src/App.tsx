@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Gender, TreeDoc } from './model/types'
 import * as ops from './model/ops'
 import { createTree, type Result } from './model/ops'
-import { parseTree } from './model/io'
+import { parseDoc, parseTree } from './model/io'
 import { LANGUAGES, setLanguage, type Language } from './i18n'
 import { label, relationships, resolvePerspective } from './model/kinship'
 import { mahram } from './model/mahram'
@@ -18,7 +18,7 @@ import { Avatar } from './components/Canvas'
 import { CARD } from './layout/layout'
 import { Button, Confirm, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
 import {
-  ArrowRight, Check, Download, Eye, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
+  ArrowRight, BookOpen, Check, Download, Eye, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
 } from 'lucide-react'
 
 type Mode = 'build' | 'mahram' | 'waris'
@@ -29,6 +29,19 @@ const MODES = [
 ] as const
 
 const KEY = 'family-tree'
+
+/**
+ * The bundled sample trees, each fetched only when picked (they aren't part of the main bundle).
+ * To add one: put its JSON in examples/ and add it here, with its name in both locales.
+ */
+const SAMPLES = [
+  { key: 'indonesian', load: () => import('../examples/keluarga-indonesia.json') },
+  { key: 'prophet', load: () => import('../examples/prophet-muhammad-family.json') },
+] as const
+type Sample = (typeof SAMPLES)[number]
+const loadSample = async (s: Sample) => parseDoc(structuredClone((await s.load()).default))
+/** Literal keys, so the translation test can check them. */
+const sampleName = (t: (k: string) => string, s: Sample) => (s.key === 'indonesian' ? t('samples.indonesian') : t('samples.prophet'))
 const SHEET_WIDTH = 360 // matches .ui-sheet-viewport.side in styles.css
 
 interface History {
@@ -92,7 +105,8 @@ export function App() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const toast = useToast()
   const setToast = (message: string) => toast(message, t('close'))
-  const [pendingImport, setPendingImport] = useState<TreeDoc | null>(null)
+  // A tree waiting to replace the current one (from a file or the sample), with the question to ask.
+  const [pendingImport, setPendingImport] = useState<{ doc: TreeDoc; title: string; confirm: string } | null>(null)
   const flow = useReactFlow()
   // Whose point of view the labels (and mahram badges) use. A viewing preference, so it lives
   // in this browser only, not in the tree file.
@@ -174,7 +188,16 @@ export function App() {
     [rels, t],
   )
 
-  if (!doc) return <Start onCreate={(name, g) => dispatch({ type: 'commit', doc: createTree(name, g) })} />
+  if (!doc)
+    return (
+      <Start
+        onCreate={(name, g) => dispatch({ type: 'commit', doc: createTree(name, g) })}
+        onSample={async (s) => {
+          const sample = await loadSample(s)
+          if (sample) dispatch({ type: 'commit', doc: sample })
+        }}
+      />
+    )
 
   /**
    * Pans so a card is in view, keeping the zoom. With the side sheet open, "in view" means left of it.
@@ -262,7 +285,7 @@ export function App() {
   const importJson = async (file: File) => {
     const next = parseTree(await file.text())
     if (!next) return setToast(t('app.importInvalid'))
-    setPendingImport(next)
+    setPendingImport({ doc: next, title: t('app.importConfirm'), confirm: t('app.import') })
   }
 
   const nameOf = (id: string) => doc.people[id].name ?? t('unknown')
@@ -363,6 +386,27 @@ export function App() {
             <MenuGroup
               label={
                 <>
+                  <BookOpen size={14} /> {t('app.loadSample')}
+                </>
+              }
+            >
+              {SAMPLES.map((s) => (
+                <MenuItem
+                  key={s.key}
+                  icon={<span className="icon-gap" />}
+                  onClick={async () => {
+                    const sample = await loadSample(s)
+                    if (sample) setPendingImport({ doc: sample, title: t('app.sampleConfirm', { name: sampleName(t, s) }), confirm: t('app.load') })
+                  }}
+                >
+                  {sampleName(t, s)}
+                </MenuItem>
+              ))}
+            </MenuGroup>
+            <MenuSeparator />
+            <MenuGroup
+              label={
+                <>
                   <Languages size={14} /> {t('app.language')}
                 </>
               }
@@ -415,12 +459,15 @@ export function App() {
         </Sheet>
         <Confirm
           open={!!pendingImport}
-          title={t('app.importConfirm')}
-          confirmLabel={t('app.import')}
+          title={pendingImport?.title ?? ''}
+          confirmLabel={pendingImport?.confirm ?? ''}
           cancelLabel={t('cancel')}
           onConfirm={() => {
-            dispatch({ type: 'commit', doc: pendingImport! })
+            const next = pendingImport!.doc
+            dispatch({ type: 'commit', doc: next })
             setSelected(null)
+            // A different tree: start from its root, like on first load.
+            setTimeout(() => flow.fitView({ nodes: [{ id: next.rootId }], maxZoom: 1, duration: 300 }), 50)
           }}
           onClose={() => setPendingImport(null)}
         />
@@ -429,7 +476,7 @@ export function App() {
   )
 }
 
-function Start({ onCreate }: { onCreate: (name: string | null, g: Gender) => void }) {
+function Start({ onCreate, onSample }: { onCreate: (name: string | null, g: Gender) => void; onSample: (s: Sample) => void }) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [gender, setGender] = useState<Gender>('male')
@@ -470,6 +517,17 @@ function Start({ onCreate }: { onCreate: (name: string | null, g: Gender) => voi
           {t('start.create')}
           <ArrowRight size={18} />
         </Button>
+        <div className="start-samples">
+          <span>
+            <BookOpen size={16} />
+            {t('start.sample')}
+          </span>
+          {SAMPLES.map((s) => (
+            <Button key={s.key} variant="ghost" onClick={() => onSample(s)}>
+              {sampleName(t, s)}
+            </Button>
+          ))}
+        </div>
       </form>
     </div>
   )

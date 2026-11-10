@@ -6,6 +6,7 @@ import * as ops from './ops'
 import { label, relationships } from './kinship'
 import { parseDoc } from './io'
 import prophet from '../../examples/prophet-muhammad-family.json'
+import indonesian from '../../examples/keluarga-indonesia.json'
 
 await i18next.init({ lng: 'en', resources: { en: { translation: en } } })
 export const t = i18next.t as never
@@ -61,5 +62,7 @@ export const labelOf = (doc: TreeDoc, id: string, i = 0, from = doc.rootId) => l
 
 /** The Prophet ﷺ example tree, as it loads in the app. */
 export const prophetTree = () => parseDoc(structuredClone(prophet))!
+/** The Indonesian family sample (root: Rizky Pratama). */
+export const indonesianTree = () => parseDoc(structuredClone(indonesian))!
 /** Person id by name in a tree. */
 export const idByName = (doc: TreeDoc, name: string) => Object.values(doc.people).find((p) => p.name === name)!.id

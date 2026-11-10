@@ -130,7 +130,17 @@ export function arrange(doc: TreeDoc, visible: Set<string>, closeness: string[],
 
     const step = CARD.w + GAP
     const spouseStep = CARD.w + SPOUSE_GAP
-    const placed = (i: number) => kids[i].filter((k) => k in x)
+    // A child placed earlier by another family (a wife next to her husband) only counts for
+    // centring the parents if no other family's cards sit between her and her siblings here;
+    // otherwise the parents would float in between, above neither.
+    const own = new Set(subs.flat())
+    const near = (k: string, i: number) => {
+      const mine = kids[i].filter((c) => own.has(c)).map((c) => x[c])
+      if (own.has(k) || !mine.length) return true
+      const [lo, hi] = [Math.min(x[k], ...mine), Math.max(x[k], ...mine)]
+      return !Object.keys(x).some((c) => c !== k && !own.has(c) && row(c) === row(k) && x[c] > lo && x[c] < hi)
+    }
+    const placed = (i: number) => kids[i].filter((k) => k in x && near(k, i))
     const want = (i: number) => {
       if (placed(i).length) return mid(placed(i)) + (i === 1 && !placed(0).length ? spouseStep / 2 : 0) - CARD.w / 2
       if (i === 0 && members.length > 1 && placed(1).length) return mid(placed(1)) - spouseStep / 2 - CARD.w / 2

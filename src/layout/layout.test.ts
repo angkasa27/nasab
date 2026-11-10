@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as ops from '../model/ops'
 import type { TreeDoc } from '../model/types'
-import { build, family, idByName, prophetTree } from '../model/fixtures'
+import { build, family, idByName, indonesianTree, prophetTree } from '../model/fixtures'
 import { generations } from './generations'
 import { CARD, layout, type Layout } from './layout'
 
@@ -37,6 +37,16 @@ function invariants(doc: TreeDoc) {
 describe('layout rules', () => {
   it('hold for the Budi family', () => invariants(family().doc))
   it('hold for the Prophet ﷺ example', () => invariants(prophetTree()))
+  it('hold for the Indonesian family sample', () => invariants(indonesianTree()))
+
+  it("in-laws sit above their own children, not halfway to a daughter who married into another family", () => {
+    // Anisa sits next to her husband Rizky, far from her brother Rizal. Their parents belong above Rizal.
+    const doc = indonesianTree()
+    const l = invariants(doc)
+    const [suryadi, rina, rizal] = ['Suryadi', 'Rina Marlina', 'Rizal Firmansyah'].map((n) => centre(l, idByName(doc, n)))
+    expect(rizal).toBeGreaterThan(suryadi)
+    expect(rizal).toBeLessThan(rina)
+  })
 })
 
 describe('layout', () => {

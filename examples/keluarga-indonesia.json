@@ -1,0 +1,711 @@
+{
+  "people": {
+    "30609032": {
+      "id": "30609032",
+      "name": "Ratna Sari",
+      "gender": "female",
+      "birth": {
+        "year": 1990
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": -1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "24825d68": {
+      "id": "24825d68",
+      "name": "Rizky Pratama",
+      "gender": "male",
+      "birth": {
+        "year": 1993
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "be7f211e": {
+      "id": "be7f211e",
+      "name": "Hadi Susanto",
+      "gender": "male",
+      "birth": {
+        "year": 1966
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "6261d743": {
+      "id": "6261d743",
+      "name": "Siti Aminah",
+      "gender": "female",
+      "birth": {
+        "year": 1968
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "a78418cc": {
+      "id": "a78418cc",
+      "name": "Dinda Ayu Lestari",
+      "gender": "female",
+      "birth": {
+        "year": 2000
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": "7b1670de",
+      "muslim": true
+    },
+    "41e2ebea": {
+      "id": "41e2ebea",
+      "name": "Dimas Arya Saputra",
+      "gender": "male",
+      "birth": {
+        "year": 2000
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": "7b1670de",
+      "muslim": true
+    },
+    "3769ce39": {
+      "id": "3769ce39",
+      "name": "Soedarmo",
+      "gender": "male",
+      "birth": {
+        "year": 1938
+      },
+      "death": {
+        "year": 2015
+      },
+      "deceased": true,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "f8ba7801": {
+      "id": "f8ba7801",
+      "name": "Sukarti",
+      "gender": "female",
+      "birth": {
+        "year": 1942
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "1c94a293": {
+      "id": "1c94a293",
+      "name": "Bambang Sudarmo",
+      "gender": "male",
+      "birth": {
+        "year": 1962
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": -1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "43e8741f": {
+      "id": "43e8741f",
+      "name": "Endang Sulastri",
+      "gender": "female",
+      "birth": {
+        "year": 1964
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": -0.5,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "de6d72cc": {
+      "id": "de6d72cc",
+      "name": "Joko Purnomo",
+      "gender": "male",
+      "birth": {
+        "year": 1970
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "d79203d6": {
+      "id": "d79203d6",
+      "name": "Yuni Astuti",
+      "gender": "female",
+      "birth": {
+        "year": 1974
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 2,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "58ba37d5": {
+      "id": "58ba37d5",
+      "name": "Sri Wahyuni",
+      "gender": "female",
+      "birth": {
+        "year": 1965
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "988fe8e2": {
+      "id": "988fe8e2",
+      "name": "Dian Permata",
+      "gender": "female",
+      "birth": {
+        "year": 1988
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "ded3194b": {
+      "id": "ded3194b",
+      "name": "Eko Prasetyo",
+      "gender": "male",
+      "birth": {
+        "year": 1991
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 2,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "cbc43617": {
+      "id": "cbc43617",
+      "name": "Agus Setiawan",
+      "gender": "male",
+      "birth": {
+        "year": 1986
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "de2b06d5": {
+      "id": "de2b06d5",
+      "name": "Hartono",
+      "gender": "male",
+      "birth": {
+        "year": 1960
+      },
+      "death": {
+        "year": 2019
+      },
+      "deceased": true,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "ed46c3eb": {
+      "id": "ed46c3eb",
+      "name": "Fajar Nugroho",
+      "gender": "male",
+      "birth": {
+        "year": 1990
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "8a331866": {
+      "id": "8a331866",
+      "name": "Wulan Sari",
+      "gender": "female",
+      "birth": {
+        "year": 1975
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "391064b1": {
+      "id": "391064b1",
+      "name": "Bayu Aji",
+      "gender": "male",
+      "birth": {
+        "year": 2001
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "2221af6b": {
+      "id": "2221af6b",
+      "name": "Lestari",
+      "gender": "female",
+      "birth": {
+        "year": 1982
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "6216d44f": {
+      "id": "6216d44f",
+      "name": "Citra Kirana",
+      "gender": "female",
+      "birth": {
+        "year": 2010
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "7df07782": {
+      "id": "7df07782",
+      "name": "Andi Wijaya",
+      "gender": "male",
+      "birth": {
+        "year": 1972
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "08852fc4": {
+      "id": "08852fc4",
+      "name": "Kevin Wijaya",
+      "gender": "male",
+      "birth": {
+        "year": 2005
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "e38075fb": {
+      "id": "e38075fb",
+      "name": "H. Abdul Rahman",
+      "gender": "male",
+      "birth": {
+        "year": 1940
+      },
+      "death": null,
+      "deceased": true,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "b246de1b": {
+      "id": "b246de1b",
+      "name": "Hj. Fatimah",
+      "gender": "female",
+      "birth": {
+        "year": 1945
+      },
+      "death": {
+        "year": 2020
+      },
+      "deceased": true,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "cc94aacf": {
+      "id": "cc94aacf",
+      "name": "Ahmad Fauzi",
+      "gender": "male",
+      "birth": {
+        "year": 1971
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "09a840d1": {
+      "id": "09a840d1",
+      "name": "Nur Aini",
+      "gender": "female",
+      "birth": {
+        "year": 1974
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "cc124648": {
+      "id": "cc124648",
+      "name": "Hana Salsabila",
+      "gender": "female",
+      "birth": {
+        "year": 2000
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "7b54ea71": {
+      "id": "7b54ea71",
+      "name": "Dedi Kurniawan",
+      "gender": "male",
+      "birth": {
+        "year": 1988
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "748af1bd": {
+      "id": "748af1bd",
+      "name": "Naufal Hakim",
+      "gender": "male",
+      "birth": {
+        "year": 2016
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "c8854983": {
+      "id": "c8854983",
+      "name": "Anisa Rahmawati",
+      "gender": "female",
+      "birth": {
+        "year": 1995
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "445552ec": {
+      "id": "445552ec",
+      "name": "Muhammad Alif",
+      "gender": "male",
+      "birth": {
+        "year": 2020
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "ba32e013": {
+      "id": "ba32e013",
+      "name": "Aisyah Zahra",
+      "gender": "female",
+      "birth": {
+        "year": 2023
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 2,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "0ee25553": {
+      "id": "0ee25553",
+      "name": "Suryadi",
+      "gender": "male",
+      "birth": {
+        "year": 1965
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "6e67187e": {
+      "id": "6e67187e",
+      "name": "Rina Marlina",
+      "gender": "female",
+      "birth": {
+        "year": 1968
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 0,
+      "multipleBirthGroup": null,
+      "muslim": true
+    },
+    "7fcc22ad": {
+      "id": "7fcc22ad",
+      "name": "Rizal Firmansyah",
+      "gender": "male",
+      "birth": {
+        "year": 1998
+      },
+      "death": null,
+      "deceased": false,
+      "birthOrder": 1,
+      "multipleBirthGroup": null,
+      "muslim": true
+    }
+  },
+  "unions": {
+    "19542031": {
+      "id": "19542031",
+      "partners": [
+        "24825d68",
+        "c8854983"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "24825d68": 1,
+        "c8854983": 1
+      },
+      "children": [
+        "445552ec",
+        "ba32e013"
+      ]
+    },
+    "6e21e4f2": {
+      "id": "6e21e4f2",
+      "partners": [
+        "be7f211e",
+        "6261d743"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "be7f211e": 1,
+        "6261d743": 1
+      },
+      "children": [
+        "24825d68",
+        "30609032",
+        "a78418cc",
+        "41e2ebea"
+      ]
+    },
+    "958ebb78": {
+      "id": "958ebb78",
+      "partners": [
+        "3769ce39",
+        "f8ba7801"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "3769ce39": 1,
+        "f8ba7801": 1
+      },
+      "children": [
+        "be7f211e",
+        "1c94a293",
+        "43e8741f",
+        "de6d72cc",
+        "d79203d6"
+      ]
+    },
+    "7ce3062d": {
+      "id": "7ce3062d",
+      "partners": [
+        "1c94a293",
+        "58ba37d5"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "1c94a293": 1,
+        "58ba37d5": 1
+      },
+      "children": [
+        "988fe8e2",
+        "ded3194b"
+      ]
+    },
+    "bf0bf4a1": {
+      "id": "bf0bf4a1",
+      "partners": [
+        "cbc43617",
+        "988fe8e2"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "cbc43617": 1,
+        "988fe8e2": 1
+      },
+      "children": []
+    },
+    "b44470b0": {
+      "id": "b44470b0",
+      "partners": [
+        "de2b06d5",
+        "43e8741f"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "de2b06d5": 1,
+        "43e8741f": 1
+      },
+      "children": [
+        "ed46c3eb"
+      ]
+    },
+    "fd4a52cc": {
+      "id": "fd4a52cc",
+      "partners": [
+        "de6d72cc",
+        "8a331866"
+      ],
+      "status": "divorced",
+      "consummated": true,
+      "order": {
+        "de6d72cc": 1,
+        "8a331866": 1
+      },
+      "children": [
+        "391064b1"
+      ]
+    },
+    "3a3fcad0": {
+      "id": "3a3fcad0",
+      "partners": [
+        "de6d72cc",
+        "2221af6b"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "de6d72cc": 2,
+        "2221af6b": 1
+      },
+      "children": [
+        "6216d44f"
+      ]
+    },
+    "1d7e8698": {
+      "id": "1d7e8698",
+      "partners": [
+        "7df07782",
+        "d79203d6"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "7df07782": 1,
+        "d79203d6": 1
+      },
+      "children": [
+        "08852fc4"
+      ]
+    },
+    "230481ae": {
+      "id": "230481ae",
+      "partners": [
+        "e38075fb",
+        "b246de1b"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "e38075fb": 1,
+        "b246de1b": 1
+      },
+      "children": [
+        "6261d743",
+        "cc94aacf"
+      ]
+    },
+    "2029b3b3": {
+      "id": "2029b3b3",
+      "partners": [
+        "cc94aacf",
+        "09a840d1"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "cc94aacf": 1,
+        "09a840d1": 1
+      },
+      "children": [
+        "cc124648"
+      ]
+    },
+    "2a0f3582": {
+      "id": "2a0f3582",
+      "partners": [
+        "7b54ea71",
+        "30609032"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "30609032": 1,
+        "7b54ea71": 1
+      },
+      "children": [
+        "748af1bd"
+      ]
+    },
+    "bc68aab6": {
+      "id": "bc68aab6",
+      "partners": [
+        "0ee25553",
+        "6e67187e"
+      ],
+      "status": "married",
+      "consummated": true,
+      "order": {
+        "0ee25553": 1,
+        "6e67187e": 1
+      },
+      "children": [
+        "c8854983",
+        "7fcc22ad"
+      ]
+    }
+  },
+  "rootId": "24825d68"
+}
