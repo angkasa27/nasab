@@ -147,6 +147,10 @@ export function App() {
 
   const rels = useMemo(() => (doc && perspective ? relationships(doc, perspective) : {}), [doc, perspective])
   const [mode, setMode] = useStored<Mode>('family-tree:mode', 'build')
+  // On the root element, so the sheet, menus and dialogs (rendered in portals) take the mode's colours too.
+  useEffect(() => {
+    document.documentElement.dataset.mode = doc ? mode : 'build' // the start screen has no mode
+  }, [mode, !!doc])
   // Waris calculator: who for, the user's answers to "who died first?", and the result.
   const [warisFor, setWarisFor] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Answers>({})

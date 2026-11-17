@@ -280,6 +280,10 @@ button { font: inherit; color: inherit; }
 /* ───────────── App ───────────── */
 
 .app { display: flex; flex-direction: column; height: 100%; }
+/* Each mode has its own accent (like Figma's Dev Mode), so you can tell at a glance which one you're in.
+   Build keeps the default green. */
+:root[data-mode='mahram'] { --accent: #4a55a2; --accent-soft: #e6e8f5; }
+:root[data-mode='waris'] { --accent: #7b4b8f; --accent-soft: #f0e7f3; }
 .toolbar {
   height: var(--toolbar-h);
   flex-shrink: 0;
@@ -287,16 +291,15 @@ button { font: inherit; color: inherit; }
   align-items: center;
   gap: 12px;
   padding: 0 12px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
   z-index: 50;
+  transition: background 0.2s, border-color 0.2s;
 }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--accent); padding: 0 4px; white-space: nowrap; }
 .brand span { color: var(--text); }
 .modes { flex: 0 0 auto; }
 .search { flex: 1 1 200px; max-width: 360px; margin-left: auto; }
-.search .ui-input { background: var(--sunken); border-color: transparent; }
-.search .ui-input:focus { background: var(--surface); }
 .tools { display: flex; align-items: center; gap: 2px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin-right: 6px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; }
 .chip b { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
