@@ -386,6 +386,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .badge.good { color: var(--good); }
 .badge.warn { color: var(--warn); }
 .badge.muted { color: var(--faint); }
+.badge.icon { display: flex; align-items: center; padding: 0 4px; height: 18px; }
 .badge.accent { color: var(--surface); background: var(--accent); border-color: var(--accent); font-variant-numeric: tabular-nums; }
 .union { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--bond); }
 /* The fold toggle: always visible on couples with children (a 20px button with a chevron), 28px hit area. */

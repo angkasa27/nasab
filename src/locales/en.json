@@ -136,6 +136,8 @@
     "loadSample": "Sample trees",
     "load": "Load",
     "sampleConfirm": "Replace the current tree with the sample \"{{name}}\"? (You can undo.)",
+    "badgeLeftOut": "Left out",
+    "badgeLeftOutTip": "Unknown: would inherit if alive, so the result may be wrong. Name them, or mark them deceased.",
     "badgeExcluded": "Excluded",
     "badgeNothingLeft": "Nothing left",
     "badgeBlocked": "Blocked",

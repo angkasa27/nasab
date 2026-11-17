@@ -18,7 +18,7 @@ import { Avatar } from './components/Canvas'
 import { CARD, hiddenBy } from './layout/layout'
 import { Button, Confirm, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
 import {
-  ArrowRight, BookOpen, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
+  ArrowRight, BookOpen, TriangleAlert, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
 } from 'lucide-react'
 
 type Mode = 'build' | 'mahram' | 'waris'
@@ -174,7 +174,11 @@ export function App() {
           tone: 'muted',
         },
       ])
-      return Object.fromEntries([...out, ...heirs]) as Record<string, BadgeInfo>
+      const skipped = warisResult.skipped.map((id) => [
+        id,
+        { text: t('app.badgeLeftOut'), tip: t('app.badgeLeftOutTip'), tone: 'warn', icon: <TriangleAlert size={12} /> },
+      ])
+      return Object.fromEntries([...out, ...skipped, ...heirs]) as Record<string, BadgeInfo>
     }
     if (!doc || !perspective || mode !== 'mahram') return {}
     const tone = { mahram: 'good', 'non-mahram': 'muted', 'cannot-marry-now': 'warn' } as const

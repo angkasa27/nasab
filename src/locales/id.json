@@ -136,6 +136,8 @@
     "loadSample": "Contoh silsilah",
     "load": "Muat",
     "sampleConfirm": "Ganti silsilah saat ini dengan contoh \"{{name}}\"? (Bisa diurungkan.)",
+    "badgeLeftOut": "Tidak dihitung",
+    "badgeLeftOutTip": "Tidak diketahui: akan mewarisi jika masih hidup, jadi hasilnya bisa keliru. Beri nama, atau tandai sudah meninggal.",
     "badgeExcluded": "Dikecualikan",
     "badgeNothingLeft": "Tidak ada sisa",
     "badgeBlocked": "Terhalang",
