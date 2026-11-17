@@ -428,16 +428,20 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .react-flow__controls-button { width: 32px; height: 32px; padding: 6px; border: 0; border-bottom: 1px solid var(--line); background: var(--surface); }
 .react-flow__controls-button svg { max-width: 14px; max-height: 14px; }
 
-/* Panel (inside the sheet) */
-.panel { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; }
+/* Panel (inside the sheet). One rhythm for every panel: blocks are sections split by a line,
+   16px between sections, 12px inside them, 6px between a label and its field. Text: 14 body,
+   13 muted for secondary lines and labels, 12 caps for section headings. Children set no margins. */
+.panel { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
+.panel p { margin: 0; }
+/* Full-bleed: the dividing line runs edge to edge; the content keeps the 16px inset. */
+.panel > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 -16px; padding: 16px 16px 0; border-top: 1px solid var(--line); }
 .panel-head { display: flex; align-items: center; gap: 12px; }
-.panel-head .who { flex: 1; min-width: 0; }
+.panel-head .who { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .head-icon { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
-.panel .rel { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-.panel .also { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-.panel section { padding-top: 16px; margin-top: 12px; border-top: 1px solid var(--line); }
-.panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); margin: 0 0 10px; font-weight: 600; }
-.edit { display: grid; gap: 14px; }
+.panel .rel { color: var(--muted); font-size: 14px; }
+.panel h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); font-weight: 600; }
+.meta { font-size: 13px; color: var(--muted); }
+.edit { display: grid; gap: 12px; }
 .field { display: grid; gap: 6px; }
 .field-label { font-size: 13px; font-weight: 500; color: var(--muted); }
 .date { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; min-width: 0; }
@@ -446,33 +450,28 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .date.invalid .ui-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent); }
 .field-error { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--danger); }
 .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.spouse { padding: 10px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.spouse + .spouse { border-top: 1px dashed var(--line); }
+.spouse { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.spouse + .spouse { padding-top: 12px; border-top: 1px dashed var(--line); }
 .spouse-row { display: flex; align-items: center; gap: 6px; }
 .spouse-row .heart { color: var(--bond); }
 .spouse-row .broken { color: var(--faint); }
 .spouse .ui-checkbox { padding-left: 22px; font-size: 13px; }
 .link-name { flex: 1; min-width: 0; justify-content: flex-start; padding: 0 6px; font-weight: 600; }
 .link-name, .link-name * { overflow: hidden; text-overflow: ellipsis; }
-.delete-person { width: 100%; margin-top: 20px; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 25%, var(--line)); }
+.delete-person { width: 100%; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 25%, var(--line)); }
 .delete-person:hover:not([data-disabled]) { background: color-mix(in srgb, var(--danger) 7%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
-.warning { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }
+.panel .warning { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; font-size: 13px; color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }
 .warning svg { margin-top: 1px; }
-
-/* Waris panel */
-.waris h3 { margin-top: 20px; }
-.waris .madhhab { margin-top: 12px; }
-.waris .total { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--muted); }
-.waris .questions label { display: grid; gap: 6px; font-size: 14px; margin-bottom: 10px; }
-.waris ul.heirs, .waris ul.blocked { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.waris .heirs li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.waris .heir-head { display: flex; justify-content: space-between; gap: 8px; }
-.waris .share { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-.waris .amount { font-variant-numeric: tabular-nums; margin-top: 2px; }
-.waris .heir-sub { font-size: 12px; color: var(--muted); }
-.waris .steps { margin-top: 16px; font-size: 13px; }
-.waris .steps summary { cursor: pointer; font-weight: 600; }
-.waris .disclaimer { margin-top: 20px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+/* Rows of people (heirs, those not inheriting): name on top, muted lines below. */
+.rows { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.rows li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.rows.quiet li { background: var(--sunken); border-color: transparent; }
+.row-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.share { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.amount { font-size: 14px; font-variant-numeric: tabular-nums; }
+.steps { display: grid; gap: 8px; font-size: 13px; color: var(--muted); }
+.steps summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); }
+.steps ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 
 /* Start screen */
 .start-wrap { min-height: 100%; display: grid; place-items: center; padding: 24px 16px; }

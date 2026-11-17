@@ -35,6 +35,7 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
         <div className="who">
           <SheetTitle>{name(id)}</SheetTitle>
           {rels[0] && <p className="rel">{label(t, rels[0])}</p>}
+          {rels.length > 1 && <p className="meta">{t('panel.also', { list: rels.slice(1).map((r) => label(t, r)).join(', ') })}</p>}
         </div>
         <Menu trigger={<MoreHorizontal size={18} />} label={t('panel.moreActions')}>
           {id !== viewpoint && (
@@ -55,9 +56,6 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
           <X size={18} />
         </IconButton>
       </header>
-      {rels.length > 1 && (
-        <p className="also">{t('panel.also', { list: rels.slice(1).map((r) => label(t, r)).join(', ') })}</p>
-      )}
       <OrderWarning doc={doc} person={p} />
 
       <section>
@@ -102,10 +100,12 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
         </section>
       )}
       {id !== doc.rootId && (
-        <Button className="delete-person" onClick={() => onDelete(id)}>
-          <Trash2 size={16} />
-          {t('panel.delete')}
-        </Button>
+        <section>
+          <Button className="delete-person" onClick={() => onDelete(id)}>
+            <Trash2 size={16} />
+            {t('panel.delete')}
+          </Button>
+        </section>
       )}
     </div>
   )
