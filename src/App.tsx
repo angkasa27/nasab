@@ -18,7 +18,7 @@ import { Avatar } from './components/Canvas'
 import { CARD, hiddenBy } from './layout/layout'
 import { Button, Confirm, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
 import {
-  ArrowRight, BookOpen, Check, Download, Eye, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
+  ArrowRight, BookOpen, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
 } from 'lucide-react'
 
 type Mode = 'build' | 'mahram' | 'waris'
@@ -49,11 +49,13 @@ interface History {
   present: TreeDoc | null
   future: TreeDoc[]
 }
-type Action = { type: 'commit'; doc: TreeDoc } | { type: 'undo' } | { type: 'redo' }
+type Action = { type: 'commit'; doc: TreeDoc } | { type: 'new' } | { type: 'undo' } | { type: 'redo' }
 
 function reducer(h: History, a: Action): History {
   if (a.type === 'commit')
     return { past: h.present ? [...h.past, h.present].slice(-100) : h.past, present: a.doc, future: [] }
+  // Back to the start screen. The old tree stays in the past, so Undo after creating brings it back.
+  if (a.type === 'new') return { past: h.present ? [...h.past, h.present] : h.past, present: null, future: [] }
   if (a.type === 'undo' && h.past.length)
     return { past: h.past.slice(0, -1), present: h.past.at(-1)!, future: h.present ? [h.present, ...h.future] : h.future }
   if (a.type === 'redo' && h.future.length)
@@ -105,8 +107,8 @@ export function App() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const toast = useToast()
   const setToast = (message: string) => toast(message, t('close'))
-  // A tree waiting to replace the current one (from a file or the sample), with the question to ask.
-  const [pendingImport, setPendingImport] = useState<{ doc: TreeDoc; title: string; confirm: string } | null>(null)
+  // A tree waiting to replace the current one (from a file or the sample; null = a new tree), with the question to ask.
+  const [pendingImport, setPendingImport] = useState<{ doc: TreeDoc | null; title: string; confirm: string } | null>(null)
   const flow = useReactFlow()
   // Whose point of view the labels (and mahram badges) use. A viewing preference, so it lives
   // in this browser only, not in the tree file.
@@ -390,6 +392,9 @@ export function App() {
             <Redo2 size={18} />
           </IconButton>
           <Menu trigger={<MoreHorizontal size={18} />} label={t('app.more')}>
+            <MenuItem icon={<FilePlus size={16} />} onClick={() => setPendingImport({ doc: null, title: t('app.newConfirm'), confirm: t('app.newTree') })}>
+              {t('app.newTree')}
+            </MenuItem>
             <MenuItem icon={<Download size={16} />} onClick={exportJson}>
               {t('app.export')}
             </MenuItem>
@@ -478,6 +483,7 @@ export function App() {
           cancelLabel={t('cancel')}
           onConfirm={() => {
             const next = pendingImport!.doc
+            if (!next) return dispatch({ type: 'new' })
             dispatch({ type: 'commit', doc: next })
             setSelected(null)
             // A different tree: start from its root, like on first load.
