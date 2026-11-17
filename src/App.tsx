@@ -16,7 +16,7 @@ import { Canvas, EditorContext, type Editor } from './components/Canvas'
 import { Panel } from './components/Panel'
 import { Avatar } from './components/Canvas'
 import { CARD, hiddenBy } from './layout/layout'
-import { Button, Confirm, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
+import { Button, Confirm, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, Submenu, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
 import {
   ArrowRight, BookOpen, TriangleAlert, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
 } from 'lucide-react'
@@ -410,17 +410,10 @@ export function App() {
               {t('app.import')}
             </MenuItem>
             <MenuSeparator />
-            <MenuGroup
-              label={
-                <>
-                  <BookOpen size={14} /> {t('app.loadSample')}
-                </>
-              }
-            >
+            <Submenu icon={<BookOpen size={16} />} label={t('app.loadSample')}>
               {SAMPLES.map((s) => (
                 <MenuItem
                   key={s.key}
-                  icon={<span className="icon-gap" />}
                   onClick={async () => {
                     const sample = await loadSample(s)
                     if (sample) setPendingImport({ doc: sample, title: t('app.sampleConfirm', { name: sampleName(t, s) }), confirm: t('app.load') })
@@ -429,7 +422,7 @@ export function App() {
                   {sampleName(t, s)}
                 </MenuItem>
               ))}
-            </MenuGroup>
+            </Submenu>
             <MenuSeparator />
             <MenuGroup
               label={

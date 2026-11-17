@@ -116,7 +116,8 @@ button { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 .ui-item svg { color: var(--muted); }
-.ui-item[data-highlighted] { background: var(--sunken); }
+.ui-item[data-highlighted], .ui-item[data-popup-open] { background: var(--sunken); }
+.ui-sub-chevron { margin-left: auto; }
 .ui-item[data-disabled] { opacity: 0.4; }
 .ui-item.danger, .ui-item.danger svg { color: var(--danger); }
 .ui-item.danger[data-highlighted] { background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }

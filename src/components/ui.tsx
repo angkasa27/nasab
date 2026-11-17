@@ -17,7 +17,7 @@ import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { Toggle } from '@base-ui/react/toggle'
 import { ToggleGroup } from '@base-ui/react/toggle-group'
 import { Tooltip } from '@base-ui/react/tooltip'
-import { Check, ChevronsUpDown, X } from 'lucide-react'
+import { Check, ChevronRight, ChevronsUpDown, X } from 'lucide-react'
 
 type Side = 'top' | 'bottom' | 'left' | 'right'
 type Align = 'start' | 'center' | 'end'
@@ -212,6 +212,26 @@ export function MenuGroup({ label, children }: { label?: ReactNode; children: Re
       {label && <BaseMenu.GroupLabel className="ui-group-label">{label}</BaseMenu.GroupLabel>}
       {children}
     </BaseMenu.Group>
+  )
+}
+
+/** An item that opens a nested menu beside it (hover, or tap/arrow keys). */
+export function Submenu({ icon, label, children }: { icon?: ReactNode; label: ReactNode; children: ReactNode }) {
+  return (
+    <BaseMenu.SubmenuRoot>
+      <BaseMenu.SubmenuTrigger className="ui-item">
+        {icon}
+        <span>{label}</span>
+        <ChevronRight size={16} className="ui-sub-chevron" />
+      </BaseMenu.SubmenuTrigger>
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner sideOffset={4} collisionPadding={12} className="ui-layer">
+          <BaseMenu.Popup className="ui-popup ui-menu" onClick={stop}>
+            {children}
+          </BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.SubmenuRoot>
   )
 }
 
