@@ -387,9 +387,10 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 
 /* Card badge (mahram status, waris share) */
 .badge { position: absolute; z-index: 3; right: 8px; top: -9px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 18px; border: 1px solid currentColor; background: var(--surface); cursor: help; white-space: nowrap; }
-.badge.good { color: var(--good); }
-.badge.warn { color: var(--warn); }
-.badge.muted { color: var(--faint); }
+/* Filled, like the waris share: white text on the tone's colour. Muted is a quiet grey pill. */
+.badge.good { color: var(--surface); background: var(--good); border-color: var(--good); }
+.badge.warn { color: var(--surface); background: var(--warn); border-color: var(--warn); }
+.badge.muted { color: var(--muted); background: var(--line); border-color: var(--line); }
 .badge.icon { display: flex; align-items: center; padding: 0 4px; height: 18px; }
 .badge.accent { color: var(--surface); background: var(--accent); border-color: var(--accent); font-variant-numeric: tabular-nums; }
 .union { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--bond); }
