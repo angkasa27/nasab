@@ -360,6 +360,8 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .card.me { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-sm); }
 .card.me .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .card.selected { border-color: var(--text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 18%, transparent), var(--shadow); }
+/* The viewpoint (or the deceased in waris) keeps its accent outline when it's also the selected card. */
+.card.me.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
 .card.unknown { border-style: dashed; background: var(--sunken); box-shadow: none; }
 .card.unknown .name { color: var(--muted); font-weight: 500; font-style: italic; }
 .card.deceased { background: var(--sunken); }
