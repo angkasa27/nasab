@@ -193,10 +193,14 @@ export function App() {
       }),
     )
   }, [warisOn, warisResult, doc, perspective, mode, rels, t])
-  const labels = useMemo(
-    () => Object.fromEntries(Object.entries(rels).map(([id, r]) => [id, label(t, r[0])])),
-    [rels, t],
-  )
+  // With the calculator open, the deceased anchors the view: the ring, and every label relative to them,
+  // so the cards agree with the shares. The saved viewpoint is untouched for the other modes.
+  const viewpoint = warisOn ? warisFor! : perspective!
+  const labels = useMemo(() => {
+    const out = Object.fromEntries(Object.entries(warisOn ? warisRels : rels).map(([id, r]) => [id, label(t, r[0])]))
+    if (warisOn) out[warisFor!] = t('app.deceasedPerson')
+    return out
+  }, [warisOn, warisRels, warisFor, rels, t])
 
   if (!doc)
     return (
@@ -382,11 +386,15 @@ export function App() {
           empty={t('app.noMatches')}
         />
         <div className="tools">
-          <Tip label={t('app.viewingAsHint')}>
+          <Tip label={t(warisOn ? 'app.warisForHint' : 'app.viewingAsHint')}>
             <span className="chip">
-              <Eye size={15} />
-              <b>{nameOf(perspective!)}</b>
-              {perspective !== doc.rootId && (
+              {warisOn ? <Scale size={15} /> : <Eye size={15} />}
+              <b>{nameOf(viewpoint)}</b>
+              {warisOn ? (
+                <Button variant="icon" aria-label={t('close')} onClick={() => setWarisFor(null)}>
+                  <X size={14} />
+                </Button>
+              ) : perspective !== doc.rootId && (
                 <Button variant="icon" aria-label={t('app.resetView')} onClick={() => setSavedPerspective(null)}>
                   <X size={14} />
                 </Button>
@@ -455,14 +463,14 @@ export function App() {
         <EditorContext.Provider value={editor}>
           <Canvas
             doc={doc}
-            viewpoint={perspective!}
+            viewpoint={viewpoint}
             badges={badges}
             labels={labels}
             selected={selected}
             onSelect={onSelect}
             building={mode === 'build'}
             onOpen={(id) => mode === 'build' && editor.edit(id)}
-            onCenter={() => focusOn(perspective!)}
+            onCenter={() => focusOn(viewpoint)}
             collapsed={collapsed}
             onToggle={(id) =>
               setCollapsed((s) => {

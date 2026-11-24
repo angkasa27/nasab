@@ -120,6 +120,8 @@
     "title": "Nasab",
     "search": "Search…",
     "viewingAs": "Viewing as:",
+    "deceasedPerson": "Deceased (pewaris)",
+    "warisForHint": "Waris is calculated for this person, and labels are relative to them",
     "viewingAsHint": "Labels are relative to this person",
     "resetView": "Back to the default view",
     "centerOnViewpoint": "Center on viewpoint",

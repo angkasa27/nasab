@@ -120,6 +120,8 @@
     "title": "Nasab",
     "search": "Cari…",
     "viewingAs": "Dilihat dari:",
+    "deceasedPerson": "Pewaris",
+    "warisForHint": "Waris dihitung untuk orang ini, dan hubungan dihitung dari dia",
     "viewingAsHint": "Hubungan dihitung dari orang ini",
     "resetView": "Kembali ke tampilan awal",
     "centerOnViewpoint": "Pusatkan ke sudut pandang",
