@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatNumber, splitAmount } from './format'
+import { formatNumber, settleEstate, splitAmount } from './format'
 
 describe('formatNumber', () => {
   it('puts a dot every three digits', () => {
@@ -26,5 +26,23 @@ describe('splitAmount with large totals', () => {
   it('stays exact past the float limit (15 digits × a share)', () => {
     // Floats give 180.555.555.555.377 here, one too many.
     expect(splitAmount(999_999_999_999_011, [{ n: 13, d: 72 }]).parts[0]).toBe(180_555_555_555_376)
+  })
+})
+
+describe('settleEstate', () => {
+  it('takes funeral costs, then debts, then the bequest', () => {
+    expect(settleEstate(1_000, 100, 300, 150)).toEqual({ shortfall: 0, bequest: 150, capped: false, toHeirs: 450 })
+  })
+
+  it('caps the bequest at a third of what is left after debts', () => {
+    expect(settleEstate(1_000, 100, 300, 500)).toEqual({ shortfall: 0, bequest: 200, capped: true, toHeirs: 400 })
+  })
+
+  it('leaves nothing when costs and debts are more than the estate', () => {
+    expect(settleEstate(1_000, 200, 1_000, 50)).toEqual({ shortfall: 200, bequest: 0, capped: true, toHeirs: 0 })
+  })
+
+  it('with no deductions, everything goes to the heirs', () => {
+    expect(settleEstate(900, 0, 0, 0)).toEqual({ shortfall: 0, bequest: 0, capped: false, toHeirs: 900 })
   })
 })

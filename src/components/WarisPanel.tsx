@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { TreeDoc } from '../model/types'
 import { show } from '../model/fraction'
 import type { Answers, Madhhab, WarisResult } from '../model/faraid'
-import { formatNumber, splitAmount } from '../model/format'
+import { formatNumber, settleEstate, splitAmount } from '../model/format'
 import { Scale, Wallet, X } from 'lucide-react'
 import { IconButton, Input, Segmented, Select, SheetTitle } from './ui'
 
@@ -22,12 +22,28 @@ interface Props {
 /** Shows a waris result. All the rules live in model/faraid.ts; this only displays them. */
 export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab, onMadhhab, labelOf, onClose }: Props) {
   const { t } = useTranslation()
-  const [total, setTotal] = useState('')
+  // Digits only, per field. Costs, debts and the bequest come off the total before the heirs' split.
+  const [money, setMoney] = useState({ total: '', funeral: '', debts: '', bequest: '' })
+  const num = (k: keyof typeof money) => Number(money[k]) || 0
   const name = (id: string) => doc.people[id].name ?? t('unknown')
   const deceased = doc.people[deceasedId]
-  const amount = Number(total.replace(/\D/g, '')) || 0
+  const amount = num('total')
+  const estate = settleEstate(amount, num('funeral'), num('debts'), num('bequest'))
+  const deducted = amount > 0 && estate.toHeirs !== amount
   // Baitul mal is split like one more heir, so the remainder is only what rounding left over.
-  const split = result && amount ? splitAmount(amount, [...result.heirs.map((h) => h.share), result.baitulMal]) : null
+  const split = result && estate.toHeirs ? splitAmount(estate.toHeirs, [...result.heirs.map((h) => h.share), result.baitulMal]) : null
+  const field = (k: keyof typeof money, label: string, placeholder?: string) => (
+    <label className="field">
+      <span className="field-label">{label}</span>
+      <Input
+        icon={<Wallet size={16} />}
+        inputMode="numeric"
+        placeholder={placeholder}
+        value={num(k) ? formatNumber(num(k)) : money[k]}
+        onChange={(e) => setMoney({ ...money, [k]: e.target.value.replace(/\D/g, '').slice(0, 15) })}
+      />
+    </label>
+  )
 
   return (
     <div className="panel waris">
@@ -63,17 +79,51 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
               onChange={onMadhhab}
               options={(['syafii', 'khi'] as const).map((m) => ({ value: m, label: t(`waris.${m}`) }))}
             />
-            <label className="field">
-              <span className="field-label">{t('waris.total')}</span>
-              <Input
-                icon={<Wallet size={16} />}
-                inputMode="numeric"
-                placeholder={t('waris.totalPlaceholder')}
-                value={amount ? formatNumber(amount) : total}
-                onChange={(e) => setTotal(e.target.value.replace(/\D/g, '').slice(0, 15))}
-              />
-            </label>
+            {field('total', t('waris.total'), t('waris.totalPlaceholder'))}
+            {amount > 0 && (
+              <>
+                {field('funeral', t('waris.funeral'))}
+                {field('debts', t('waris.debts'))}
+                {field('bequest', t('waris.bequest'))}
+                <p className="meta">{t('waris.bequestHint')}</p>
+              </>
+            )}
           </section>
+
+          {deducted && (
+            <section>
+              <h3>{t('waris.fromEstate')}</h3>
+              <dl className="ledger">
+                <dt>{t('waris.estate')}</dt>
+                <dd>{formatNumber(amount)}</dd>
+                {num('funeral') > 0 && (
+                  <>
+                    <dt>{t('waris.funeral')}</dt>
+                    <dd>−{formatNumber(num('funeral'))}</dd>
+                  </>
+                )}
+                {num('debts') > 0 && (
+                  <>
+                    <dt>{t('waris.debts')}</dt>
+                    <dd>−{formatNumber(num('debts'))}</dd>
+                  </>
+                )}
+                {estate.bequest > 0 && (
+                  <>
+                    <dt>{t('waris.bequest')}</dt>
+                    <dd>−{formatNumber(estate.bequest)}</dd>
+                  </>
+                )}
+                <dt className="total-row">{t('waris.toHeirs')}</dt>
+                <dd className="total-row">{formatNumber(estate.toHeirs)}</dd>
+              </dl>
+              {estate.shortfall > 0 ? (
+                <p className="warning">{t('waris.shortfall', { amount: formatNumber(estate.shortfall) })}</p>
+              ) : (
+                estate.capped && num('bequest') > 0 && <p className="warning">{t('waris.bequestCapped', { amount: formatNumber(estate.bequest) })}</p>
+              )}
+            </section>
+          )}
 
           {result.questions.length > 0 && (
             <section>

@@ -19,3 +19,22 @@ export function splitAmount(total: number, shares: Ratio[]): { parts: number[]; 
   const parts = shares.map((s) => Number((BigInt(total) * BigInt(s.n)) / BigInt(s.d)))
   return { parts, remainder: total - parts.reduce((a, b) => a + b, 0) }
 }
+
+/**
+ * What reaches the heirs, in the order the estate is settled: funeral costs (tajhiz),
+ * then debts (dayn), then the bequest (wasiyyah), capped at ⅓ of what's left after
+ * debts (rounded down). Amounts are whole numbers.
+ */
+export function settleEstate(total: number, funeral: number, debts: number, bequest: number) {
+  const afterDebts = Math.max(0, total - funeral - debts)
+  const maxBequest = Math.floor(afterDebts / 3)
+  const given = Math.min(bequest, maxBequest)
+  return {
+    /** Costs and debts that the estate can't cover. */
+    shortfall: Math.max(0, funeral + debts - total),
+    bequest: given,
+    /** The bequest asked for more than ⅓ (valid beyond that only if the heirs agree). */
+    capped: bequest > maxBequest,
+    toHeirs: afterDebts - given,
+  }
+}

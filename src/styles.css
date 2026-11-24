@@ -474,6 +474,11 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .row-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .share { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .amount { font-size: 14px; font-variant-numeric: tabular-nums; }
+/* Estate → heirs: labels left, amounts right-aligned, the result row on a line of its own. */
+.ledger { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; font-size: 14px; }
+.ledger dt { color: var(--muted); }
+.ledger dd { margin: 0; padding-left: 12px; text-align: right; font-variant-numeric: tabular-nums; } /* no column gap, so the total's line runs unbroken */
+.ledger .total-row { padding-top: 6px; border-top: 1px solid var(--line); color: var(--text); font-weight: 600; }
 .steps { display: grid; gap: 8px; font-size: 13px; color: var(--muted); }
 .steps summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); }
 .steps ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }

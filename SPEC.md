@@ -118,6 +118,7 @@ Build order: perspective, then mahram, then waris (Syafi'i first, then KHI).
 - **Results:**
   - Each heir's share as a fraction, plus who is blocked (mahjub) and by whom.
   - An optional total. Amounts are plain numbers with a dot every three digits (`1.250.000`), no currency, rounded to whole numbers, with any rounding remainder shown so the parts add up exactly.
+  - Once a total is entered: funeral costs (tajhiz), debts (dayn) and a bequest (wasiyyah) come off it first, in that order, before the heirs' split (`settleEstate` in `format.ts`). The bequest is capped at ⅓ of what's left after costs and debts; the panel says so when it caps it, and notes that a bequest to an heir needs the other heirs' consent (not checked). If costs and debts exceed the estate, nothing is left for the heirs and the shortfall is shown.
   - A collapsible "How it was calculated" section: asal masalah, 'awl or radd if applied, and who blocks whom.
   - While the calculator is open, cards show share badges instead of mahram badges. Closing it brings the mahram badges back.
   - Terms are in English with the fiqh term in brackets: "Blocked (mahjub)", "Residuary ('ashabah)".
@@ -131,7 +132,6 @@ Build order: perspective, then mahram, then waris (Syafi'i first, then KHI).
 - **Out of scope:**
   - exclusion flags other than Muslim (killer, slander)
   - haml (unborn), mafqud (missing), khuntsa
-  - debts and wasiyyah (a later feature)
 
 ## Out of v1
 
