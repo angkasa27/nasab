@@ -277,6 +277,14 @@ export function App() {
     }
   }
 
+  // Each mode has its own "active" person (the selection, the viewpoint, the deceased), so a selection
+  // made in one mode would show as a second highlight in the next: switching starts clean.
+  const switchMode = (m: Mode) => {
+    setMode(m)
+    setSelected(null)
+    setEditing(false)
+  }
+
   /** Deletes a person right away; the toast offers Undo instead of asking first. */
   const remove = (id: string) => {
     const r = ops.deletePerson(doc, id)
@@ -364,7 +372,7 @@ export function App() {
           className="modes"
           label={t('app.modes')}
           value={mode}
-          onChange={setMode}
+          onChange={switchMode}
           options={MODES.map(({ mode: m, icon: Icon }) => ({ value: m, label: t(`app.mode_${m}`), icon: <Icon size={16} /> }))}
         />
         <SearchBox
