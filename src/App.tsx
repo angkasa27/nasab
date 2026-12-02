@@ -17,8 +17,8 @@ import { Canvas, EditorContext, FAR_ZOOM, type Editor } from './components/Canva
 import { Panel } from './components/Panel'
 import { Avatar } from './components/Canvas'
 import { CARD, hiddenBy } from './layout/layout'
-import { Button, Confirm, Hint, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, Submenu, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
-import { ArrowRight, BookOpen, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Palette, Redo2, Scale, Search, TriangleAlert, Undo2, Upload, User, Venus, X } from 'lucide-react'
+import { Button, Confirm, Hint, IconButton, Menu, MenuGroup, MenuItem, MenuSeparator, Submenu, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
+import { ArrowRight, BookOpen, Check, Download, Eye, FilePlus, HeartHandshake, Languages, MoreHorizontal, Network, Palette, Redo2, Scale, Search, TriangleAlert, Undo2, Upload, User, X } from 'lucide-react'
 
 type Mode = 'build' | 'mahram' | 'waris'
 const MODES = [
@@ -28,8 +28,6 @@ const MODES = [
 ] as const
 
 const KEY = 'family-tree'
-/** The default logo, navy (public/logo.svg; also the favicon until a tree is open). */
-const LOGO = `${import.meta.env.BASE_URL}logo.svg`
 const NO_INPUTS = { answers: {}, money: NO_MONEY }
 
 /**
@@ -237,10 +235,19 @@ export function App() {
   if (!doc)
     return (
       <Start
-        onCreate={(name, g) => dispatch({ type: 'commit', doc: createTree(name, g) })}
+        onCreate={(name, g) => {
+          const next = createTree(name, g)
+          dispatch({ type: 'commit', doc: next })
+          setSelected(next.rootId) // your card comes up selected, with its + buttons
+        }}
         onSample={async (s) => {
           const sample = await loadSample(s)
           if (sample) dispatch({ type: 'commit', doc: sample })
+        }}
+        onOpen={async (file) => {
+          const next = parseTree(await file.text())
+          if (next) dispatch({ type: 'commit', doc: next })
+          return !!next
         }}
       />
     )
@@ -414,6 +421,8 @@ export function App() {
   const hint =
     // Build, a card selected, but zoomed out too far for its buttons: say how to get them back.
     mode === 'build' && selected && doc.people[selected] && zoomedFar ? t('app.zoomInHint')
+    // A brand-new tree (just you): where to go next.
+    : mode === 'build' && people.length === 1 && !editing ? t('app.firstHint')
     : mode === 'mahram' && !mahramOn ? t('app.mahramHint') : mode === 'waris' && !warisOn && !hintAfterSheet ? t('app.warisHint') : null
 
   return (
@@ -599,53 +608,90 @@ export function App() {
   )
 }
 
-function Start({ onCreate, onSample }: { onCreate: (name: string | null, g: Gender) => void; onSample: (s: Sample) => void }) {
+/**
+ * The first screen, on the board: your own card is the form. Fill in your name and gender on it, and
+ * it becomes the first card of the tree, in the same place.
+ */
+interface StartProps {
+  onCreate: (name: string, g: Gender) => void
+  onSample: (s: Sample) => void
+  /** Opens a saved tree; false if the file isn't one. */
+  onOpen(file: File): Promise<boolean>
+}
+function Start({ onCreate, onSample, onOpen }: StartProps) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [gender, setGender] = useState<Gender>('male')
+  const [badFile, setBadFile] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const letter = name.match(/\p{L}/u)?.[0]?.toUpperCase()
   return (
-    <div className="start-wrap">
-      <form
-        className="start"
-        onSubmit={(e) => {
-          e.preventDefault()
-          onCreate(name.trim() || null, gender)
-        }}
-      >
-        <img className="start-logo" src={LOGO} alt="" width={56} height={56} />
-        <h1>{t('start.title')}</h1>
-        <p>{t('start.intro')}</p>
-        <label className="field">
-          <span className="field-label">{t('start.yourName')}</span>
-          <Input icon={<User size={16} />} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-        </label>
-        <div className="field">
-          <span className="field-label">{t('start.gender')}</span>
-          <Segmented
-            className="gender"
-            label={t('start.gender')}
-            value={gender}
-            onChange={setGender}
-            options={(['male', 'female'] as const).map((g) => ({
-              value: g,
-              className: g,
-              label: t(`start.${g}`),
-              icon: g === 'male' ? <Mars size={18} /> : <Venus size={18} />,
-            }))}
-          />
+    <div className="app">
+      <header className="toolbar start-bar">
+        <div className="brand">
+          <Logo size={28} />
+          <span>{t('app.title')}</span>
         </div>
-        <Button type="submit" variant="primary">
-          {t('start.create')}
-          <ArrowRight size={18} />
-        </Button>
-        <Menu trigger={t('start.sample')} label={t('start.sample')} className="ui-button ghost start-sample" align="center" tip={false}>
-          {SAMPLES.map((s) => (
-            <MenuItem key={s.key} onClick={() => onSample(s)}>
-              {sampleName(t, s)}
-            </MenuItem>
-          ))}
-        </Menu>
-      </form>
+      </header>
+      <main className="start">
+        <form
+          className="start-stage"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (name.trim()) onCreate(name.trim(), gender)
+          }}
+        >
+          <h1>{t('start.lead')}</h1>
+          <div className={`card start-card ${gender}`}>
+            <span className={`avatar ${gender}`}>{letter ?? <User size={20} />}</span>
+            <div className="start-fields">
+              <input className="start-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('start.yourName')} aria-label={t('start.yourName')} autoComplete="off" autoFocus />
+              <div className="start-gender" role="group" aria-label={t('start.gender')}>
+                {(['male', 'female'] as const).map((g) => (
+                  <button type="button" key={g} aria-pressed={gender === g} onClick={() => setGender(g)}>
+                    {t(`start.${g}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="start-actions">
+            <Button type="submit" variant="primary" disabled={!name.trim()}>
+              {t('start.create')}
+              <ArrowRight size={18} />
+            </Button>
+            <div className="start-alts">
+              <Menu trigger={t('start.sample')} label={t('start.sample')} className="start-link" align="center" tip={false}>
+                {SAMPLES.map((s) => (
+                  <MenuItem key={s.key} onClick={() => onSample(s)}>
+                    {sampleName(t, s)}
+                  </MenuItem>
+                ))}
+              </Menu>
+              <span aria-hidden="true">·</span>
+              <button type="button" className="start-link" onClick={() => fileRef.current?.click()}>
+                {t('start.open')}
+              </button>
+            </div>
+            {badFile && (
+              <p className="start-error" role="alert">
+                {t('app.importInvalid')}
+              </p>
+            )}
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={async (e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (f) setBadFile(!(await onOpen(f)))
+            }}
+          />
+        </form>
+      </main>
     </div>
   )
 }

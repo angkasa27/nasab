@@ -164,21 +164,22 @@
     "zoomInHint": "Zoom in to add or edit relatives.",
     "noMatches": "No one found.",
     "deleted": "Deleted {{name}}",
-    "undoStale": "Other changes came after the delete, so it can't be undone from here. Use Undo in the toolbar."
+    "undoStale": "Other changes came after the delete, so it can't be undone from here. Use Undo in the toolbar.",
+    "firstHint": "Start with your parents: press + Parent above your card."
   },
   "samples": {
     "indonesian": "An Indonesian family",
     "prophet": "Family of Prophet Muhammad ﷺ"
   },
   "start": {
-    "title": "Nasab",
-    "intro": "Start with yourself. Then click your card to add relatives.",
+    "lead": "Start with yourself",
     "yourName": "Your name",
     "gender": "Gender",
     "male": "Male",
     "female": "Female",
     "create": "Create tree",
-    "sample": "Use sample tree"
+    "sample": "See an example",
+    "open": "Open a file"
   },
   "canvas": {
     "showDescendants": "Show descendants",

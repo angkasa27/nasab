@@ -164,21 +164,22 @@
     "zoomInHint": "Perbesar tampilan untuk menambah atau mengubah kerabat.",
     "noMatches": "Tidak ada yang cocok.",
     "deleted": "{{name}} dihapus",
-    "undoStale": "Sudah ada perubahan lain setelah penghapusan, jadi tidak bisa diurungkan dari sini. Gunakan Urungkan di bilah atas."
+    "undoStale": "Sudah ada perubahan lain setelah penghapusan, jadi tidak bisa diurungkan dari sini. Gunakan Urungkan di bilah atas.",
+    "firstHint": "Mulai dari orang tua: tekan + Orang tua di atas kartumu."
   },
   "samples": {
     "indonesian": "Keluarga Indonesia",
     "prophet": "Keluarga Nabi Muhammad ﷺ"
   },
   "start": {
-    "title": "Nasab",
-    "intro": "Mulai dari diri Anda. Lalu klik kartu Anda untuk menambahkan kerabat.",
-    "yourName": "Nama Anda",
+    "lead": "Mulai dari dirimu",
+    "yourName": "Nama kamu",
     "gender": "Jenis kelamin",
     "male": "Laki-laki",
     "female": "Perempuan",
-    "sample": "Pakai contoh silsilah",
-    "create": "Buat silsilah"
+    "create": "Buat pohon",
+    "sample": "Lihat contoh",
+    "open": "Buka file"
   },
   "canvas": {
     "showDescendants": "Tampilkan keturunan",
