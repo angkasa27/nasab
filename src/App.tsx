@@ -104,6 +104,7 @@ export function App() {
   const [editing, setEditing] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
   const lastSheet = useRef<React.ReactNode>(null)
+  const lastHint = useRef<string | null>(null)
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const toast = useToast()
   const setToast = (message: string) => toast(message, t('close'))
@@ -360,6 +361,8 @@ export function App() {
   const closeSheet = () => (warisOn ? setWarisFor(null) : setEditing(false))
 
   const hint = mode === 'mahram' ? t('app.mahramHint') : mode === 'waris' && !warisOn ? t('app.warisHint') : null
+  // Like the sheet: keep the last text while the hint fades out.
+  if (hint) lastHint.current = hint
 
   return (
     <div className="app">
@@ -489,7 +492,7 @@ export function App() {
             }
           />
         </EditorContext.Provider>
-        {hint && <div className="hint">{hint}</div>}
+        <div className={`hint ${hint ? 'shown' : ''}`}>{hint ?? lastHint.current}</div>
         <Sheet open={!!sheetBody} onClose={closeSheet}>
           {sheetBody ?? lastSheet.current}
         </Sheet>

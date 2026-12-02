@@ -322,12 +322,18 @@ button { font: inherit; color: inherit; }
 main { position: relative; flex: 1; min-height: 0; display: flex; }
 .canvas { flex: 1; min-width: 0; height: 100%; }
 .hint {
-  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 16px; left: 50%; translate: -50% 0;
   max-width: calc(100% - 32px);
   padding: 8px 16px; border-radius: 999px;
   background: var(--text); color: var(--surface); font-size: 14px;
   box-shadow: var(--shadow); z-index: 5; pointer-events: none;
+  /* Fades and drops in from just above; leaving, it rises and fades. */
+  opacity: 0; transform: translateY(-8px); visibility: hidden;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s 0.2s;
 }
+.hint.shown { opacity: 1; transform: none; visibility: visible; transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s; }
+@starting-style { .hint.shown { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .hint, .hint.shown { transition: none; } }
 .icon-gap { width: 16px; }
 .dot { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; margin: 0 3px; }
 .dot.male { background: var(--male); }

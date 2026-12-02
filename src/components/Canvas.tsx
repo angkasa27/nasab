@@ -16,7 +16,7 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react'
-import { ChevronDown, ChevronUp, Heart, LocateFixed, Pencil, Plus, User, Users } from 'lucide-react'
+import { ChevronDown, ChevronUp, Heart, Locate, Pencil, Plus, User, Users } from 'lucide-react'
 import type { Gender, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { useTranslation } from 'react-i18next'
@@ -513,7 +513,7 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
       <Background gap={GRID} size={DOT_SIZE} offset={DOT_SIZE / 2} />
       <Controls showInteractive={false} position="bottom-right">
         <ControlButton onClick={onCenter} title={t('app.centerOnViewpoint')} aria-label={t('app.centerOnViewpoint')}>
-          <LocateFixed />
+          <Locate />
         </ControlButton>
       </Controls>
     </ReactFlow>
