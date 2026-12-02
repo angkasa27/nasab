@@ -297,5 +297,9 @@
     "future": "This date is in the future.",
     "diedBeforeBorn": "This is before the birth date.",
     "bornAfterDied": "This is after the death date."
+  },
+  "landing": {
+    "slogan": "Know your nasab, understand mahram and waris",
+    "open": "Open Nasab"
   }
 }

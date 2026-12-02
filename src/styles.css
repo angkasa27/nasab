@@ -668,3 +668,10 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   .search:not(:focus-within) > svg { left: 50%; transform: translate(-50%, -50%); } /* centred in the folded square */
   .search:focus-within { position: absolute; left: 12px; right: 12px; max-width: none; z-index: 2; }
 }
+
+/* Landing page (src/landing.tsx): a placeholder to build on. */
+.landing { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
+.landing > * { margin: 0; }
+.landing h1 { font-size: 48px; font-weight: 900; letter-spacing: -0.02em; }
+.landing p { font-size: 18px; color: var(--muted); }
+.landing .ui-button { margin-top: 8px; text-decoration: none; }

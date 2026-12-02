@@ -297,5 +297,9 @@
     "future": "Tanggal ini belum terjadi.",
     "diedBeforeBorn": "Ini sebelum tanggal lahir.",
     "bornAfterDied": "Ini setelah tanggal wafat."
+  },
+  "landing": {
+    "slogan": "Kenali nasabmu, pahami mahram dan waris",
+    "open": "Buka Nasab"
   }
 }
