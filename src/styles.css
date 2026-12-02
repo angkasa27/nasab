@@ -608,9 +608,10 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 /* Divorced: the person dims; the status stays readable so it can be changed back. */
 .spouse.divorced { background: var(--sunken); }
 .spouse.divorced .spouse-person { opacity: 0.6; }
-/* Two columns: the box centred under the avatar (28px), the label in line with the name (36px in). */
-.spouse .ui-checkbox { grid-column: 1 / -1; gap: 13px; font-size: 13px; }
-.spouse .ui-checkbox-box { margin-left: 5px; }
+/* Box flush with the avatar's left edge, 8px to the label like avatar to name; a 20px first line
+   centres the label on the box (18px + 1px top margin). */
+.spouse .ui-checkbox { grid-column: 1 / -1; gap: 8px; font-size: 13px; }
+.spouse .ui-checkbox > span:last-child { line-height: 20px; }
 .reset-waris, .delete-person { width: 100%; min-height: 44px; } /* solid red (danger), as tall as the primary button */
 .panel .warning { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; font-size: 13px; color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }
 .warning svg { margin-top: 1px; }
