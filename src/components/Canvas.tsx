@@ -10,6 +10,7 @@ import {
   Position,
   ReactFlow,
   useReactFlow,
+  useStore,
   type Edge,
   type EdgeProps,
   type Node,
@@ -190,14 +191,14 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
   return (
     <>
       {!ops.parentUnion(doc, id) && (
-        <NodeToolbar className="nopan nodrag" isVisible position={Position.Top} offset={8}>
+        <NodeToolbar className="nopan nodrag at-top" isVisible position={Position.Top} offset={8}>
           <Menu trigger={pill(t('canvas.parent'))} label={t('canvas.addParent')} className="add pill" side="top" align="center">
             {item('male', t('panel.father'), () => ops.addParent(doc, id, 'male'))}
             {item('female', t('panel.mother'), () => ops.addParent(doc, id, 'female'))}
           </Menu>
         </NodeToolbar>
       )}
-      <NodeToolbar className="nopan nodrag" isVisible position={Position.Left} offset={4}>
+      <NodeToolbar className="nopan nodrag at-left" isVisible position={Position.Left} offset={4}>
         <Menu trigger={side(<Users size={16} />)} label={t('canvas.addSibling')} className="add pair" side="left" align="center">
           {item('male', t('panel.olderBrother'), () => ops.addSibling(doc, id, 'male', 'older'))}
           {item('female', t('panel.olderSister'), () => ops.addSibling(doc, id, 'female', 'older'))}
@@ -207,7 +208,7 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
           {item('female', t('panel.twinSister'), () => ops.addSibling(doc, id, 'female', 'twin'))}
         </Menu>
       </NodeToolbar>
-      <NodeToolbar className="nopan nodrag" isVisible position={Position.Right} offset={4}>
+      <NodeToolbar className="nopan nodrag at-right" isVisible position={Position.Right} offset={4}>
         <Menu trigger={side(<Heart size={16} />)} label={t('canvas.addSpouse')} className="add pair" side="right" align="center">
           {item(ops.opposite(p.gender), t('canvas.newSpouse', { context: p.gender }), () => ops.addSpouse(doc, id))}
           {linkable.length > 0 && (
@@ -223,7 +224,7 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
           )}
         </Menu>
       </NodeToolbar>
-      <NodeToolbar className="nopan nodrag" isVisible position={Position.Bottom} offset={16}>
+      <NodeToolbar className="nopan nodrag at-bottom" isVisible position={Position.Bottom} offset={16}>
         <Menu trigger={pill(t('canvas.child'))} label={t('canvas.addChild')} className="add pill" side="bottom" align="center">
           {unions.length <= 1
             ? [
@@ -473,8 +474,10 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
     })]
   }, [placed, offset])
 
+  const wrap = useRef<HTMLDivElement>(null)
   return (
-    <div className="canvas">
+    <div className="canvas" ref={wrap}>
+    <ZoomVar target={wrap} />
     <ReactFlow
       nodes={nodes}
       edges={edges}
@@ -501,4 +504,18 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
     </ReactFlow>
     </div>
   )
+}
+
+/**
+ * Puts the zoom on the canvas as --zoom, and marks it `far` when zoomed out too far for the
+ * selection's buttons to be useful, so CSS can size or hide them. Its own component, so only
+ * it re-renders while zooming, not the whole canvas.
+ */
+function ZoomVar({ target }: { target: React.RefObject<HTMLDivElement | null> }) {
+  const zoom = useStore((s) => s.transform[2])
+  useEffect(() => {
+    target.current?.style.setProperty('--zoom', String(zoom))
+    target.current?.classList.toggle('far', zoom < 0.6)
+  }, [zoom, target])
+  return null
 }
