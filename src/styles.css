@@ -20,7 +20,7 @@
   --male-soft: #e1eef8;
   --female: #c9503a;
   --female-soft: #fbe4de;
-  --bond: #e0a63a;
+  --bond: var(--accent); /* couples and fold buttons follow the mode, like the bar */
   --danger: #c0392b;
   --good: #3d7d57;
   --warn: #b5651d;
