@@ -301,16 +301,27 @@ const UnionDot = memo(({ id, data }: NodeProps<UnionNodeT>) => {
 
 const nodeTypes = { person: PersonCard, union: UnionDot }
 
+/** Corner radius for every line, to match the rounded cards and buttons. */
+const LINE_RADIUS = 10
+
 /** Children's line: the horizontal bar sits just above the children, below every marriage bracket. */
 function ChildEdge({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps) {
   const centerY = (data?.barY as number | undefined) ?? targetY - 24
-  const [path] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, borderRadius: 0, centerY })
+  const [path] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, borderRadius: LINE_RADIUS, centerY })
   return <BaseEdge path={path} />
 }
 /** A childless couple who don't sit side by side: down from one, across, and up to the other. */
 function CoupleEdge({ sourceX, sourceY, targetX, targetY, data }: EdgeProps) {
   const y = data?.y as number
-  return <BaseEdge path={`M ${sourceX} ${sourceY} V ${y} H ${targetX} V ${targetY}`} />
+  // Rounded corners, never wider than half the run between them.
+  const r = Math.min(LINE_RADIUS, Math.abs(targetX - sourceX) / 2, Math.abs(y - sourceY), Math.abs(y - targetY))
+  const dx = Math.sign(targetX - sourceX)
+  const down = Math.sign(y - sourceY), up = Math.sign(targetY - y)
+  return (
+    <BaseEdge
+      path={`M ${sourceX} ${sourceY} V ${y - down * r} Q ${sourceX} ${y} ${sourceX + dx * r} ${y} H ${targetX - dx * r} Q ${targetX} ${y} ${targetX} ${y + up * r} V ${targetY}`}
+    />
+  )
 }
 const edgeTypes = { child: ChildEdge, couple: CoupleEdge }
 
@@ -504,7 +515,8 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
         target: e.target,
         sourceHandle: flat ? (leftOfDot ? 'sr' : 'sl') : undefined,
         targetHandle: flat ? (leftOfDot ? 'l' : 'r') : partner ? enter(px[e.source], ux[e.target]) : undefined,
-        type: flat ? 'straight' : partner ? 'step' : 'child',
+        type: flat ? 'straight' : partner ? 'smoothstep' : 'child',
+        pathOptions: partner && !flat ? { borderRadius: LINE_RADIUS } : undefined,
         data: e.barY === undefined ? undefined : { barY: e.barY + offset.y },
         className: e.divorced ? `${e.kind} divorced` : e.kind,
       }
