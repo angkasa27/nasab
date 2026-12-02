@@ -311,11 +311,29 @@ button { font: inherit; color: inherit; }
   align-items: center;
   gap: 12px;
   padding: 0 12px;
-  background: var(--bg); /* same cream as the board, like Crest's nav */
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
+  /* A deep shade of the mode's colour (the accent fades on mode switch, and this follows). */
+  --bar: color-mix(in srgb, var(--accent) 72%, #000);
+  --on-bar: rgb(255 255 255 / 0.78);
+  --bar-soft: rgb(255 255 255 / 0.12);
+  background: var(--bar);
+  color: #fff;
   z-index: 50;
-  transition: background 0.2s, border-color 0.2s;
 }
+/* Everything on the dark bar turns light. */
+.toolbar .brand, .toolbar .brand span { color: #fff; }
+.toolbar .ui-segmented { background: var(--bar-soft); border-color: transparent; }
+.toolbar .ui-segmented > button { color: var(--on-bar); }
+.toolbar .ui-segmented > button:hover:not([data-pressed]) { color: #fff; }
+.toolbar .ui-segmented > button[data-pressed] { color: var(--bar); }
+.toolbar .chip { background: var(--bar-soft); color: #fff; }
+.toolbar .chip .ui-button.icon:hover { background: rgb(255 255 255 / 0.16); }
+.toolbar .search .ui-input { background: var(--bar-soft); border-color: transparent; color: #fff; }
+.toolbar .search .ui-input:hover { background: rgb(255 255 255 / 0.16); }
+.toolbar .search .ui-input:focus { border-color: rgb(255 255 255 / 0.5); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.12); }
+.toolbar .search .ui-input::placeholder { color: rgb(255 255 255 / 0.6); }
+.toolbar .search > svg, .toolbar .search:focus-within > svg { color: var(--on-bar); }
+.toolbar .ui-button.icon { color: var(--on-bar); }
+.toolbar .ui-button.icon:hover:not([data-disabled]), .toolbar .ui-button.icon[data-popup-open] { color: #fff; background: var(--bar-soft); }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 900; letter-spacing: -0.01em; color: var(--accent); padding: 0 4px; white-space: nowrap; }
 .brand span { color: var(--text); }
 .modes { flex: 0 0 auto; margin-right: auto; } /* pushes the chip, search and tools to the right */
