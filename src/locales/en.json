@@ -234,8 +234,8 @@
   },
   "waris": {
     "title": "Waris",
-    "estateOf": "Estate of {{name}}",
-    "ifDiedToday": "If {{name}} died today",
+    "headIfDiedToday": "Waris, if they died today",
+    "headEstate": "Waris of their estate",
     "prophet": "Faraid doesn't apply: prophets leave no inheritance (\"We prophets are not inherited from; what we leave is charity\").",
     "notMuslim": "Faraid applies to a Muslim's estate; {{name}} is marked as not Muslim.",
     "rules": "Rules",

@@ -59,8 +59,8 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, money, 
           <Scale size={22} />
         </div>
         <div className="who">
-          <SheetTitle>{t('waris.title')}</SheetTitle>
-          <p className="rel">{t(deceased.deceased ? 'waris.estateOf' : 'waris.ifDiedToday', { name: name(deceasedId) })}</p>
+          <SheetTitle>{name(deceasedId)}</SheetTitle>
+          <p className="rel">{t(deceased.deceased ? 'waris.headEstate' : 'waris.headIfDiedToday')}</p>
         </div>
         <IconButton label={t('close')} onClick={onClose}>
           <X size={18} />
@@ -224,19 +224,21 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, money, 
               </ul>
             </details>
           </section>
-
-          <section>
-            <Button variant="danger" className="reset-waris" disabled={!entered} onClick={onReset}>
-              <RotateCcw size={16} />
-              {t('waris.reset')}
-            </Button>
-          </section>
         </>
       )}
 
       <section>
         <p className="meta">{t('waris.disclaimer')}</p>
       </section>
+
+      {result && !result.error && (
+        <footer className="panel-foot">
+          <Button variant="danger" className="reset-waris" disabled={!entered} onClick={onReset}>
+            <RotateCcw size={16} />
+            {t('waris.reset')}
+          </Button>
+        </footer>
+      )}
     </div>
   )
 }

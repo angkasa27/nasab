@@ -567,12 +567,20 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 /* Panel (inside the sheet). One rhythm for every panel: blocks are sections split by a line,
    16px between sections, 12px inside them, 6px between a label and its field. Text: 14 body,
    13 muted for secondary lines and labels, 14 semibold for section headings. Children set no margins. */
-.panel { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
+.ui-sheet-content { min-height: 100%; display: flex; flex-direction: column; }
+/* A column that fills the sheet, so the footer can sit at the bottom even when the content is short. */
+.panel { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.panel > * { min-width: 0; }
 .panel p { margin: 0; }
 /* Full-bleed: the dividing line runs edge to edge; the content keeps the 16px inset. */
 .panel > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 -16px; padding: 16px 16px 0; border-top: 1px solid var(--line); }
+/* The header keeps one height while the name fits on two lines, so nothing below it moves when the
+   active person changes (a third line may push it). Subtitle: one line, truncated. */
 .panel-head { display: flex; align-items: center; gap: 12px; }
-.panel-head .who { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.panel-head .who { flex: 1; min-width: 0; display: grid; gap: 2px; align-content: center; min-height: calc(2 * 1.2 * 20px + 2px + 1.4 * 14px); }
+.panel-head .rel { line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Delete / Clear: pinned to the sheet's bottom edge, over the content as it scrolls. */
+.panel-foot { position: sticky; bottom: 0; z-index: 1; margin: auto -16px -16px; padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--line); }
 .head-icon { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
 .panel .rel { color: var(--muted); font-size: 14px; }
 .panel h3 { margin: 0; font-size: 15px; color: var(--text); font-weight: 800; }

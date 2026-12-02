@@ -27,6 +27,8 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
   const p = doc.people[id]
   const name = (pid: string) => doc.people[pid].name ?? t('unknown')
   const unions = ops.unionsOf(doc, id)
+  // One line under the name (truncated; the full text is in its tooltip), so the header keeps its height.
+  const subtitle = rels[0] && [label(t, rels[0]), rels.length > 1 && t('panel.also', { list: rels.slice(1).map((r) => label(t, r)).join(', ') })].filter(Boolean).join(' · ')
 
   return (
     <div className="panel">
@@ -34,8 +36,7 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
         <Avatar person={p} large />
         <div className="who">
           <SheetTitle>{name(id)}</SheetTitle>
-          {rels[0] && <p className="rel">{label(t, rels[0])}</p>}
-          {rels.length > 1 && <p className="meta">{t('panel.also', { list: rels.slice(1).map((r) => label(t, r)).join(', ') })}</p>}
+          {rels[0] && <p className="rel" title={subtitle}>{subtitle}</p>}
         </div>
         <Menu trigger={<MoreHorizontal size={18} />} label={t('panel.moreActions')}>
           {id !== viewpoint && (
@@ -100,12 +101,12 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
         </section>
       )}
       {id !== doc.rootId && (
-        <section>
+        <footer className="panel-foot">
           <Button variant="danger" className="delete-person" onClick={() => onDelete(id)}>
             <Trash2 size={16} />
             {t('panel.delete')}
           </Button>
-        </section>
+        </footer>
       )}
     </div>
   )

@@ -234,8 +234,8 @@
   },
   "waris": {
     "title": "Waris",
-    "estateOf": "Harta peninggalan {{name}}",
-    "ifDiedToday": "Jika {{name}} wafat hari ini",
+    "headIfDiedToday": "Waris, jika wafat hari ini",
+    "headEstate": "Waris dari harta peninggalannya",
     "prophet": "Faraid tidak berlaku: para nabi tidak mewariskan harta (\"Kami para nabi tidak diwarisi; apa yang kami tinggalkan adalah sedekah\").",
     "notMuslim": "Faraid berlaku untuk harta seorang Muslim; {{name}} ditandai bukan Muslim.",
     "rules": "Aturan",
