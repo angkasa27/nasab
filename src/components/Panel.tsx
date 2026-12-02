@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarHeart, CalendarX2, Crown, Eraser, Eye, Heart, MoreHorizontal, Trash2, TriangleAlert, User, X } from 'lucide-react'
+import { CalendarHeart, CalendarX2, ChevronRight, Crown, Eraser, Eye, MoreHorizontal, Trash2, TriangleAlert, User, X } from 'lucide-react'
 import type { PartialDate, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { label, type Rel } from '../model/kinship'
@@ -72,23 +72,22 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
           {unions.map((u) => {
             const other = ops.partnerOf(u, id)
             return (
-              <div className="spouse" key={u.id}>
-                <div className="spouse-row">
-                  <Heart size={16} className={u.status === 'divorced' ? 'broken' : 'heart'} />
-                  <Button variant="ghost" className="link-name" onClick={() => onSelect(other)}>
-                    {name(other)}
-                  </Button>
-                  <Select<'married' | 'divorced'>
-                    className="small"
-                    label={t('panel.status')}
-                    value={u.status}
-                    onChange={(status) => apply(ops.editUnion(doc, u.id, { status }))}
-                    items={[
-                      { value: 'married', label: t('panel.married') },
-                      { value: 'divorced', label: t('panel.divorced') },
-                    ]}
-                  />
-                </div>
+              <div className={`spouse ${u.status === 'divorced' ? 'divorced' : ''}`} key={u.id}>
+                <button type="button" className="spouse-person" onClick={() => onSelect(other)}>
+                  <Avatar person={doc.people[other]} />
+                  <span className="spouse-name">{name(other)}</span>
+                  <ChevronRight size={14} className="spouse-go" aria-hidden />
+                </button>
+                <Select<'married' | 'divorced'>
+                  className="small"
+                  label={t('panel.status')}
+                  value={u.status}
+                  onChange={(status) => apply(ops.editUnion(doc, u.id, { status }))}
+                  items={[
+                    { value: 'married', label: t('panel.married') },
+                    { value: 'divorced', label: t('panel.divorced') },
+                  ]}
+                />
                 <Checkbox
                   checked={ops.isConsummated(u)}
                   disabled={u.children.length > 0}

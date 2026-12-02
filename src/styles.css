@@ -597,14 +597,18 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .date.invalid .ui-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent); }
 .field-error { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--danger); }
 .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.spouse { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.spouse + .spouse { padding-top: 12px; border-top: 1px dashed var(--line); }
-.spouse-row { display: flex; align-items: center; gap: 6px; }
-.spouse-row .heart { color: var(--bond); }
-.spouse-row .broken { color: var(--faint); }
-.spouse .ui-checkbox { padding-left: 22px; font-size: 13px; }
-.link-name { flex: 1; min-width: 0; justify-content: flex-start; padding: 0 6px; font-weight: 700; }
-.link-name, .link-name * { overflow: hidden; text-overflow: ellipsis; }
+.spouse { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); }
+.spouse-person { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.spouse-person .avatar { width: 28px; height: 28px; font-size: 12px; }
+.spouse-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; text-underline-offset: 3px; }
+.spouse-go { color: var(--faint); opacity: 0; translate: -4px 0; transition: opacity 0.15s, translate 0.15s var(--ease); }
+.spouse-person:hover .spouse-name, .spouse-person:focus-visible .spouse-name { text-decoration: underline; }
+.spouse-person:hover .spouse-go, .spouse-person:focus-visible .spouse-go { opacity: 1; translate: 0 0; }
+.spouse-person:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+/* Divorced: the person dims; the status stays readable so it can be changed back. */
+.spouse.divorced { background: var(--sunken); }
+.spouse.divorced .spouse-person { opacity: 0.6; }
+.spouse .ui-checkbox { grid-column: 1 / -1; padding-left: 36px; font-size: 13px; } /* under the name: avatar 28 + gap 8 */
 .reset-waris, .delete-person { width: 100%; min-height: 44px; } /* solid red (danger), as tall as the primary button */
 .panel .warning { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; font-size: 13px; color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }
 .warning svg { margin-top: 1px; }
