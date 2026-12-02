@@ -136,7 +136,10 @@
     "newConfirm": "Start a new tree? The current one is replaced",
     "export": "Export",
     "import": "Import",
-    "exportFileName": "nasab.json",
+    "fileName": "{{name}}'s family tree - Nasab",
+    "fileNameUntitled": "Family tree - Nasab",
+    "saveAs": "Save as…",
+    "exportImageFailed": "Could not make the image. Try folding some branches first.",
     "saveFailed": "Could not save to this browser. Use Export to keep a copy.",
     "importInvalid": "That file isn't a family tree export.",
     "importConfirm": "Replace the current tree with this file? (You can undo.)",
@@ -306,5 +309,28 @@
   "landing": {
     "slogan": "Know your nasab, understand mahram and waris",
     "open": "Open Nasab"
+  },
+  "save": {
+    "title": "Save as",
+    "area": "What to save",
+    "areaAll": "Whole tree",
+    "areaScreen": "What's on screen",
+    "format": "Format",
+    "svgHint": "SVG opens properly in web browsers only, not in design or office apps.",
+    "resolution": "Resolution",
+    "size": "{{scale}}x · {{width}} × {{height}} px",
+    "tooBig": "Too big for this browser at {{scale}}x. It will be saved at {{used}}x.",
+    "background": "Background",
+    "backgroundSolid": "Solid",
+    "backgroundNone": "Transparent",
+    "save": "Save",
+    "saving": "Saving…",
+    "show": "Show on cards",
+    "part": {
+      "rel": "Relationship",
+      "birth": "Birth year",
+      "death": "Death year",
+      "badges": "Badges"
+    }
   }
 }

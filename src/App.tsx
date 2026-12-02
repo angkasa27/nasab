@@ -15,10 +15,11 @@ import { NO_MONEY, WarisPanel, type Money } from './components/WarisPanel'
 import type { BadgeInfo } from './components/Badge'
 import { Canvas, EditorContext, FAR_ZOOM, type Editor } from './components/Canvas'
 import { Panel } from './components/Panel'
+import { SAVE_DEFAULTS, SaveDialog, type SaveOptions } from './components/SaveDialog'
 import { Avatar } from './components/Canvas'
 import { CARD, hiddenBy } from './layout/layout'
-import { Button, Confirm, Hint, IconButton, Menu, MenuGroup, MenuItem, MenuSeparator, Submenu, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
-import { ArrowRight, BookOpen, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Palette, Redo2, Scale, Search, TriangleAlert, Undo2, Upload, User, Venus, X } from 'lucide-react'
+import { Button, Confirm, Hint, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, Submenu, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
+import { ArrowRight, BookOpen, Check, Download, Image, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Palette, Redo2, Scale, Search, TriangleAlert, Undo2, Upload, User, Venus, X } from 'lucide-react'
 
 type Mode = 'build' | 'mahram' | 'waris'
 const MODES = [
@@ -112,6 +113,8 @@ export function App() {
   const toast = useToast()
   const setToast = (message: string) => toast(message, t('close'))
   // A tree waiting to replace the current one (from a file or the sample; null = a new tree), with the question to ask.
+  const [saving, setSaving] = useState(false)
+  const [saveOptions, setSaveOptions] = useStored<SaveOptions>('family-tree:save', SAVE_DEFAULTS)
   const [pendingImport, setPendingImport] = useState<{ doc: TreeDoc | null; title: string; confirm: string } | null>(null)
   const flow = useReactFlow()
   // Only re-renders when crossing the line, not on every zoom step.
@@ -361,10 +364,16 @@ export function App() {
     else go()
   }
 
+  // "Rizky Pratama's family tree - Nasab", after the Build viewpoint (you), not whoever mahram or waris picked.
+  const fileName = (ext: string) => {
+    const name = perspective ? doc.people[perspective].name : undefined
+    return `${(name ? t('app.fileName', { name }) : t('app.fileNameUntitled')).replace(/[\\/:*?"<>|]/g, '')}.${ext}`
+  }
+
   const exportJson = () => {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }))
-    a.download = t('app.exportFileName')
+    a.download = fileName('json')
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -504,11 +513,22 @@ export function App() {
             <MenuItem icon={<FilePlus size={16} />} disabled={fresh} onClick={() => setPendingImport({ doc: null, title: t('app.newConfirm'), confirm: t('app.newTree') })}>
               {t('app.newTree')}
             </MenuItem>
+            <MenuItem icon={<Upload size={16} />} onClick={() => importRef.current?.click()}>
+              {t('app.import')}
+            </MenuItem>
             <MenuItem icon={<Download size={16} />} disabled={fresh} onClick={exportJson}>
               {t('app.export')}
             </MenuItem>
-            <MenuItem icon={<Upload size={16} />} onClick={() => importRef.current?.click()}>
-              {t('app.import')}
+            <MenuItem
+              icon={<Image size={16} />}
+              disabled={fresh}
+              onClick={() => {
+                setSelected(null) // no selection ring in the picture; it fades while the dialog opens
+                setSaveOptions({ ...saveOptions, cards }) // start from the cards on screen
+                setSaving(true)
+              }}
+            >
+              {t('app.saveAs')}
             </MenuItem>
             <MenuSeparator />
             <Submenu icon={<BookOpen size={16} />} label={t('app.loadSample')}>
@@ -590,6 +610,15 @@ export function App() {
         <Sheet open={!!sheetBody && !(warisOn && warisHidden)} onClose={closeSheet}>
           {sheetBody ?? lastSheet.current}
         </Sheet>
+        <SaveDialog
+          open={saving}
+          onClose={() => setSaving(false)}
+          options={saveOptions}
+          onOptions={setSaveOptions}
+          hasBadges={Object.keys(badges).length > 0}
+          fileName={fileName}
+          onError={() => setToast(t('app.exportImageFailed'))}
+        />
         <Confirm
           open={!!pendingImport}
           title={pendingImport?.title ?? ''}

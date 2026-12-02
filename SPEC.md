@@ -135,7 +135,7 @@ Build order: perspective, then mahram, then waris (Syafi'i first, then KHI).
 
 ## Out of v1
 
-Photos, notes, adoption and step-children, merging duplicates, linking existing people as parents or children, multiple trees, image/print export, sharing and accounts, a "view as" mode.
+Photos, notes, adoption and step-children, merging duplicates, linking existing people as parents or children, multiple trees, printing on paper sizes, sharing and accounts, a "view as" mode.
 
 ## Known risk
 

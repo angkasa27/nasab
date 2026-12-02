@@ -74,7 +74,7 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
               disabled={unions.length > 0}
               options={(['male', 'female'] as const).map((g) => ({ value: g, className: g, label: t(`start.${g}`), icon: g === 'male' ? <Mars size={16} /> : <Venus size={16} /> }))}
             />
-            {unions.length > 0 && <small className="field-note">{t('panel.genderLocked')}</small>}
+            {unions.length > 0 && <small className="field-hint">{t('panel.genderLocked')}</small>}
           </div>
         </EditForm>
       </section>
