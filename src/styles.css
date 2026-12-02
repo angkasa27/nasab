@@ -504,8 +504,9 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 /* The same toggle on top of a card, where the line from the parents comes in. */
 .card .up-toggle { top: 0; z-index: 2; transition: transform 0.2s var(--ease); }
 /* It comes and goes with the selection, like the add buttons: grows in, shrinks away. Once folded
-   (+N) it stays put. */
-.card.leaving .up-toggle:not(.collapsed) { transform: scale(0); pointer-events: none; }
+   (+N) it stays put, zoomed out too: it says something is hidden. */
+/* And past 40% zoom, the whole button goes, like the ones around the card. */
+.card.leaving .up-toggle:not(.collapsed), .canvas.far .card .up-toggle:not(.collapsed) { transform: scale(0); pointer-events: none; }
 @starting-style { .card .up-toggle { transform: scale(0); } }
 @media (prefers-reduced-motion: reduce) { .card .up-toggle { transition: none; } }
 .card .up-toggle.collapsed { width: auto; min-width: 28px; }
