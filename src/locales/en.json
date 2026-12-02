@@ -118,7 +118,7 @@
   "choose": "Choose…",
   "app": {
     "title": "Nasab",
-    "search": "Search…",
+    "search": "Search",
     "viewingAs": "Viewing as:",
     "deceasedPerson": "Deceased (pewaris)",
     "warisForHint": "Waris is calculated for this person, and labels are relative to them",

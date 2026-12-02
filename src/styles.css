@@ -229,11 +229,11 @@ button { font: inherit; color: inherit; }
   left: 50%;
   width: min(400px, calc(100vw - 32px));
   translate: -50% -50%;
-  padding: 22px;
+  padding: 24px;
   display: grid;
   gap: 8px;
 }
-.ui-dialog-title { margin: 0; font-size: 17px; font-weight: 700; }
+.ui-dialog-title { margin: 0; font-size: 17px; font-weight: 600; }
 .ui-dialog-text { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .ui-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .ui-dialog-actions .ui-button { min-height: 40px; }
@@ -258,7 +258,7 @@ button { font: inherit; color: inherit; }
 .bottom .ui-sheet { height: auto; max-height: 100%; border-radius: 20px 20px 0 0; border-top: 1px solid var(--line); box-shadow: var(--shadow-lg); padding-bottom: env(safe-area-inset-bottom, 0); transform: translateY(var(--drawer-swipe-movement-y, 0)); }
 .bottom .ui-sheet[data-starting-style], .bottom .ui-sheet[data-ending-style] { transform: translateY(100%); }
 .ui-sheet-handle { width: 40px; height: 4px; margin: 8px auto 0; border-radius: 999px; background: var(--line-strong); }
-.ui-sheet-title { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.ui-sheet-title { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
 
 /* Toast */
 .ui-toasts { position: fixed; z-index: 110; left: 50%; bottom: 24px; translate: -50% 0; width: min(420px, calc(100vw - 32px)); display: flex; flex-direction: column-reverse; gap: 8px; outline: 0; }
@@ -297,12 +297,12 @@ button { font: inherit; color: inherit; }
   z-index: 50;
   transition: background 0.2s, border-color 0.2s;
 }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--accent); padding: 0 4px; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--accent); padding: 0 4px; white-space: nowrap; }
 .brand span { color: var(--text); }
 .modes { flex: 0 0 auto; }
 .search { flex: 1 1 200px; max-width: 360px; margin-left: auto; }
 .tools { display: flex; align-items: center; gap: 2px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin-right: 6px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin-right: 8px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; }
 .chip b { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .chip .ui-button.icon { width: 22px; min-height: 22px; margin-right: -4px; border-radius: 50%; color: inherit; }
 .chip .ui-button.icon:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); color: inherit; }
@@ -326,7 +326,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   flex-shrink: 0;
   width: 40px; height: 40px; border-radius: 50%;
   display: grid; place-items: center;
-  font-weight: 700; font-size: 16px;
+  font-weight: 600; font-size: 16px;
   background: var(--male-soft); color: var(--male);
 }
 .avatar.female { background: var(--female-soft); color: var(--female); }
@@ -363,7 +363,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 /* The viewpoint (or the deceased in waris) keeps its accent outline when it's also the selected card. */
 .card.me.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
 .card.unknown { border-style: dashed; background: var(--sunken); box-shadow: none; }
-.card.unknown .name { color: var(--muted); font-weight: 500; font-style: italic; }
+.card.unknown .name { color: var(--muted); font-weight: 500; }
 .card.deceased { background: var(--sunken); }
 .card.deceased .avatar { filter: grayscale(0.85); opacity: 0.75; }
 /* Edit: a small round button floating on the card's top-right corner, like the fold toggle, so it never squeezes the text. */
@@ -378,13 +378,13 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 
 /* + buttons around the selected card */
 .add {
-  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--accent); color: #fff; box-shadow: var(--shadow);
   cursor: pointer;
   transition: transform 0.12s, background 0.12s;
 }
-.add:hover, .add[data-popup-open] { background: color-mix(in srgb, var(--accent) 85%, #000); transform: scale(1.1); }
+.add:hover, .add[data-popup-open] { background: color-mix(in srgb, var(--accent) 85%, #000); }
 .react-flow__node-toolbar { z-index: 30 !important; }
 
 /* Card badge (mahram status, waris share) */
@@ -416,7 +416,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .union-count {
   padding: 1px 7px; border-radius: 999px;
   background: var(--text); color: var(--surface);
-  font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap;
+  font-size: 11px; font-weight: 600; line-height: 16px; white-space: nowrap;
   border: 1px solid color-mix(in srgb, var(--text) 75%, #000); box-shadow: var(--shadow-sm);
 }
 .union-toggle:hover .union-count { background: var(--accent); }
@@ -437,7 +437,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 
 /* Panel (inside the sheet). One rhythm for every panel: blocks are sections split by a line,
    16px between sections, 12px inside them, 6px between a label and its field. Text: 14 body,
-   13 muted for secondary lines and labels, 12 caps for section headings. Children set no margins. */
+   13 muted for secondary lines and labels, 14 semibold for section headings. Children set no margins. */
 .panel { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
 .panel p { margin: 0; }
 /* Full-bleed: the dividing line runs edge to edge; the content keeps the 16px inset. */
@@ -446,7 +446,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .panel-head .who { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .head-icon { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
 .panel .rel { color: var(--muted); font-size: 14px; }
-.panel h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); font-weight: 600; }
+.panel h3 { margin: 0; font-size: 14px; color: var(--text); font-weight: 600; }
 .meta { font-size: 13px; color: var(--muted); }
 .edit { display: grid; gap: 12px; }
 .field { display: grid; gap: 6px; }
@@ -474,7 +474,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .rows li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
 .rows.quiet li { background: var(--sunken); border-color: transparent; }
 .row-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
-.share { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.share { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
 .amount { font-size: 14px; font-variant-numeric: tabular-nums; }
 /* Estate → heirs: labels left, amounts right-aligned, the result row on a line of its own. */
 .ledger { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; font-size: 14px; }
@@ -487,9 +487,9 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 
 /* Start screen */
 .start-wrap { min-height: 100%; display: grid; place-items: center; padding: 24px 16px; }
-.start { width: 100%; max-width: 380px; padding: 32px 28px; display: grid; gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.start { width: 100%; max-width: 380px; padding: 32px 28px; display: grid; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
 .start-logo { justify-self: center; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
-.start h1 { margin: 0; font-size: 24px; text-align: center; }
+.start h1 { margin: 0; font-size: 24px; font-weight: 600; text-align: center; }
 .start p { margin: -8px 0 0; color: var(--muted); line-height: 1.5; text-align: center; }
 .start-sample { margin-top: -8px; color: var(--muted); }
 .gender > button { min-height: 40px; }
