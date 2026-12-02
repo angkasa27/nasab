@@ -28,7 +28,7 @@ const MODES = [
 ] as const
 
 const KEY = 'family-tree'
-/** The default logo, navy (public/logo.svg; also the favicon until a tree is open). Relative, like Vite's base. */
+/** The default logo, navy (public/logo.svg; also the favicon until a tree is open). */
 const LOGO = `${import.meta.env.BASE_URL}logo.svg`
 const NO_INPUTS = { answers: {}, money: NO_MONEY }
 

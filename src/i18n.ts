@@ -8,7 +8,7 @@ export const LANGUAGES = { en: 'English', id: 'Bahasa Indonesia' } as const
 export type Language = keyof typeof LANGUAGES
 const KEY = 'family-tree:lang'
 
-/** Saved choice, else the browser's language (Indonesian for id-*), else English. */
+/** Saved choice, else English on /en/ (the English link), else the browser's language (Indonesian for id-*), else English. */
 function initialLanguage(): Language {
   try {
     const saved = localStorage.getItem(KEY)
@@ -16,6 +16,7 @@ function initialLanguage(): Language {
   } catch {
     /* storage unavailable */
   }
+  if (location.pathname.startsWith('/en/')) return 'en'
   return navigator.language?.toLowerCase().startsWith('id') ? 'id' : 'en'
 }
 
