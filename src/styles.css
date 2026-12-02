@@ -5,15 +5,15 @@
 :root { transition: --accent 0.3s var(--ease), --accent-soft 0.3s var(--ease); }
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 :root {
-  /* Cream paper and navy ink, one strong blue; sky, butter, coral and sage for colour moments. */
+  /* Cream paper and navy ink; lines and fills are a warm grey so only the mode colour reads as colour. */
   --bg: #fbf5e6;
   --surface: #fffdf7;
-  --sunken: #f6eedb;
+  --sunken: #f2efe8;
   --text: #172238;
-  --muted: #5c5444;
-  --faint: #a0957e;
-  --line: #eadfc6;
-  --line-strong: #d9cba8;
+  --muted: #5d5a53;
+  --faint: #a19d93;
+  --line: #e5e0d6;
+  --line-strong: #cdc7ba;
   --accent: #2b6cc4;
   --accent-soft: #e2ecf9;
   --male: #2f78b0;
