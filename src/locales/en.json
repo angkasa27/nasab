@@ -133,7 +133,7 @@
     "undo": "Undo",
     "redo": "Redo",
     "newTree": "New tree",
-    "newConfirm": "Start a new tree? The current one is replaced. (You can undo after creating it.)",
+    "newConfirm": "Start a new tree? The current one is replaced",
     "export": "Export",
     "import": "Import",
     "exportFileName": "nasab.json",

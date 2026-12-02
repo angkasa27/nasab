@@ -133,7 +133,7 @@
     "undo": "Urungkan",
     "redo": "Ulangi",
     "newTree": "Silsilah baru",
-    "newConfirm": "Mulai silsilah baru? Silsilah saat ini diganti. (Bisa diurungkan setelah dibuat.)",
+    "newConfirm": "Mulai silsilah baru? Silsilah saat ini diganti",
     "export": "Ekspor",
     "import": "Impor",
     "exportFileName": "nasab.json",
