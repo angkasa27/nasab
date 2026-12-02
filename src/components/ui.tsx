@@ -171,7 +171,7 @@ export function Menu({ trigger, label, className = 'ui-button icon', side = 'bot
   return (
     <BaseMenu.Root>
       {tip ? (
-        <Tip label={label} side={side === 'bottom' ? 'top' : 'bottom'}>
+        <Tip label={label} side="top">
           {button}
         </Tip>
       ) : (

@@ -15,7 +15,7 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react'
-import { ChevronDown, ChevronUp, LocateFixed, Pencil, Plus, User } from 'lucide-react'
+import { ChevronDown, ChevronUp, Heart, LocateFixed, Pencil, Plus, User, Users } from 'lucide-react'
 import type { Gender, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { useTranslation } from 'react-i18next'
@@ -157,7 +157,10 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
   )
 })
 
-/** The + buttons around a selected card: parents above, siblings left, spouse right, children below. */
+/**
+ * The add buttons around a selected card: parents above, siblings left, spouse right, children below.
+ * Above and below have room for a label; the sides sit in the narrow gap between cards, so they show the relationship's icon instead.
+ */
 function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Editor['apply'] }) {
   const { t } = useTranslation()
   const p = doc.people[id]
@@ -166,7 +169,19 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
   const unions = ops.unionsOf(doc, id)
   const linkable = ops.linkCandidates(doc, id)
   const add = (r: ops.Result) => apply(r, true)
-  const plus = <Plus size={16} strokeWidth={2.5} />
+  // The sides: a small + and the relationship's icon, narrow enough for the gap between two cards.
+  const side = (icon: React.ReactNode) => (
+    <>
+      <Plus size={12} strokeWidth={3} />
+      {icon}
+    </>
+  )
+  const pill = (text: string) => (
+    <>
+      <Plus size={16} strokeWidth={2.5} />
+      {text}
+    </>
+  )
   const item = (g: Gender, text: string, r: () => ops.Result) => (
     <MenuItem key={text} icon={<Dot g={g} />} onClick={() => add(r())}>
       {text}
@@ -176,14 +191,14 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
     <>
       {!ops.parentUnion(doc, id) && (
         <NodeToolbar className="nopan nodrag" isVisible position={Position.Top} offset={8}>
-          <Menu trigger={plus} label={t('canvas.addParent')} className="add" side="top" align="center">
+          <Menu trigger={pill(t('canvas.parent'))} label={t('canvas.addParent')} className="add pill" side="top" align="center">
             {item('male', t('panel.father'), () => ops.addParent(doc, id, 'male'))}
             {item('female', t('panel.mother'), () => ops.addParent(doc, id, 'female'))}
           </Menu>
         </NodeToolbar>
       )}
-      <NodeToolbar className="nopan nodrag" isVisible position={Position.Left} offset={8}>
-        <Menu trigger={plus} label={t('canvas.addSibling')} className="add" side="left" align="center">
+      <NodeToolbar className="nopan nodrag" isVisible position={Position.Left} offset={4}>
+        <Menu trigger={side(<Users size={16} />)} label={t('canvas.addSibling')} className="add pair" side="left" align="center">
           {item('male', t('panel.olderBrother'), () => ops.addSibling(doc, id, 'male', 'older'))}
           {item('female', t('panel.olderSister'), () => ops.addSibling(doc, id, 'female', 'older'))}
           {item('male', t('panel.youngerBrother'), () => ops.addSibling(doc, id, 'male', 'younger'))}
@@ -192,8 +207,8 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
           {item('female', t('panel.twinSister'), () => ops.addSibling(doc, id, 'female', 'twin'))}
         </Menu>
       </NodeToolbar>
-      <NodeToolbar className="nopan nodrag" isVisible position={Position.Right} offset={8}>
-        <Menu trigger={plus} label={t('canvas.addSpouse')} className="add" side="right" align="center">
+      <NodeToolbar className="nopan nodrag" isVisible position={Position.Right} offset={4}>
+        <Menu trigger={side(<Heart size={16} />)} label={t('canvas.addSpouse')} className="add pair" side="right" align="center">
           {item(ops.opposite(p.gender), t('canvas.newSpouse', { context: p.gender }), () => ops.addSpouse(doc, id))}
           {linkable.length > 0 && (
             <MenuGroup label={t('panel.linkSpouse', { context: p.gender })}>
@@ -209,7 +224,7 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
         </Menu>
       </NodeToolbar>
       <NodeToolbar className="nopan nodrag" isVisible position={Position.Bottom} offset={16}>
-        <Menu trigger={plus} label={t('canvas.addChild')} className="add" side="bottom" align="center">
+        <Menu trigger={pill(t('canvas.child'))} label={t('canvas.addChild')} className="add pill" side="bottom" align="center">
           {unions.length <= 1
             ? [
                 item('male', t('panel.son'), () => ops.addChild(doc, id, 'male', unions[0]?.id)),

@@ -385,6 +385,9 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   transition: transform 0.12s, background 0.12s;
 }
 .add:hover, .add[data-popup-open] { background: color-mix(in srgb, var(--accent) 85%, #000); }
+.add.pill, .add.pair { width: auto; display: inline-flex; align-items: center; border-radius: 16px; white-space: nowrap; }
+.add.pill { gap: 4px; padding: 0 12px 0 8px; font-size: 13px; font-weight: 500; }
+.add.pair { gap: 2px; padding: 0 8px; }
 .react-flow__node-toolbar { z-index: 30 !important; }
 
 /* Card badge (mahram status, waris share) */

@@ -176,6 +176,8 @@
     "showAncestors": "Show parents and their family",
     "hideAncestors": "Hide parents and their family",
     "relativesHidden": "Some relatives are hidden by the fold at {{name}}. Click to show them.",
+    "parent": "Parent",
+    "child": "Child",
     "addParent": "Add parent",
     "addSibling": "Add sibling",
     "addSpouse": "Add spouse",
