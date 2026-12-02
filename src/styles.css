@@ -544,6 +544,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .union-toggle:hover .union-count { background: var(--accent); }
 /* The same toggle on top of a card, where the line from the parents comes in. */
 .card .up-toggle { top: 0; z-index: 2; transition: transform 0.2s var(--ease); }
+.card.me .up-toggle { top: -5px; } /* on the viewpoint ring (2px gap + 3px ring outside the card), not the card's edge */
 /* It comes and goes with the selection, like the add buttons: grows in, shrinks away. Once folded
    (+N) it stays put, zoomed out too: it says something is hidden. */
 /* And past 40% zoom, the whole button goes, like the ones around the card. */
