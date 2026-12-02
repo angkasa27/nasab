@@ -2,7 +2,7 @@
  * Our UI kit: thin, styled wrappers over Base UI (behaviour, focus, keyboard, positioning).
  * Styling lives in styles.css under the `ui-*` classes; Base UI exposes state as data-* attributes.
  */
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react'
 import { Autocomplete } from '@base-ui/react/autocomplete'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Button as BaseButton } from '@base-ui/react/button'
@@ -427,5 +427,38 @@ export function SearchBox({ items, toText, render, onPick, placeholder, empty, i
         </Autocomplete.Positioner>
       </Autocomplete.Portal>
     </Autocomplete.Root>
+  )
+}
+
+/**
+ * The floating hint over the canvas. Its words fade out and back in when they change while the
+ * box resizes to fit, and it keeps its last words while it fades away (styles.css).
+ */
+export function Hint({ text }: { text: string | null }) {
+  const [shown, setShown] = useState(text)
+  const [fading, setFading] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const measure = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!text || text === shown) return
+    if (!shown) return setShown(text) // nothing on screen to fade out first
+    setFading(true)
+    const timer = setTimeout(() => {
+      setShown(text)
+      setFading(false)
+    }, 120)
+    return () => clearTimeout(timer)
+  }, [text])
+  // An explicit width (from an unwrapped copy of the words), so the box can animate to the new one.
+  useLayoutEffect(() => {
+    if (box.current && measure.current) box.current.style.width = `${measure.current.offsetWidth + 32}px` // + the side padding
+  }, [shown])
+  return (
+    <div ref={box} className={`hint ${text ? 'shown' : ''}`}>
+      <span className={fading ? 'fading' : ''}>{shown}</span>
+      <span ref={measure} className="hint-measure" aria-hidden>
+        {shown}
+      </span>
+    </div>
   )
 }

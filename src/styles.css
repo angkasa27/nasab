@@ -335,11 +335,16 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   box-shadow: var(--shadow); z-index: 5; pointer-events: none;
   /* Fades and drops in from just above; leaving, it rises and fades. */
   opacity: 0; transform: translateY(-8px); visibility: hidden;
-  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s 0.2s;
+  text-align: center;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), width 0.2s var(--ease), visibility 0s 0.2s;
 }
-.hint.shown { opacity: 1; transform: none; visibility: visible; transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s; }
+.hint.shown { opacity: 1; transform: none; visibility: visible; transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), width 0.2s var(--ease), visibility 0s; }
+/* New words: the old ones fade out, then the new ones fade in while the box resizes (Hint in ui.tsx). */
+.hint > span { display: block; transition: opacity 0.12s var(--ease); }
+.hint > span.fading { opacity: 0; }
+.hint > .hint-measure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; }
 @starting-style { .hint.shown { opacity: 0; transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .hint, .hint.shown { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hint, .hint.shown, .hint > span { transition: none; } }
 .icon-gap { width: 16px; }
 .dot { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; margin: 0 3px; }
 .dot.male { background: var(--male); }
@@ -456,9 +461,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .badge { transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); }
 .badge.leaving { opacity: 0; transform: scale(0.6); pointer-events: none; }
 @starting-style { .badge { opacity: 0; transform: scale(0.6); } }
-.hint > span { display: block; transition: opacity 0.2s var(--ease); }
-@starting-style { .hint > span { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .badge, .hint > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .badge { transition: none; } }
 .badge.accent { color: var(--surface); background: var(--accent); border-color: var(--accent); font-variant-numeric: tabular-nums; }
 .union { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--bond); }
 /* The fold toggle: always visible on couples with children (a 20px button with a chevron), 28px hit area. */

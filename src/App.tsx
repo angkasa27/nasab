@@ -16,7 +16,7 @@ import { Canvas, EditorContext, type Editor } from './components/Canvas'
 import { Panel } from './components/Panel'
 import { Avatar } from './components/Canvas'
 import { CARD, hiddenBy } from './layout/layout'
-import { Button, Confirm, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, Submenu, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
+import { Button, Confirm, Hint, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, Submenu, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
 import {
   ArrowRight, BookOpen, TriangleAlert, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
 } from 'lucide-react'
@@ -104,7 +104,6 @@ export function App() {
   const [editing, setEditing] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
   const lastSheet = useRef<React.ReactNode>(null)
-  const lastHint = useRef<string | null>(null)
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const toast = useToast()
   const setToast = (message: string) => toast(message, t('close'))
@@ -361,8 +360,6 @@ export function App() {
   const closeSheet = () => (warisOn ? setWarisFor(null) : setEditing(false))
 
   const hint = mode === 'mahram' ? t('app.mahramHint') : mode === 'waris' && !warisOn ? t('app.warisHint') : null
-  // Like the sheet: keep the last text while the hint fades out.
-  if (hint) lastHint.current = hint
 
   return (
     <div className="app">
@@ -492,9 +489,7 @@ export function App() {
             }
           />
         </EditorContext.Provider>
-        <div className={`hint ${hint ? 'shown' : ''}`}>
-          <span key={hint ?? lastHint.current}>{hint ?? lastHint.current}</span>
-        </div>
+        <Hint text={hint} />
         <Sheet open={!!sheetBody} onClose={closeSheet}>
           {sheetBody ?? lastSheet.current}
         </Sheet>
