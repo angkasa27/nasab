@@ -121,6 +121,7 @@
     "search": "Search",
     "viewingAs": "Viewing as:",
     "deceasedPerson": "Deceased (pewaris)",
+    "mahramForHint": "Mahram is shown for this person, and labels are relative to them",
     "warisForHint": "Waris is calculated for this person, and labels are relative to them",
     "viewingAsHint": "Labels are relative to this person",
     "resetView": "Back to the default view",

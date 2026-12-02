@@ -313,7 +313,8 @@ const edgeTypes = { child: ChildEdge, couple: CoupleEdge }
 
 interface Props {
   doc: TreeDoc
-  viewpoint: string
+  /** The ringed card; null in mahram or waris before anyone is picked. */
+  viewpoint: string | null
   /** Optional badge per person (mahram status, or waris share). */
   badges: Record<string, BadgeInfo>
   labels: Record<string, string>

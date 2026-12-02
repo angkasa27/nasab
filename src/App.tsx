@@ -151,6 +151,11 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.mode = doc ? mode : 'build' // the start screen has no mode
   }, [mode, !!doc])
+  // Mahram and waris each have their own picked person, separate from the build viewpoint, and none
+  // until the user clicks someone (switching mode starts with nobody picked).
+  const [mahramFor, setMahramFor] = useState<string | null>(null)
+  const mahramOn = !!(mode === 'mahram' && doc && mahramFor && doc.people[mahramFor])
+  const mahramRels = useMemo(() => (mahramOn ? relationships(doc!, mahramFor!) : {}), [mahramOn, doc, mahramFor])
   // Waris calculator: who for, the user's answers to "who died first?", and the result.
   const [warisFor, setWarisFor] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Answers>({})
@@ -192,23 +197,25 @@ export function App() {
       ])
       return Object.fromEntries([...out, ...skipped, ...heirs]) as Record<string, BadgeInfo>
     }
-    if (!doc || !perspective || mode !== 'mahram') return {}
+    if (!mahramOn) return {}
     const tone = { mahram: 'good', 'non-mahram': 'muted', 'cannot-marry-now': 'warn' } as const
     return Object.fromEntries(
-      Object.entries(mahram(doc, perspective)).map(([id, m]) => {
-        const who = rels[id]?.[0] ? label(t, rels[id][0]) : ''
+      Object.entries(mahram(doc!, mahramFor!)).map(([id, m]) => {
+        const who = mahramRels[id]?.[0] ? label(t, mahramRels[id][0]) : ''
         return [id, { text: t(`mahram_${m.status}`), tip: m.basis ? t('app.mahramTip', { who, basis: t(`basis_${m.basis}`) }) : who, tone: tone[m.status] }]
       }),
     )
-  }, [warisOn, warisResult, doc, perspective, mode, rels, t])
-  // With the calculator open, the deceased anchors the view: the ring, and every label relative to them,
-  // so the cards agree with the shares. The saved viewpoint is untouched for the other modes.
-  const viewpoint = warisOn ? warisFor! : perspective!
+  }, [warisOn, warisResult, doc, mahramOn, mahramFor, mahramRels, t])
+  // The person picked in mahram or waris anchors the view: the ring, and every label relative to them,
+  // so the cards agree with the badges. Nobody picked there: no ring, labels stay relative to the build
+  // viewpoint (still true for the family). The saved viewpoint is untouched by the other modes.
+  const picked = warisOn ? warisFor! : mahramOn ? mahramFor! : null
+  const viewpoint = mode === 'build' ? perspective! : picked
   const labels = useMemo(() => {
-    const out = Object.fromEntries(Object.entries(warisOn ? warisRels : rels).map(([id, r]) => [id, label(t, r[0])]))
+    const out = Object.fromEntries(Object.entries(warisOn ? warisRels : mahramOn ? mahramRels : rels).map(([id, r]) => [id, label(t, r[0])]))
     if (warisOn) out[warisFor!] = t('app.deceasedPerson')
     return out
-  }, [warisOn, warisRels, warisFor, rels, t])
+  }, [warisOn, warisRels, warisFor, mahramOn, mahramRels, rels, t])
 
   if (!doc)
     return (
@@ -282,9 +289,10 @@ export function App() {
       setEditing(false)
       if (warisOn) setHintAfterSheet(true)
       setWarisFor(null)
+      setMahramFor(null)
       return
     }
-    if (mode === 'mahram') setSavedPerspective(id)
+    if (mode === 'mahram') setMahramFor(id)
     if (mode === 'waris') {
       setAnswers({})
       setWarisFor(id)
@@ -297,6 +305,14 @@ export function App() {
     setMode(m)
     setSelected(null)
     setEditing(false)
+    setMahramFor(null)
+    setWarisFor(null)
+  }
+  /** The chip's x in mahram or waris: back to nobody picked. */
+  const unpick = () => {
+    setSelected(null)
+    setMahramFor(null)
+    setWarisFor(null)
   }
 
   /** Deletes a person right away; the toast offers Undo instead of asking first. */
@@ -353,7 +369,7 @@ export function App() {
       madhhab={madhhab}
       onMadhhab={setMadhhab}
       labelOf={(id) => (warisRels[id]?.[0] ? label(t, warisRels[id][0]) : '')}
-      onClose={() => setWarisFor(null)}
+      onClose={unpick}
     />
   ) : panelOpen ? (
     <Panel
@@ -371,9 +387,9 @@ export function App() {
   ) : null
   // Keep showing the last content while the sheet animates closed.
   if (sheetBody) lastSheet.current = sheetBody
-  const closeSheet = () => (warisOn ? setWarisFor(null) : setEditing(false))
+  const closeSheet = () => (warisOn ? unpick() : setEditing(false))
 
-  const hint = mode === 'mahram' ? t('app.mahramHint') : mode === 'waris' && !warisOn && !hintAfterSheet ? t('app.warisHint') : null
+  const hint = mode === 'mahram' && !mahramOn ? t('app.mahramHint') : mode === 'waris' && !warisOn && !hintAfterSheet ? t('app.warisHint') : null
 
   return (
     <div className="app">
@@ -389,21 +405,33 @@ export function App() {
           onChange={switchMode}
           options={MODES.map(({ mode: m, icon: Icon }) => ({ value: m, label: t(`app.mode_${m}`), icon: <Icon size={16} /> }))}
         />
-        <Tip label={t(warisOn ? 'app.warisForHint' : 'app.viewingAsHint')}>
-          <span className="chip">
-            {warisOn ? <Scale size={15} /> : <Eye size={15} />}
-            <b>{nameOf(viewpoint)}</b>
-            {warisOn ? (
-              <Button variant="icon" aria-label={t('close')} onClick={() => setWarisFor(null)}>
-                <X size={14} />
-              </Button>
-            ) : perspective !== doc.rootId && (
-              <Button variant="icon" aria-label={t('app.resetView')} onClick={() => setSavedPerspective(null)}>
-                <X size={14} />
-              </Button>
-            )}
-          </span>
-        </Tip>
+        {/* Build: whose view the labels use (x resets it). Mahram and waris: the picked person, always
+            with an x that unpicks; no chip until someone is picked. */}
+        {mode === 'build' ? (
+          <Tip label={t('app.viewingAsHint')}>
+            <span className="chip">
+              <Eye size={15} />
+              <b>{nameOf(perspective!)}</b>
+              {perspective !== doc.rootId && (
+                <Button variant="icon" aria-label={t('app.resetView')} onClick={() => setSavedPerspective(null)}>
+                  <X size={14} />
+                </Button>
+              )}
+            </span>
+          </Tip>
+        ) : (
+          picked && (
+            <Tip label={t(warisOn ? 'app.warisForHint' : 'app.mahramForHint')}>
+              <span className="chip">
+                {warisOn ? <Scale size={15} /> : <HeartHandshake size={15} />}
+                <b>{nameOf(picked)}</b>
+                <Button variant="icon" aria-label={t('close')} onClick={unpick}>
+                  <X size={14} />
+                </Button>
+              </span>
+            </Tip>
+          )
+        )}
         <SearchBox
           className="search"
           icon={<Search size={16} />}
@@ -418,7 +446,11 @@ export function App() {
               </span>
             </>
           )}
-          onPick={focusOn}
+          // In mahram and waris, picking from search picks that person, like clicking their card.
+          onPick={(id) => {
+            focusOn(id)
+            if (mode !== 'build') onSelect(id)
+          }}
           placeholder={t('app.search')}
           empty={t('app.noMatches')}
         />
@@ -492,7 +524,8 @@ export function App() {
             onSelect={onSelect}
             building={mode === 'build'}
             onOpen={(id) => mode === 'build' && editor.edit(id)}
-            onCenter={() => focusOn(viewpoint)}
+            // Nobody picked (mahram, waris): just go to the build viewpoint, without selecting anyone.
+            onCenter={() => (viewpoint ? focusOn(viewpoint) : flow.fitView({ nodes: [{ id: perspective! }], maxZoom: 1.2, duration: 400 }))}
             collapsed={collapsed}
             onToggle={(id) =>
               setCollapsed((s) => {
