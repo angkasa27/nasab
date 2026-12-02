@@ -608,7 +608,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 /* Divorced: the person dims; the status stays readable so it can be changed back. */
 .spouse.divorced { background: var(--sunken); }
 .spouse.divorced .spouse-person { opacity: 0.6; }
-.spouse .ui-checkbox { grid-column: 1 / -1; padding-left: 36px; font-size: 13px; } /* under the name: avatar 28 + gap 8 */
+.spouse .ui-checkbox { grid-column: 1 / -1; font-size: 13px; } /* lined up with the avatar, at the row's left edge */
 .reset-waris, .delete-person { width: 100%; min-height: 44px; } /* solid red (danger), as tall as the primary button */
 .panel .warning { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; font-size: 13px; color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }
 .warning svg { margin-top: 1px; }
