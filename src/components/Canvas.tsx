@@ -180,7 +180,7 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
   const pill = (text: string) => (
     <>
       <Plus size={16} strokeWidth={2.5} />
-      {text}
+      <span>{text}</span>
     </>
   )
   const item = (g: Gender, text: string, r: () => ops.Result) => (

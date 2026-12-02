@@ -382,11 +382,10 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   display: grid; place-items: center;
   background: var(--accent); color: #fff; box-shadow: var(--shadow);
   cursor: pointer;
-  transition: transform 0.12s, background 0.12s;
 }
 .add:hover, .add[data-popup-open] { background: color-mix(in srgb, var(--accent) 85%, #000); }
 /* The selection's buttons (add, edit) keep their size from 80% zoom up, shrink below that (each toward
-   the card), and hide below 40% (`far`, set in Canvas.tsx). */
+   the card), and fold away below 40% (`far`, set in Canvas.tsx). */
 .add { scale: min(1, calc(var(--zoom, 1) / 0.8)); }
 .at-top .add { transform-origin: center bottom; }
 .at-bottom .add { transform-origin: center top; }
@@ -394,7 +393,26 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .at-right .add { transform-origin: left center; }
 /* Inside the card, so already scaled by the zoom: undo that, then apply the same rule as .add. */
 .card .ui-button.card-edit { scale: min(calc(1 / var(--zoom, 1)), 1.25); }
-.canvas.far .react-flow__node-toolbar, .canvas.far .card-edit { display: none; }
+/* Past 40% they don't just vanish: the content fades, the pill closes to a circle, then the circle
+   shrinks into the card. Coming back plays it in reverse. Each state lists its own timings, because
+   the order flips: going out is clip → scale, coming in is scale → clip. Uses `transform` for this and
+   the `scale` property for the zoom, so the two compose. */
+.add, .card .ui-button.card-edit {
+  clip-path: inset(-12px round 28px); /* past the edge, so the shadow isn't clipped */
+  transition: transform 0.2s var(--ease), clip-path 0.16s var(--ease) 0.12s, visibility 0s, background 0.12s, border-color 0.12s, color 0.12s;
+}
+.add > *, .card-edit > * { transition: opacity 0.12s 0.2s; }
+.canvas.far .add, .canvas.far .card .ui-button.card-edit {
+  clip-path: inset(0 calc(50% - 16px) round 16px);
+  transform: scale(0);
+  visibility: hidden;
+  pointer-events: none;
+  transition: clip-path 0.16s var(--ease) 0.06s, transform 0.2s var(--ease) 0.18s, visibility 0s 0.38s;
+}
+.canvas.far .add > *, .canvas.far .card-edit > * { opacity: 0; transition: opacity 0.08s; }
+@media (prefers-reduced-motion: reduce) {
+  .add, .card .ui-button.card-edit, .add > *, .card-edit > * { transition: none; }
+}
 .add.pill, .add.pair { width: auto; display: inline-flex; align-items: center; border-radius: 16px; white-space: nowrap; }
 .add.pill { gap: 4px; padding: 0 12px 0 8px; font-size: 13px; font-weight: 500; }
 .add.pair { gap: 2px; padding: 0 8px; }
