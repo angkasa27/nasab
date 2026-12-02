@@ -101,7 +101,7 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
       )}
       {id !== doc.rootId && (
         <section>
-          <Button className="delete-person" onClick={() => onDelete(id)}>
+          <Button variant="danger" className="delete-person" onClick={() => onDelete(id)}>
             <Trash2 size={16} />
             {t('panel.delete')}
           </Button>

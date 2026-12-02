@@ -226,7 +226,7 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, money, 
           </section>
 
           <section>
-            <Button className="reset-waris" disabled={!entered} onClick={onReset}>
+            <Button variant="danger" className="reset-waris" disabled={!entered} onClick={onReset}>
               <RotateCcw size={16} />
               {t('waris.reset')}
             </Button>
