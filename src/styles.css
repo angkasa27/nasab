@@ -609,5 +609,6 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   .search { flex: 0 0 44px; }
   .search:not(:focus-within) .ui-input { padding-right: 0; cursor: pointer; }
   .search:not(:focus-within) .ui-input::placeholder { color: transparent; }
+  .search:not(:focus-within) > svg { left: 50%; transform: translate(-50%, -50%); } /* centred in the folded square */
   .search:focus-within { position: absolute; left: 12px; right: 12px; max-width: none; z-index: 2; }
 }
