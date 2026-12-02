@@ -157,7 +157,7 @@ button { font: inherit; color: inherit; }
 .ui-tooltip[data-starting-style], .ui-tooltip[data-ending-style] { opacity: 0; transform: scale(0.96); }
 
 /* Segmented (ToggleGroup) */
-.ui-segmented { display: flex; padding: 3px; gap: 2px; background: var(--sunken); border: 1px solid var(--line); border-radius: 12px; }
+.ui-segmented { position: relative; display: flex; padding: 3px; gap: 2px; background: var(--sunken); border: 1px solid var(--line); border-radius: 12px; }
 .ui-segmented > button {
   flex: 1;
   display: inline-flex;
@@ -173,10 +173,22 @@ button { font: inherit; color: inherit; }
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  position: relative; /* above the indicator */
+  transition: color 0.15s;
 }
 .ui-segmented > button:hover:not([data-pressed]) { color: var(--text); }
-.ui-segmented > button[data-pressed] { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
+.ui-segmented > button[data-pressed] { color: var(--accent); }
+/* The pressed look: one surface that slides to the pressed button (placed by Segmented in ui.tsx).
+   Hidden until it has been placed, so it doesn't slide in from the left edge on load. */
+.ui-segmented::before {
+  content: '';
+  position: absolute; top: 3px; bottom: 3px; left: 0;
+  width: var(--w); translate: var(--x) 0;
+  border-radius: 9px; background: var(--surface); box-shadow: var(--shadow-sm);
+  transition: translate 0.25s var(--ease), width 0.25s var(--ease);
+}
+.ui-segmented:not([style*='--w'])::before { display: none; }
+@media (prefers-reduced-motion: reduce) { .ui-segmented::before { transition: none; } }
 
 /* Switch */
 .ui-switch { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; cursor: pointer; transition: border-color 0.12s; }
@@ -393,23 +405,26 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .at-right .add { transform-origin: left center; }
 /* Inside the card, so already scaled by the zoom: undo that, then apply the same rule as .add. */
 .card .ui-button.card-edit { scale: min(calc(1 / var(--zoom, 1)), 1.25); }
-/* Past 40% they don't just vanish: the content fades, the pill closes to a circle, then the circle
-   shrinks into the card. Coming back plays it in reverse. Each state lists its own timings, because
-   the order flips: going out is clip → scale, coming in is scale → clip. Uses `transform` for this and
-   the `scale` property for the zoom, so the two compose. */
+/* Showing and hiding (selecting a card, deselecting it, zooming past 40%): the button grows out of
+   the card while its pill opens from a circle, all at once; hiding plays it backwards. `transform` is for
+   this and the `scale` property for the zoom, so the two compose. */
 .add, .card .ui-button.card-edit {
   clip-path: inset(-12px round 28px); /* past the edge, so the shadow isn't clipped */
-  transition: transform 0.2s var(--ease), clip-path 0.16s var(--ease) 0.12s, visibility 0s, background 0.12s, border-color 0.12s, color 0.12s;
+  transition: transform 0.2s var(--ease), clip-path 0.2s var(--ease), visibility 0s, background 0.12s, border-color 0.12s, color 0.12s;
 }
-.add > *, .card-edit > * { transition: opacity 0.12s 0.2s; }
-.canvas.far .add, .canvas.far .card .ui-button.card-edit {
+.add > *, .card-edit > * { transition: opacity 0.15s 0.05s; }
+.canvas.far .add, .leaving .add, .canvas.far .card .ui-button.card-edit, .card.leaving .ui-button.card-edit {
   clip-path: inset(0 calc(50% - 16px) round 16px);
   transform: scale(0);
   visibility: hidden;
   pointer-events: none;
-  transition: clip-path 0.16s var(--ease) 0.06s, transform 0.2s var(--ease) 0.18s, visibility 0s 0.38s;
+  transition: transform 0.2s var(--ease), clip-path 0.2s var(--ease), visibility 0s 0.2s;
 }
-.canvas.far .add > *, .canvas.far .card-edit > * { opacity: 0; transition: opacity 0.08s; }
+.canvas.far .add > *, .leaving .add > *, .canvas.far .card-edit > *, .card.leaving .card-edit > * { opacity: 0; transition: opacity 0.1s; }
+@starting-style {
+  .add, .card .ui-button.card-edit { clip-path: inset(0 calc(50% - 16px) round 16px); transform: scale(0); }
+  .add > *, .card-edit > * { opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .add, .card .ui-button.card-edit, .add > *, .card-edit > * { transition: none; }
 }

@@ -2,7 +2,7 @@
  * Our UI kit: thin, styled wrappers over Base UI (behaviour, focus, keyboard, positioning).
  * Styling lives in styles.css under the `ui-*` classes; Base UI exposes state as data-* attributes.
  */
-import { useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react'
 import { Autocomplete } from '@base-ui/react/autocomplete'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Button as BaseButton } from '@base-ui/react/button'
@@ -245,8 +245,25 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
   label: string
   className?: string
 }) {
+  // The pressed look is one indicator behind the buttons that slides to the pressed one, so it
+  // needs that button's place: measured now, and again whenever a button changes size (language, narrow screens).
+  const group = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = group.current
+    if (!el) return
+    const place = () => {
+      const b = el.querySelector<HTMLElement>('[data-pressed]')
+      if (!b) return
+      el.style.setProperty('--x', `${b.offsetLeft}px`)
+      el.style.setProperty('--w', `${b.offsetWidth}px`)
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    for (const b of el.children) ro.observe(b)
+    return () => ro.disconnect()
+  }, [value])
   return (
-    <ToggleGroup className={`ui-segmented ${className}`} value={[value]} onValueChange={(v) => v[0] && onChange(v[0] as T)} aria-label={label}>
+    <ToggleGroup ref={group} className={`ui-segmented ${className}`} value={[value]} onValueChange={(v) => v[0] && onChange(v[0] as T)} aria-label={label}>
       {options.map((o) => (
         <Toggle key={o.value} value={o.value} className={o.className}>
           {o.icon}

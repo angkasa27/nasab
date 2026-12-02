@@ -1,4 +1,4 @@
-import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef } from 'react'
+import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Background,
   BaseEdge,
@@ -41,6 +41,8 @@ type PersonData = {
   selected: boolean
   /** Show the + buttons (build mode, selected). */
   building: boolean
+  /** Just deselected: the buttons are still there, shrinking away. */
+  leaving: boolean
   /** How many people folding this person's parents' side hides (0: nothing to fold, or not shown). */
   upHides: number
   upCollapsed: boolean
@@ -92,7 +94,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
     ? p.birth || p.death ? `${year(p.birth)} – ${year(p.death)}` : ''
     : p.birth ? `${year(p.birth)}` : ''
   return (
-    <div className={`card ${p.gender} ${data.isViewpoint ? 'me' : ''} ${data.selected ? 'selected' : ''} ${p.name ? '' : 'unknown'} ${p.deceased ? 'deceased' : ''}`}>
+    <div className={`card ${p.gender} ${data.isViewpoint ? 'me' : ''} ${data.selected ? 'selected' : ''} ${data.leaving ? 'leaving' : ''} ${p.name ? '' : 'unknown'} ${p.deceased ? 'deceased' : ''}`}>
       <Handle type="target" position={Position.Top} />
       <Avatar person={p} />
       <div className="info">
@@ -148,7 +150,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
           <Pencil size={16} />
         </IconButton>
       )}
-      {data.building && editor && <AddButtons doc={editor.doc} id={p.id} apply={editor.apply} />}
+      {data.building && editor && <AddButtons doc={editor.doc} id={p.id} apply={editor.apply} leaving={data.leaving} />}
       <Handle type="source" position={Position.Bottom} />
       <Handle type="source" id="sl" position={Position.Left} />
       <Handle type="source" id="sr" position={Position.Right} />
@@ -162,7 +164,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
  * The add buttons around a selected card: parents above, siblings left, spouse right, children below.
  * Above and below have room for a label; the sides sit in the narrow gap between cards, so they show the relationship's icon instead.
  */
-function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Editor['apply'] }) {
+function AddButtons({ doc, id, apply, leaving }: { doc: TreeDoc; id: string; apply: Editor['apply']; leaving: boolean }) {
   const { t } = useTranslation()
   const p = doc.people[id]
   if (!p) return null
@@ -191,14 +193,14 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
   return (
     <>
       {!ops.parentUnion(doc, id) && (
-        <NodeToolbar className="nopan nodrag at-top" isVisible position={Position.Top} offset={8}>
+        <NodeToolbar className={`nopan nodrag at-top ${leaving ? 'leaving' : ''}`} isVisible position={Position.Top} offset={8}>
           <Menu trigger={pill(t('canvas.parent'))} label={t('canvas.addParent')} className="add pill" side="top" align="center">
             {item('male', t('panel.father'), () => ops.addParent(doc, id, 'male'))}
             {item('female', t('panel.mother'), () => ops.addParent(doc, id, 'female'))}
           </Menu>
         </NodeToolbar>
       )}
-      <NodeToolbar className="nopan nodrag at-left" isVisible position={Position.Left} offset={4}>
+      <NodeToolbar className={`nopan nodrag at-left ${leaving ? 'leaving' : ''}`} isVisible position={Position.Left} offset={4}>
         <Menu trigger={side(<Users size={16} />)} label={t('canvas.addSibling')} className="add pair" side="left" align="center">
           {item('male', t('panel.olderBrother'), () => ops.addSibling(doc, id, 'male', 'older'))}
           {item('female', t('panel.olderSister'), () => ops.addSibling(doc, id, 'female', 'older'))}
@@ -208,7 +210,7 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
           {item('female', t('panel.twinSister'), () => ops.addSibling(doc, id, 'female', 'twin'))}
         </Menu>
       </NodeToolbar>
-      <NodeToolbar className="nopan nodrag at-right" isVisible position={Position.Right} offset={4}>
+      <NodeToolbar className={`nopan nodrag at-right ${leaving ? 'leaving' : ''}`} isVisible position={Position.Right} offset={4}>
         <Menu trigger={side(<Heart size={16} />)} label={t('canvas.addSpouse')} className="add pair" side="right" align="center">
           {item(ops.opposite(p.gender), t('canvas.newSpouse', { context: p.gender }), () => ops.addSpouse(doc, id))}
           {linkable.length > 0 && (
@@ -224,7 +226,7 @@ function AddButtons({ doc, id, apply }: { doc: TreeDoc; id: string; apply: Edito
           )}
         </Menu>
       </NodeToolbar>
-      <NodeToolbar className="nopan nodrag at-bottom" isVisible position={Position.Bottom} offset={16}>
+      <NodeToolbar className={`nopan nodrag at-bottom ${leaving ? 'leaving' : ''}`} isVisible position={Position.Bottom} offset={16}>
         <Menu trigger={pill(t('canvas.child'))} label={t('canvas.addChild')} className="add pill" side="bottom" align="center">
           {unions.length <= 1
             ? [
@@ -338,6 +340,18 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
   )
   const flow = useReactFlow()
 
+  // The card that was just deselected keeps its buttons for as long as they take to shrink away (styles.css).
+  const [leaving, setLeaving] = useState<string | null>(null)
+  const prevSelected = useRef(selected)
+  useEffect(() => {
+    const prev = prevSelected.current
+    prevSelected.current = selected
+    if (!building || !prev || prev === selected) return
+    setLeaving(prev)
+    const timer = setTimeout(() => setLeaving(null), 250)
+    return () => clearTimeout(timer)
+  }, [selected, building])
+
   // Folding re-arranges the tree. To keep the clicked card where it was, the whole tree is
   // moved by an offset (not the camera, which would drag the dotted background along).
   const anchor = useRef<{ id: string; x: number; y: number } | null>(null)
@@ -402,7 +416,8 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
             label: labels[p.id] ?? '',
             isViewpoint: p.id === viewpoint,
             selected: p.id === selected,
-            building: building && p.id === selected,
+            building: building && (p.id === selected || p.id === leaving),
+            leaving: p.id === leaving && p.id !== selected,
             // The fold-up button shows on the selected card, and stays (as +N) once folded.
             upHides: p.id === selected || collapsed.has(upKey(p.id)) ? hiddenAbove(d, p.id).size : 0,
             upCollapsed: collapsed.has(upKey(p.id)),
@@ -431,7 +446,7 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
         }),
       ),
     ]
-  }, [placed, offset, viewpoint, badges, labels, selected, collapsed, toggle, building, t])
+  }, [placed, offset, viewpoint, badges, labels, selected, leaving, collapsed, toggle, building, t])
 
   // Right angles only: a spouse goes down then sideways into the marriage dot; children hang below it.
   const edges = useMemo((): Edge[] => {
