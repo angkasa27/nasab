@@ -153,6 +153,7 @@
     "more": "More",
     "mahramHint": "Click someone to see who is mahram to them.",
     "warisHint": "Click someone to calculate their waris.",
+    "zoomInHint": "Zoom in to add or edit relatives.",
     "noMatches": "No one found.",
     "deleted": "Deleted {{name}}",
     "undoStale": "Other changes came after the delete, so it can't be undone from here. Use Undo in the toolbar."

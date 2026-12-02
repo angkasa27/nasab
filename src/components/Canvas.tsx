@@ -540,6 +540,9 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
   )
 }
 
+/** Below this zoom the selection's buttons are hidden (styles.css), and build mode says to zoom in. */
+export const FAR_ZOOM = 0.4
+
 /**
  * Puts the zoom on the canvas as --zoom, and marks it `far` when zoomed out too far for the
  * selection's buttons to be useful, so CSS can size or hide them. Its own component, so only
@@ -549,7 +552,7 @@ function ZoomVar({ target }: { target: React.RefObject<HTMLDivElement | null> })
   const zoom = useStore((s) => s.transform[2])
   useEffect(() => {
     target.current?.style.setProperty('--zoom', String(zoom))
-    target.current?.classList.toggle('far', zoom < 0.4)
+    target.current?.classList.toggle('far', zoom < FAR_ZOOM)
   }, [zoom, target])
   return null
 }

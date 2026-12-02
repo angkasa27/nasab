@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { useReactFlow } from '@xyflow/react'
+import { useReactFlow, useStore } from '@xyflow/react'
 import { useTranslation } from 'react-i18next'
 import type { Gender, TreeDoc } from './model/types'
 import * as ops from './model/ops'
@@ -12,7 +12,7 @@ import { leavesNoInheritance, waris, type Answers, type Madhhab } from './model/
 import { show } from './model/fraction'
 import { WarisPanel } from './components/WarisPanel'
 import type { BadgeInfo } from './components/Badge'
-import { Canvas, EditorContext, type Editor } from './components/Canvas'
+import { Canvas, EditorContext, FAR_ZOOM, type Editor } from './components/Canvas'
 import { Panel } from './components/Panel'
 import { Avatar } from './components/Canvas'
 import { CARD, hiddenBy } from './layout/layout'
@@ -110,6 +110,8 @@ export function App() {
   // A tree waiting to replace the current one (from a file or the sample; null = a new tree), with the question to ask.
   const [pendingImport, setPendingImport] = useState<{ doc: TreeDoc | null; title: string; confirm: string } | null>(null)
   const flow = useReactFlow()
+  // Only re-renders when crossing the line, not on every zoom step.
+  const zoomedFar = useStore((s) => s.transform[2] < FAR_ZOOM)
   // Whose point of view the labels (and mahram badges) use. A viewing preference, so it lives
   // in this browser only, not in the tree file.
   const [savedPerspective, setSavedPerspective] = useStored<string | null>('family-tree:perspective', null)
@@ -389,7 +391,10 @@ export function App() {
   if (sheetBody) lastSheet.current = sheetBody
   const closeSheet = () => (warisOn ? unpick() : setEditing(false))
 
-  const hint = mode === 'mahram' && !mahramOn ? t('app.mahramHint') : mode === 'waris' && !warisOn && !hintAfterSheet ? t('app.warisHint') : null
+  const hint =
+    // Build, a card selected, but zoomed out too far for its buttons: say how to get them back.
+    mode === 'build' && selected && doc.people[selected] && zoomedFar ? t('app.zoomInHint')
+    : mode === 'mahram' && !mahramOn ? t('app.mahramHint') : mode === 'waris' && !warisOn && !hintAfterSheet ? t('app.warisHint') : null
 
   return (
     <div className="app">
