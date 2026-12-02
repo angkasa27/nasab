@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarHeart, CalendarX2, ChevronRight, Crown, Eraser, Eye, MoreHorizontal, Trash2, TriangleAlert, User, X } from 'lucide-react'
+import { CalendarHeart, CalendarX2, ChevronRight, Crown, Eraser, Eye, Mars, MoreHorizontal, Trash2, TriangleAlert, User, Venus, X } from 'lucide-react'
 import type { PartialDate, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { label, type Rel } from '../model/kinship'
 import { checkLifeOrder, parseDate, type DateError } from '../model/dates'
 import { Avatar } from './Canvas'
-import { Button, Checkbox, IconButton, Input, Menu, MenuItem, Select, SheetTitle, Switch } from './ui'
+import { Button, Checkbox, IconButton, Input, Menu, MenuItem, Segmented, Select, SheetTitle, Switch } from './ui'
 
 interface Props {
   doc: TreeDoc
@@ -63,7 +63,20 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
 
       <section>
         <h3>{t('panel.details')}</h3>
-        <EditForm person={p} onSave={(patch) => apply(ops.editPerson(doc, id, patch))} />
+        <EditForm person={p} onSave={(patch) => apply(ops.editPerson(doc, id, patch))}>
+          <div className="field">
+            <span className="field-label">{t('panel.gender')}</span>
+            <Segmented
+              className="gender"
+              label={t('panel.gender')}
+              value={p.gender}
+              onChange={(g) => apply(ops.setGender(doc, id, g))}
+              disabled={unions.length > 0}
+              options={(['male', 'female'] as const).map((g) => ({ value: g, className: g, label: t(`start.${g}`), icon: g === 'male' ? <Mars size={16} /> : <Venus size={16} /> }))}
+            />
+            {unions.length > 0 && <small className="field-note">{t('panel.genderLocked')}</small>}
+          </div>
+        </EditForm>
       </section>
 
       {unions.length > 0 && (
@@ -124,7 +137,7 @@ function useSync(ref: React.RefObject<HTMLElement | null>, values: string[]) {
   }, [key])
 }
 
-function EditForm({ person, onSave }: { person: Person; onSave: (patch: Partial<Person>) => void }) {
+function EditForm({ person, onSave, children }: { person: Person; onSave: (patch: Partial<Person>) => void; children?: React.ReactNode }) {
   const { t } = useTranslation()
   const nameRef = useRef<HTMLInputElement>(null)
   useSync(nameRef, [person.name ?? ''])
@@ -145,6 +158,7 @@ function EditForm({ person, onSave }: { person: Person; onSave: (patch: Partial<
             }}
           />
       </label>
+      {children}
       <DateField
         icon={<CalendarHeart size={16} />}
         label={t('panel.born')}

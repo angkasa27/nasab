@@ -241,12 +241,13 @@ export function Submenu({ icon, label, children }: { icon?: ReactNode; label: Re
 export const MenuSeparator = () => <BaseMenu.Separator className="ui-separator" />
 
 /** One-of-many buttons (mode switch, madhhab, gender). Never lets the value become empty. */
-export function Segmented<T extends string>({ value, onChange, options, label, className = '' }: {
+export function Segmented<T extends string>({ value, onChange, options, label, className = '', disabled }: {
   value: T
   onChange: (v: T) => void
   options: { value: T; label: ReactNode; icon?: ReactNode; className?: string }[]
   label: string
   className?: string
+  disabled?: boolean
 }) {
   // The pressed look is one indicator behind the buttons that slides to the pressed one, so it
   // needs that button's place: measured now, and again whenever a button changes size (language, narrow screens).
@@ -266,7 +267,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
     return () => ro.disconnect()
   }, [value])
   return (
-    <ToggleGroup ref={group} className={`ui-segmented ${className}`} value={[value]} onValueChange={(v) => v[0] && onChange(v[0] as T)} aria-label={label}>
+    <ToggleGroup ref={group} className={`ui-segmented ${className}`} value={[value]} onValueChange={(v) => v[0] && onChange(v[0] as T)} aria-label={label} disabled={disabled}>
       {/* Each option is named even when narrow screens hide its label and leave only the icon. */}
       {options.map((o) => (
         <Toggle key={o.value} value={o.value} className={o.className} aria-label={typeof o.label === 'string' ? o.label : undefined}>

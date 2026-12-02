@@ -159,3 +159,12 @@ describe('family data for mahram and waris', () => {
     expect('meId' in fixed).toBe(false)
   })
 })
+
+describe('setGender', () => {
+  it('switches someone without a spouse or children, and refuses once they have one', () => {
+    const { doc, ids } = family()
+    const r = ops.setGender(doc, ids.littleSis, 'male')
+    expect('doc' in r && r.doc.people[ids.littleSis].gender).toBe('male')
+    expect(ops.setGender(doc, ids.father, 'female')).toEqual({ error: 'errors.genderLocked', params: undefined })
+  })
+})

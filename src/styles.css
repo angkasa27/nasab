@@ -591,6 +591,11 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .edit { display: grid; gap: 12px; }
 .field { display: grid; gap: 6px; }
 .field-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field-note { font-size: 12px; color: var(--muted); }
+.gender > button { flex: 1; justify-content: center; }
+.gender > button.male[data-pressed] { color: var(--male); }
+.gender > button.female[data-pressed] { color: var(--female); }
+.ui-segmented[data-disabled] { opacity: 0.55; }
 .date { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; min-width: 0; }
 .date legend { padding: 0 0 6px; }
 .date.invalid .ui-input { border-color: var(--danger); }

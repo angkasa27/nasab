@@ -237,7 +237,9 @@
     "edit": "Ubah rincian",
     "details": "Rincian",
     "moreActions": "Tindakan lain",
-    "status": "Status pernikahan"
+    "status": "Status pernikahan",
+    "gender": "Jenis kelamin",
+    "genderLocked": "Tidak bisa diubah: sudah punya pasangan atau anak."
   },
   "waris": {
     "title": "Waris",
@@ -287,7 +289,8 @@
     "parentChildSpouses": "Orang tua dan anak tidak bisa dihubungkan sebagai pasangan.",
     "deleteRoot": "Orang ini adalah akar silsilah. Gunakan \"Jadikan akar silsilah\" pada orang lain terlebih dahulu.",
     "cutOff_one": "Tidak bisa dihapus: {{count}} orang lain akan terputus dari silsilah.",
-    "cutOff_other": "Tidak bisa dihapus: {{count}} orang lain akan terputus dari silsilah."
+    "cutOff_other": "Tidak bisa dihapus: {{count}} orang lain akan terputus dari silsilah.",
+    "genderLocked": "Jenis kelamin tidak bisa diubah untuk yang sudah punya pasangan atau anak."
   },
   "cancel": "Batal",
   "dateError": {

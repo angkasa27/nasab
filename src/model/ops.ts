@@ -143,6 +143,14 @@ export function editPerson(
 export const clearDetails = (doc: TreeDoc, id: string) =>
   editPerson(doc, id, { name: null, birth: null, death: null, deceased: false, muslim: true })
 
+/** Only for someone without a spouse or children: a couple needs a man and a woman. */
+export function setGender(doc0: TreeDoc, id: string, gender: Gender): Result {
+  if (unionsOf(doc0, id).length) return fail('errors.genderLocked')
+  const doc = structuredClone(doc0)
+  doc.people[id].gender = gender
+  return { doc }
+}
+
 /** The tree root anchors the layout (its father's line on the left). Labels follow the perspective instead. */
 export function setRoot(doc0: TreeDoc, id: string): Result {
   return { doc: { ...structuredClone(doc0), rootId: id } }

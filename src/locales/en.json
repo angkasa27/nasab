@@ -237,7 +237,9 @@
     "edit": "Edit details",
     "details": "Details",
     "moreActions": "More actions",
-    "status": "Marriage status"
+    "status": "Marriage status",
+    "gender": "Gender",
+    "genderLocked": "Can't change: they have a spouse or children."
   },
   "waris": {
     "title": "Waris",
@@ -287,7 +289,8 @@
     "parentChildSpouses": "A parent and child can't be linked as spouses.",
     "deleteRoot": "This person is the tree root. Use \"Set as tree root\" on someone else first.",
     "cutOff_one": "Can't delete: {{count}} other person would be cut off from the tree.",
-    "cutOff_other": "Can't delete: {{count}} other people would be cut off from the tree."
+    "cutOff_other": "Can't delete: {{count}} other people would be cut off from the tree.",
+    "genderLocked": "Gender can't change for someone with a spouse or children."
   },
   "cancel": "Cancel",
   "dateError": {
