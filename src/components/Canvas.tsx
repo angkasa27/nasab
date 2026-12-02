@@ -16,7 +16,7 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react'
-import { ChevronDown, ChevronUp, Heart, Locate, Pencil, Plus, User, Users } from 'lucide-react'
+import { ChevronDown, ChevronUp, Heart, Locate, Maximize, Minus, Pencil, Plus, User, Users } from 'lucide-react'
 import type { Gender, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { useTranslation } from 'react-i18next'
@@ -533,7 +533,18 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
           the dots exactly between grid lines, so lines run midway between them, and the line
           through a card's middle runs along a row of dots. */}
       <Background gap={GRID} size={DOT_SIZE} offset={DOT_SIZE / 2} />
-      <Controls showInteractive={false} position="bottom-right">
+      {/* Our own buttons with Lucide icons: React Flow's built-in zoom and fit icons are filled
+          shapes and don't match the stroked icons used everywhere else. */}
+      <Controls showZoom={false} showFitView={false} showInteractive={false} position="bottom-right">
+        <ControlButton onClick={() => flow.zoomIn()} title={t('app.zoomIn')} aria-label={t('app.zoomIn')}>
+          <Plus />
+        </ControlButton>
+        <ControlButton onClick={() => flow.zoomOut()} title={t('app.zoomOut')} aria-label={t('app.zoomOut')}>
+          <Minus />
+        </ControlButton>
+        <ControlButton onClick={() => flow.fitView()} title={t('app.fitView')} aria-label={t('app.fitView')}>
+          <Maximize />
+        </ControlButton>
         <ControlButton onClick={onCenter} title={t('app.centerOnViewpoint')} aria-label={t('app.centerOnViewpoint')}>
           <Locate />
         </ControlButton>
