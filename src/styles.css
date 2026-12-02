@@ -335,12 +335,13 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   box-shadow: var(--shadow); z-index: 5; pointer-events: none;
   /* Fades and drops in from just above; leaving, it rises and fades. */
   opacity: 0; transform: translateY(-8px); visibility: hidden;
-  text-align: center;
+  text-align: center; overflow: hidden; /* while it grows, the new words are revealed, not wrapped */
   transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), width 0.2s var(--ease), visibility 0s 0.2s;
 }
 .hint.shown { opacity: 1; transform: none; visibility: visible; transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), width 0.2s var(--ease), visibility 0s; }
 /* New words: the old ones fade out, then the new ones fade in while the box resizes (Hint in ui.tsx). */
-.hint > span { display: block; transition: opacity 0.12s var(--ease); }
+.hint > span { display: block; white-space: nowrap; transition: opacity 0.12s var(--ease); }
+.hint.wraps > span:first-child { white-space: normal; }
 .hint > span.fading { opacity: 0; }
 .hint > .hint-measure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; }
 @starting-style { .hint.shown { opacity: 0; transform: translateY(-8px); } }

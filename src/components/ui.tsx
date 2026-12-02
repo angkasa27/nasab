@@ -450,8 +450,14 @@ export function Hint({ text }: { text: string | null }) {
     return () => clearTimeout(timer)
   }, [text])
   // An explicit width (from an unwrapped copy of the words), so the box can animate to the new one.
+  // One line, unless the screen is too narrow: then it takes the room there is and wraps.
   useLayoutEffect(() => {
-    if (box.current && measure.current) box.current.style.width = `${measure.current.offsetWidth + 32}px` // + the side padding
+    const el = box.current
+    if (!el || !measure.current || !el.parentElement) return
+    const natural = Math.ceil(measure.current.getBoundingClientRect().width) + 32 // + the side padding
+    const room = el.parentElement.clientWidth - 32
+    el.style.width = `${Math.min(natural, room)}px`
+    el.classList.toggle('wraps', natural > room)
   }, [shown])
   return (
     <div ref={box} className={`hint ${text ? 'shown' : ''}`}>
