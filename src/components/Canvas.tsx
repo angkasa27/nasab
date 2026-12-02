@@ -145,7 +145,7 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
             editor.edit(p.id)
           }}
         >
-          <Pencil size={14} />
+          <Pencil size={16} />
         </IconButton>
       )}
       {data.building && editor && <AddButtons doc={editor.doc} id={p.id} apply={editor.apply} />}
@@ -515,7 +515,7 @@ function ZoomVar({ target }: { target: React.RefObject<HTMLDivElement | null> })
   const zoom = useStore((s) => s.transform[2])
   useEffect(() => {
     target.current?.style.setProperty('--zoom', String(zoom))
-    target.current?.classList.toggle('far', zoom < 0.6)
+    target.current?.classList.toggle('far', zoom < 0.4)
   }, [zoom, target])
   return null
 }

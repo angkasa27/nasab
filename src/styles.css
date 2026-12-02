@@ -368,8 +368,8 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .card.deceased .avatar { filter: grayscale(0.85); opacity: 0.75; }
 /* Edit: a small round button floating on the card's top-right corner, like the fold toggle, so it never squeezes the text. */
 .card .ui-button.card-edit {
-  position: absolute; top: -8px; right: -8px; z-index: 2;
-  width: 26px; min-height: 26px; height: 26px; border-radius: 50%;
+  position: absolute; top: -12px; right: -12px; z-index: 2;
+  width: 32px; min-height: 32px; height: 32px; border-radius: 50%;
   background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow-sm);
 }
 .card .react-flow__handle, .union .react-flow__handle { opacity: 0; pointer-events: none; }
@@ -385,14 +385,15 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   transition: transform 0.12s, background 0.12s;
 }
 .add:hover, .add[data-popup-open] { background: color-mix(in srgb, var(--accent) 85%, #000); }
-/* The selection's buttons (add, edit) keep their size when zooming in, shrink with the cards when
-   zooming out (so they still fit between them, each shrinking toward the card), and hide when far out. */
-.add { scale: min(1, var(--zoom, 1)); }
+/* The selection's buttons (add, edit) keep their size from 80% zoom up, shrink below that (each toward
+   the card), and hide below 40% (`far`, set in Canvas.tsx). */
+.add { scale: min(1, calc(var(--zoom, 1) / 0.8)); }
 .at-top .add { transform-origin: center bottom; }
 .at-bottom .add { transform-origin: center top; }
 .at-left .add { transform-origin: right center; }
 .at-right .add { transform-origin: left center; }
-.card .ui-button.card-edit { scale: calc(1 / max(1, var(--zoom, 1))); }
+/* Inside the card, so already scaled by the zoom: undo that, then apply the same rule as .add. */
+.card .ui-button.card-edit { scale: min(calc(1 / var(--zoom, 1)), 1.25); }
 .canvas.far .react-flow__node-toolbar, .canvas.far .card-edit { display: none; }
 .add.pill, .add.pair { width: auto; display: inline-flex; align-items: center; border-radius: 16px; white-space: nowrap; }
 .add.pill { gap: 4px; padding: 0 12px 0 8px; font-size: 13px; font-weight: 500; }
