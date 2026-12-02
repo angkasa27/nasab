@@ -38,6 +38,7 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
           <SheetTitle>{name(id)}</SheetTitle>
           {rels[0] && <p className="rel" title={subtitle}>{subtitle}</p>}
         </div>
+        <div className="tools">
         <Menu trigger={<MoreHorizontal size={18} />} label={t('panel.moreActions')}>
           {id !== viewpoint && (
             <MenuItem icon={<Eye size={16} />} onClick={() => onViewFrom(id)}>
@@ -56,6 +57,7 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
         <IconButton label={t('close')} onClick={onClose}>
           <X size={18} />
         </IconButton>
+        </div>
       </header>
       <OrderWarning doc={doc} person={p} />
 
