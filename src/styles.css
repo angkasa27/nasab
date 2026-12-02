@@ -22,8 +22,8 @@
   --female-soft: #fbe4de;
   --bond: var(--accent); /* couples and fold buttons follow the mode, like the bar */
   --danger: #c0392b;
-  --good: #3d7d57;
-  --warn: #b5651d;
+  --good: #367250; /* white badge text at 5.6:1 */
+  --warn: #a15a1c; /* white badge text at 5.2:1 */
   /* Two levels only. Raised: things that sit on the board or in a control (cards, their buttons, the
      zoom controls, a toggle's thumb). Floating: anything over the page (menus, tooltips, the hint,
      toasts, dialogs, sheets). Hover and selection never change the shadow: they change the border. */
@@ -491,11 +491,13 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .react-flow__node-toolbar { z-index: 30 !important; }
 
 /* Card badge (mahram status, waris share) */
-.badge { position: absolute; z-index: 3; right: 8px; top: -9px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 18px; border: 1px solid currentColor; background: var(--surface); cursor: help; white-space: nowrap; }
+.badge { position: absolute; z-index: 3; right: 8px; top: -9px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 18px; border: 1px solid currentColor; background: var(--surface); cursor: help; white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--surface); /* a sticker edge: separates the badge from any card colour, and from the board */
+}
 /* Filled, like the waris share: white text on the tone's colour. Muted is a quiet grey pill. */
 .badge.good { color: var(--surface); background: var(--good); border-color: var(--good); }
 .badge.warn { color: var(--surface); background: var(--warn); border-color: var(--warn); }
-.badge.muted { color: var(--muted); background: var(--line); border-color: var(--line); }
+.badge.muted { color: var(--surface); background: #5e6878; border-color: #5e6878; } /* slate: quieter than green or orange, but stands out from the board (5.1:1); white text 5.5:1 */
 .badge.icon { display: flex; align-items: center; padding: 0 4px; height: 18px; }
 /* Badges come and go with the mode: a quick fade and scale from the middle. When one changes, its
    words crossfade (old on top, fading out), its width follows and its colour fades (Badge.tsx). */
