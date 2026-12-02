@@ -339,13 +339,14 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), width 0.2s var(--ease), visibility 0s 0.2s;
 }
 .hint.shown { opacity: 1; transform: none; visibility: visible; transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), width 0.2s var(--ease), visibility 0s; }
-/* New words: the old ones fade out, then the new ones fade in while the box resizes (Hint in ui.tsx). */
-.hint > span { display: block; white-space: nowrap; transition: opacity 0.12s var(--ease); }
-.hint.wraps > span:first-child { white-space: normal; }
-.hint > span.fading { opacity: 0; }
-.hint > .hint-measure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; }
+/* New words: the old ones fade out on top while the new ones fade in and the box resizes (Hint in ui.tsx). */
+.hint-text { display: block; white-space: nowrap; transition: opacity 0.2s var(--ease); }
+.hint.wraps > .hint-text { white-space: normal; }
+.hint-text.old { position: absolute; top: 8px; left: 50%; translate: -50% 0; opacity: 0; white-space: nowrap; }
+@starting-style { .hint-text { opacity: 0; } .hint-text.old { opacity: 1; } }
+.hint-measure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; }
 @starting-style { .hint.shown { opacity: 0; transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .hint, .hint.shown, .hint > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hint, .hint.shown, .hint-text { transition: none; } }
 .icon-gap { width: 16px; }
 .dot { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; margin: 0 3px; }
 .dot.male { background: var(--male); }

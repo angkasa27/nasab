@@ -431,24 +431,24 @@ export function SearchBox({ items, toText, render, onPick, placeholder, empty, i
 }
 
 /**
- * The floating hint over the canvas. Its words fade out and back in when they change while the
- * box resizes to fit, and it keeps its last words while it fades away (styles.css).
+ * The floating hint over the canvas. When its words change, the old ones fade out on top while the
+ * new ones fade in and the box resizes, all at once; it keeps its last words while it fades away (styles.css).
  */
 export function Hint({ text }: { text: string | null }) {
   const [shown, setShown] = useState(text)
-  const [fading, setFading] = useState(false)
+  const [old, setOld] = useState<string | null>(null)
+  // During render, so the old words never leave the page for a frame.
+  if (text && text !== shown) {
+    setOld(shown)
+    setShown(text)
+  }
+  useEffect(() => {
+    if (!old) return
+    const timer = setTimeout(() => setOld(null), 200)
+    return () => clearTimeout(timer)
+  }, [old])
   const box = useRef<HTMLDivElement>(null)
   const measure = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    if (!text || text === shown) return
-    if (!shown) return setShown(text) // nothing on screen to fade out first
-    setFading(true)
-    const timer = setTimeout(() => {
-      setShown(text)
-      setFading(false)
-    }, 120)
-    return () => clearTimeout(timer)
-  }, [text])
   // An explicit width (from an unwrapped copy of the words), so the box can animate to the new one.
   // One line, unless the screen is too narrow: then it takes the room there is and wraps.
   useLayoutEffect(() => {
@@ -461,7 +461,15 @@ export function Hint({ text }: { text: string | null }) {
   }, [shown])
   return (
     <div ref={box} className={`hint ${text ? 'shown' : ''}`}>
-      <span className={fading ? 'fading' : ''}>{shown}</span>
+      {/* Keyed by the words: the old span is the same element as before, so it fades from where it was. */}
+      {old && old !== shown && (
+        <span key={old} className="hint-text old" aria-hidden>
+          {old}
+        </span>
+      )}
+      <span key={shown} className="hint-text">
+        {shown}
+      </span>
       <span ref={measure} className="hint-measure" aria-hidden>
         {shown}
       </span>
