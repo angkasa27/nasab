@@ -578,11 +578,11 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
    active person changes (a third line may push it). Subtitle: one line, truncated. */
 .panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; }
 .panel-head .head-actions { grid-column: 1 / -1; gap: 6px; }
-/* Filled, not bare: soft mode colour, and soft red for Clear details (it wipes data). */
-.head-actions .ui-button.icon { background: var(--accent-soft); color: var(--accent); }
-.head-actions .ui-button.icon:hover:not([data-disabled]) { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); color: var(--accent); }
-.head-actions .ui-button.icon.danger-soft { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
-.head-actions .ui-button.icon.danger-soft:hover:not([data-disabled]) { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); color: var(--danger); }
+/* Solid: the mode colour, and red for Clear details (it wipes data). */
+.head-actions .ui-button.icon { background: var(--accent); color: #fff; }
+.head-actions .ui-button.icon:hover:not([data-disabled]) { background: color-mix(in srgb, var(--accent) 85%, #000); color: #fff; }
+.head-actions .ui-button.icon.danger-solid { background: var(--danger); }
+.head-actions .ui-button.icon.danger-solid:hover:not([data-disabled]) { background: color-mix(in srgb, var(--danger) 85%, #000); }
 .panel-head .who { flex: 1; min-width: 0; display: grid; gap: 2px; align-content: center; min-height: calc(2 * 1.2 * 20px + 2px + 1.4 * 14px); }
 .panel-head .rel { line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Delete / Clear: pinned to the sheet's bottom edge, over the content as it scrolls. */

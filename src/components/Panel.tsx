@@ -49,7 +49,7 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
           <IconButton label={t('panel.setRoot')} disabled={id === doc.rootId} onClick={() => apply(ops.setRoot(doc, id))}>
             <Crown size={18} />
           </IconButton>
-          <IconButton label={t('panel.clearDetails')} className="danger-soft" onClick={() => apply(ops.clearDetails(doc, id))}>
+          <IconButton label={t('panel.clearDetails')} className="danger-solid" onClick={() => apply(ops.clearDetails(doc, id))}>
             <Eraser size={18} />
           </IconButton>
         </div>
