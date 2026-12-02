@@ -269,7 +269,12 @@ export function App() {
   // A click means something different in each mode: select to build, pick whose mahram, pick whose waris.
   const onSelect = (id: string | null) => {
     setSelected(id)
-    if (!id) return setEditing(false)
+    // Clicking empty canvas closes the sheet in either mode: the details panel, or the waris calculator.
+    if (!id) {
+      setEditing(false)
+      setWarisFor(null)
+      return
+    }
     if (mode === 'mahram') setSavedPerspective(id)
     if (mode === 'waris') {
       setAnswers({})
