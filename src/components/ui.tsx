@@ -438,6 +438,13 @@ export function Hint({ text }: { text: string | null }) {
   const { shown, old } = useSwap(text, text)
   const box = useRef<HTMLDivElement>(null)
   const measure = useRef<HTMLSpanElement>(null)
+  // Coming back from hidden: the box fades in at its new size and with its new words in place.
+  // Only the fade plays, so it moves the same way going in as going out.
+  const wasShown = useRef(!!text)
+  useEffect(() => {
+    wasShown.current = !!text
+  })
+  const appearing = !!text && !wasShown.current
   // An explicit width (from an unwrapped copy of the words), so the box can animate to the new one.
   // One line, unless the screen is too narrow: then it takes the room there is and wraps.
   useLayoutEffect(() => {
@@ -445,18 +452,23 @@ export function Hint({ text }: { text: string | null }) {
     if (!el || !measure.current || !el.parentElement) return
     const natural = Math.ceil(measure.current.getBoundingClientRect().width) + 32 // + the side padding
     const room = el.parentElement.clientWidth - 32
+    if (appearing) {
+      // Size it without the width transition (.sized-now), then put the transition back.
+      el.classList.add('sized-now')
+      requestAnimationFrame(() => el.classList.remove('sized-now'))
+    }
     el.style.width = `${Math.min(natural, room)}px`
     el.classList.toggle('wraps', natural > room)
-  }, [shown])
+  }, [shown, appearing])
   return (
     <div ref={box} className={`hint ${text ? 'shown' : ''}`}>
       {/* Keyed by the words: the old span is the same element as before, so it fades from where it was. */}
-      {old && (
+      {old && !appearing && (
         <span key={old} className="hint-text old" aria-hidden>
           {old}
         </span>
       )}
-      <span key={shown} className="hint-text">
+      <span key={shown} className={`hint-text ${appearing ? 'now' : ''}`}>
         {shown}
       </span>
       <span ref={measure} className="hint-measure" aria-hidden>

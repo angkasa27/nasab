@@ -336,9 +336,13 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   /* Fades and drops in from just above; leaving, it rises and fades. */
   opacity: 0; transform: translateY(-8px); visibility: hidden;
   text-align: center; overflow: hidden; /* while it grows, the new words are revealed, not wrapped */
-  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), width 0.2s var(--ease), visibility 0s 0.2s;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s 0.2s, width 0.2s var(--ease);
 }
-.hint.shown { opacity: 1; transform: none; visibility: visible; transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), width 0.2s var(--ease), visibility 0s; }
+/* Coming in is a little slower and softer than going out, so it doesn't pop. */
+.hint.shown { opacity: 1; transform: none; visibility: visible; transition: opacity 0.3s ease-out, transform 0.3s var(--ease), visibility 0s, width 0.2s var(--ease); }
+/* Appearing: it takes its new size at once (width is last in the lists above, so this drops just it). */
+.hint.sized-now { transition-property: opacity, transform, visibility; }
+.hint-text.now { transition: none; }
 /* New words: the old ones fade out on top while the new ones fade in and the box resizes (Hint in ui.tsx). */
 .hint-text { display: block; white-space: nowrap; transition: opacity 0.2s var(--ease); }
 .hint.wraps > .hint-text { white-space: normal; }
