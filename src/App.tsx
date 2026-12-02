@@ -168,6 +168,8 @@ export function App() {
   const mahramRels = useMemo(() => (mahramOn ? relationships(doc!, mahramFor!) : {}), [mahramOn, doc, mahramFor])
   // Waris calculator: who for, the user's answers to "who died first?", and the result.
   const [warisFor, setWarisFor] = useState<string | null>(null)
+  /** Phones: the waris drawer was closed but the deceased stays picked, so the shares show on a full-height tree. */
+  const [warisHidden, setWarisHidden] = useState(false)
   // What was typed in (amounts, answers), kept per deceased for this visit: closing the sheet, a stray
   // click or picking someone else doesn't lose it. The calculator's reset button clears it.
   const [warisInputs, setWarisInputs] = useState<Record<string, { answers: Answers; money: Money }>>({})
@@ -308,7 +310,10 @@ export function App() {
       return
     }
     if (mode === 'mahram') setMahramFor(id)
-    if (mode === 'waris') setWarisFor(id)
+    if (mode === 'waris') {
+      setWarisFor(id)
+      setWarisHidden(false) // tapping a card (the same one too) brings the drawer back
+    }
   }
 
   // Each mode has its own "active" person (the selection, the viewpoint, the deceased), so a selection
@@ -384,7 +389,7 @@ export function App() {
       madhhab={madhhab}
       onMadhhab={setMadhhab}
       labelOf={(id) => (warisRels[id]?.[0] ? label(t, warisRels[id][0]) : '')}
-      onClose={unpick}
+      onClose={() => closeSheet()}
     />
   ) : panelOpen ? (
     <Panel
@@ -402,7 +407,9 @@ export function App() {
   ) : null
   // Keep showing the last content while the sheet animates closed.
   if (sheetBody) lastSheet.current = sheetBody
-  const closeSheet = () => (warisOn ? unpick() : setEditing(false))
+  // In Waris, closing the sheet unpicks the deceased, except on phones: there it only hides the drawer
+  // (it covers most of the tree), and the chip's x unpicks.
+  const closeSheet = () => (!warisOn ? setEditing(false) : innerWidth <= 640 ? setWarisHidden(true) : unpick())
 
   const hint =
     // Build, a card selected, but zoomed out too far for its buttons: say how to get them back.
@@ -569,7 +576,7 @@ export function App() {
           />
         </EditorContext.Provider>
         <Hint text={hint} />
-        <Sheet open={!!sheetBody} onClose={closeSheet}>
+        <Sheet open={!!sheetBody && !(warisOn && warisHidden)} onClose={closeSheet}>
           {sheetBody ?? lastSheet.current}
         </Sheet>
         <Confirm
