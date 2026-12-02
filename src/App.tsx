@@ -154,6 +154,14 @@ export function App() {
   // Waris calculator: who for, the user's answers to "who died first?", and the result.
   const [warisFor, setWarisFor] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Answers>({})
+  // Closing the calculator by clicking empty canvas: the "click someone" hint waits for the sheet to
+  // slide out (0.45s, .ui-sheet in styles.css) instead of appearing on top of it.
+  const [hintAfterSheet, setHintAfterSheet] = useState(false)
+  useEffect(() => {
+    if (!hintAfterSheet) return
+    const timer = setTimeout(() => setHintAfterSheet(false), 450)
+    return () => clearTimeout(timer)
+  }, [hintAfterSheet])
   const [madhhab, setMadhhab] = useStored<Madhhab>('family-tree:madhhab', 'syafii')
   const warisOn = !!(mode === 'waris' && doc && warisFor && doc.people[warisFor])
   const warisResult = useMemo(
@@ -272,6 +280,7 @@ export function App() {
     // Clicking empty canvas closes the sheet in either mode: the details panel, or the waris calculator.
     if (!id) {
       setEditing(false)
+      if (warisOn) setHintAfterSheet(true)
       setWarisFor(null)
       return
     }
@@ -364,7 +373,7 @@ export function App() {
   if (sheetBody) lastSheet.current = sheetBody
   const closeSheet = () => (warisOn ? setWarisFor(null) : setEditing(false))
 
-  const hint = mode === 'mahram' ? t('app.mahramHint') : mode === 'waris' && !warisOn ? t('app.warisHint') : null
+  const hint = mode === 'mahram' ? t('app.mahramHint') : mode === 'waris' && !warisOn && !hintAfterSheet ? t('app.warisHint') : null
 
   return (
     <div className="app">
