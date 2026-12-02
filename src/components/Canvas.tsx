@@ -418,7 +418,18 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
   useEffect(() => {
     if (!first.current) return
     first.current = false
-    requestAnimationFrame(() => flow.fitView({ nodes: [{ id: doc.rootId }], maxZoom: 1 }))
+    // At 100%, centred across on the root and up and down on their own line (grandparents to children),
+    // so no row opens cut off at the top. Fitting the whole line would zoom out: grandparents sit far apart.
+    const us = Object.values(doc.unions)
+    const parents = (ids: string[]) => us.filter((u) => u.children.some((c) => ids.includes(c))).flatMap((u) => u.partners)
+    const up = parents([doc.rootId])
+    const kids = us.filter((u) => u.partners.includes(doc.rootId)).flatMap((u) => u.children)
+    const ids = [...new Set([doc.rootId, ...up, ...parents(up), ...kids])]
+    requestAnimationFrame(() => {
+      const root = flow.getNodesBounds([doc.rootId])
+      const line = flow.getNodesBounds(ids)
+      flow.setCenter(root.x + root.width / 2, line.y + line.height / 2, { zoom: 1 })
+    })
   }, [flow, doc.rootId])
 
   const nodes = useMemo((): (PersonNodeT | UnionNodeT)[] => {

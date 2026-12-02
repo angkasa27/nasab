@@ -12,7 +12,7 @@ export function Logo({ size, className = '' }: { size: number; className?: strin
 /** With a tree open, the favicon follows the mode too; otherwise (null) it's the default navy logo,
     public/logo.svg. A data URL can't read CSS variables, so the accents are repeated here: keep them
     in step with --accent in styles.css. */
-const ACCENT = { build: '#2b6cc4', mahram: '#3d7d57', waris: '#8a6a22' } as const
+const ACCENT = { build: '#24365a', mahram: '#3d7d57', waris: '#8a6a22' } as const
 export function useFavicon(mode: keyof typeof ACCENT | null) {
   useEffect(() => {
     const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')

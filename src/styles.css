@@ -1,7 +1,7 @@
 /* Registered, so switching mode fades the accent everywhere it's used (toolbar, chip, outlines,
    buttons) instead of snapping. */
-@property --accent { syntax: '<color>'; inherits: true; initial-value: #2b6cc4; }
-@property --accent-soft { syntax: '<color>'; inherits: true; initial-value: #e2ecf9; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #24365a; }
+@property --accent-soft { syntax: '<color>'; inherits: true; initial-value: #e4e8f0; }
 :root { transition: --accent 0.3s var(--ease), --accent-soft 0.3s var(--ease); }
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 :root {
@@ -14,8 +14,8 @@
   --faint: #9e9e9a;
   --line: #e3e3e0;
   --line-strong: #cacac5;
-  --accent: #2b6cc4;
-  --accent-soft: #e2ecf9;
+  --accent: #24365a;
+  --accent-soft: #e4e8f0;
   --male: #2f78b0;
   --male-soft: #e1eef8;
   --female: #c9503a;
@@ -320,6 +320,7 @@ button { font: inherit; color: inherit; }
   --bar-soft: rgb(255 255 255 / 0.12);
   background: var(--bar);
   color: #fff;
+  position: relative;
   z-index: 50;
 }
 /* Everything on the dark bar turns light. */
@@ -415,8 +416,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   .card.male, .card.female { background: var(--card); border-color: color-mix(in srgb, var(--card) 80%, #000); }
   .card.male:hover, .card.female:hover { border-color: color-mix(in srgb, var(--card) 65%, #000); }
   .card .avatar { background: var(--surface); color: var(--text); }
-  .card:is(.male, .female) .rel { color: rgb(23 34 56 / 0.78); }
-  .card:is(.male, .female) .years { color: rgb(23 34 56 / 0.62); }
+  .card:is(.male, .female) :is(.rel, .years) { color: var(--text); } /* solid: faded navy fails contrast on these fills */
   .card:is(.male, .female) .tag { background: rgb(255 255 255 / 0.4); color: var(--text); }
   .card.deceased:is(.male, .female) { background: color-mix(in srgb, var(--card) 45%, var(--sunken)); }
 }
@@ -653,7 +653,9 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   .toolbar { gap: 8px; }
 }
 @media (max-width: 640px) {
-  .chip { display: none; }
+  :root[data-mode='build'] .chip { display: none; } /* in Mahram and Waris it's how you see and unpick who's picked */
+  /* No room in the bar: the chip floats just under it. */
+  .toolbar .chip { position: absolute; top: calc(100% + 8px); left: 12px; max-width: calc(100% - 24px); background: var(--bar); box-shadow: var(--shadow-lg); z-index: 5; }
   .brand { display: none; }
   .ui-button.icon { width: 40px; min-height: 40px; }
   .ui-input, .ui-select { min-height: 44px; }
