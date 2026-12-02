@@ -318,10 +318,10 @@ button { font: inherit; color: inherit; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--accent); padding: 0 4px; white-space: nowrap; }
 .brand span { color: var(--text); }
 .modes { flex: 0 0 auto; margin-right: auto; } /* pushes the chip, search and tools to the right */
-.search { flex: 1 1 200px; max-width: 360px; }
+.search { flex: 1 0 200px; max-width: 360px; } /* never squeezed below 200px: the chip gives way first */
 .tools { display: flex; align-items: center; gap: 2px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; }
-.chip b { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.chip { flex: 0 1 auto; min-width: 0; max-width: 240px; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; }
+.chip b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .chip .ui-button.icon { width: 22px; min-height: 22px; margin-right: -4px; border-radius: 50%; color: inherit; }
 .chip .ui-button.icon:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); color: inherit; }
 
@@ -591,12 +591,15 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .gender > button.male[data-pressed] { color: var(--male); }
 .gender > button.female[data-pressed] { color: var(--female); }
 
-@media (max-width: 760px) {
+/* Labels go early, so a long name in the chip doesn't squeeze the search. */
+@media (max-width: 1024px) {
   .brand span, .modes > button span { display: none; }
-  .chip { display: none; }
+}
+@media (max-width: 760px) {
   .toolbar { gap: 8px; }
 }
 @media (max-width: 640px) {
+  .chip { display: none; }
   .brand { display: none; }
   .ui-button.icon { width: 40px; min-height: 40px; }
   .ui-input, .ui-select { min-height: 44px; }

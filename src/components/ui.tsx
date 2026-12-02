@@ -264,8 +264,9 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
   }, [value])
   return (
     <ToggleGroup ref={group} className={`ui-segmented ${className}`} value={[value]} onValueChange={(v) => v[0] && onChange(v[0] as T)} aria-label={label}>
+      {/* Each option is named even when narrow screens hide its label and leave only the icon. */}
       {options.map((o) => (
-        <Toggle key={o.value} value={o.value} className={o.className}>
+        <Toggle key={o.value} value={o.value} className={o.className} aria-label={typeof o.label === 'string' ? o.label : undefined}>
           {o.icon}
           <span>{o.label}</span>
         </Toggle>
