@@ -133,8 +133,9 @@ button { font: inherit; color: inherit; }
 .ui-item .avatar { width: 24px; height: 24px; font-size: 11px; }
 .ui-item-text { display: grid; min-width: 0; line-height: 1.25; padding: 6px 0; }
 .ui-item-text small { color: var(--muted); font-size: 12px; }
-.ui-option { padding-left: 6px; }
-.ui-check { width: 16px; display: inline-flex; color: var(--accent); }
+.ui-option { padding-left: 6px; gap: 6px; } /* as much space right of the check as left of it */
+.ui-check { width: 14px; display: inline-flex; color: var(--accent); }
+.ui-item .ui-check svg { color: inherit; }
 .ui-option:not([data-selected]) .ui-check { visibility: hidden; }
 .ui-group { display: grid; gap: 1px; }
 .ui-group-label { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; font-size: 12px; font-weight: 700; color: var(--muted); }

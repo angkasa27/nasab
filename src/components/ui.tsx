@@ -327,7 +327,7 @@ export function Select<T extends string>({ value, onChange, items, label, placeh
             <BaseSelect.List>
               {items.map((i) => (
                 <BaseSelect.Item key={i.value} value={i.value} className="ui-item ui-option">
-                  <BaseSelect.ItemIndicator className="ui-check">
+                  <BaseSelect.ItemIndicator className="ui-check" keepMounted>
                     <Check size={14} />
                   </BaseSelect.ItemIndicator>
                   <BaseSelect.ItemText>{i.label}</BaseSelect.ItemText>
