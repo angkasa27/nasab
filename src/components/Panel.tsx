@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarHeart, CalendarX2, Crown, Eraser, Eye, Heart, Trash2, TriangleAlert, User, X } from 'lucide-react'
+import { CalendarHeart, CalendarX2, Crown, Eraser, Eye, Heart, MoreHorizontal, Trash2, TriangleAlert, User, X } from 'lucide-react'
 import type { PartialDate, Person, TreeDoc } from '../model/types'
 import * as ops from '../model/ops'
 import { label, type Rel } from '../model/kinship'
 import { checkLifeOrder, parseDate, type DateError } from '../model/dates'
 import { Avatar } from './Canvas'
-import { Button, Checkbox, IconButton, Input, Select, SheetTitle, Switch } from './ui'
+import { Button, Checkbox, IconButton, Input, Menu, MenuItem, Select, SheetTitle, Switch } from './ui'
 
 interface Props {
   doc: TreeDoc
@@ -38,20 +38,25 @@ export function Panel({ doc, id, rels, apply, viewpoint, onViewFrom, onSelect, o
           <SheetTitle>{name(id)}</SheetTitle>
           {rels[0] && <p className="rel" title={subtitle}>{subtitle}</p>}
         </div>
+        <div className="tools">
+        <Menu trigger={<MoreHorizontal size={18} />} label={t('panel.moreActions')}>
+          {id !== viewpoint && (
+            <MenuItem icon={<Eye size={16} />} onClick={() => onViewFrom(id)}>
+              {t('panel.viewFromHere')}
+            </MenuItem>
+          )}
+          {id !== doc.rootId && (
+            <MenuItem icon={<Crown size={16} />} onClick={() => apply(ops.setRoot(doc, id))}>
+              {t('panel.setRoot')}
+            </MenuItem>
+          )}
+          <MenuItem icon={<Eraser size={16} />} onClick={() => apply(ops.clearDetails(doc, id))}>
+            {t('panel.clearDetails')}
+          </MenuItem>
+        </Menu>
         <IconButton label={t('close')} onClick={onClose}>
           <X size={18} />
         </IconButton>
-        {/* Actions under the avatar. They grey out instead of vanishing, so the row never changes shape. */}
-        <div className="tools head-actions">
-          <IconButton label={t('panel.viewFromHere')} disabled={id === viewpoint} onClick={() => onViewFrom(id)}>
-            <Eye size={18} />
-          </IconButton>
-          <IconButton label={t('panel.setRoot')} disabled={id === doc.rootId} onClick={() => apply(ops.setRoot(doc, id))}>
-            <Crown size={18} />
-          </IconButton>
-          <IconButton label={t('panel.clearDetails')} className="danger-solid" onClick={() => apply(ops.clearDetails(doc, id))}>
-            <Eraser size={18} />
-          </IconButton>
         </div>
       </header>
       <OrderWarning doc={doc} person={p} />
