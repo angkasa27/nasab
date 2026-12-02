@@ -427,11 +427,10 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .card .years { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .card .tag { padding: 0 6px; border-radius: 4px; background: var(--sunken); color: var(--muted); }
 .card .years .tag:not(:first-child) { margin-left: 6px; }
-/* A ring with a gap, so it reads on a card of any colour. */
-.card.me { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--accent), var(--shadow-sm); }
-.card.selected, .card.selected:hover { border-color: var(--text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 18%, transparent), var(--shadow-sm); }
-/* The viewpoint (or the deceased in waris) keeps its accent outline when it's also the selected card. */
-.card.me.selected { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--accent), var(--shadow-sm); }
+/* One marker in every mode: a ring with a gap (so it reads on a card of any colour) on the card you
+   clicked. In Build that's the selected card (the viewpoint's card already says "Viewpoint"); in
+   Mahram and Waris the person you click is the viewpoint. */
+.card.selected, :root:not([data-mode='build']) .card.me { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--accent), var(--shadow-sm); }
 .card.unknown { border-style: dashed; background: var(--sunken); box-shadow: none; }
 .card.unknown .name { color: var(--muted); font-weight: 600; }
 .card.deceased { background: var(--sunken); }
@@ -544,7 +543,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .union-toggle:hover .union-count { background: var(--accent); }
 /* The same toggle on top of a card, where the line from the parents comes in. */
 .card .up-toggle { top: 0; z-index: 2; transition: transform 0.2s var(--ease); }
-.card.me .up-toggle { top: -5px; } /* on the viewpoint ring (2px gap + 3px ring outside the card), not the card's edge */
+.card.selected .up-toggle, :root:not([data-mode='build']) .card.me .up-toggle { top: -5px; } /* on the ring (2px gap + 3px ring outside the card), not the card's edge */
 /* It comes and goes with the selection, like the add buttons: grows in, shrinks away. Once folded
    (+N) it stays put, zoomed out too: it says something is hidden. */
 /* And past 40% zoom, the whole button goes, like the ones around the card. */
