@@ -5,15 +5,15 @@
 :root { transition: --accent 0.3s var(--ease), --accent-soft 0.3s var(--ease); }
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 :root {
-  /* Neutral paper and navy ink; lines and fills are a warm grey so only the mode colour reads as colour. */
+  /* Neutral paper and navy ink; lines and fills are a neutral grey so only the mode colour reads as colour. */
   --bg: #f5f4f1;
   --surface: #fdfdfc;
-  --sunken: #f2efe8;
+  --sunken: #f0f0ee;
   --text: #172238;
-  --muted: #5d5a53;
-  --faint: #a19d93;
-  --line: #e5e0d6;
-  --line-strong: #cdc7ba;
+  --muted: #5b5b58;
+  --faint: #9e9e9a;
+  --line: #e3e3e0;
+  --line-strong: #cacac5;
   --accent: #2b6cc4;
   --accent-soft: #e2ecf9;
   --male: #2f78b0;
