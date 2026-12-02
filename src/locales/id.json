@@ -136,7 +136,10 @@
     "newConfirm": "Mulai silsilah baru? Silsilah saat ini diganti. (Bisa diurungkan setelah dibuat.)",
     "export": "Ekspor",
     "import": "Impor",
-    "exportFileName": "nasab.json",
+    "fileName": "Pohon keluarga {{name}} - Nasab",
+    "fileNameUntitled": "Pohon keluarga - Nasab",
+    "saveAs": "Simpan sebagai…",
+    "exportImageFailed": "Gambar gagal dibuat. Coba lipat sebagian cabang dulu.",
     "saveFailed": "Tidak dapat menyimpan di peramban ini. Gunakan Ekspor untuk menyimpan salinan.",
     "importInvalid": "Berkas itu bukan ekspor silsilah keluarga.",
     "importConfirm": "Ganti silsilah saat ini dengan berkas ini? (Bisa diurungkan.)",
@@ -297,5 +300,28 @@
     "future": "Tanggal ini belum terjadi.",
     "diedBeforeBorn": "Ini sebelum tanggal lahir.",
     "bornAfterDied": "Ini setelah tanggal wafat."
+  },
+  "save": {
+    "title": "Simpan sebagai",
+    "area": "Yang disimpan",
+    "areaAll": "Seluruh pohon",
+    "areaScreen": "Yang tampil di layar",
+    "format": "Format",
+    "svgHint": "SVG hanya tampil dengan benar di browser, tidak di aplikasi desain atau perkantoran.",
+    "resolution": "Resolusi",
+    "size": "{{scale}}x · {{width}} × {{height}} px",
+    "tooBig": "Terlalu besar untuk browser ini di {{scale}}x. Akan disimpan di {{used}}x.",
+    "background": "Latar",
+    "backgroundSolid": "Berwarna",
+    "backgroundNone": "Transparan",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "show": "Tampilkan di kartu",
+    "part": {
+      "rel": "Hubungan",
+      "birth": "Tahun lahir",
+      "death": "Tahun wafat",
+      "badges": "Lencana"
+    }
   }
 }

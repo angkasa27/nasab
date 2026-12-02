@@ -1,0 +1,2 @@
+allowBuilds:
+  core-js: false # jspdf dependency; its script only prints a funding message

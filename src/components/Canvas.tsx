@@ -89,10 +89,9 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
   const editor = useContext(EditorContext)
   const p = data.person
   // Living: just the birth year ("1990"). Deceased: a range with "?" for an unknown year
-  // ("1990 – ?"), or, when both years are unknown, only the "Alm." tag.
-  const years = p.deceased
-    ? p.birth || p.death ? `${year(p.birth)} – ${year(p.death)}` : ''
-    : p.birth ? `${year(p.birth)}` : ''
+  // ("1990 – ?"), or, when both years are unknown, only the "Alm." tag. Each part is its own
+  // span so Save as can hide birth or death years ([data-hide] in styles.css).
+  const hasYears = p.deceased ? !!(p.birth || p.death) : !!p.birth
   return (
     <div className={`card ${p.gender} ${data.isViewpoint ? 'me' : ''} ${data.selected ? 'selected' : ''} ${data.leaving ? 'leaving' : ''} ${p.name ? '' : 'unknown'} ${p.deceased ? 'deceased' : ''}`}>
       <Handle type="target" position={Position.Top} />
@@ -100,10 +99,12 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
       <div className="info">
         <div className="name">{p.name ?? t('unknown')}</div>
         <div className="rel">{data.label}</div>
-        {(years || p.deceased) && (
+        {(hasYears || p.deceased) && (
           <div className="years">
-            {years}
-            {p.deceased && !p.birth && !p.death && <span className="tag">{t('deceased', { context: p.gender })}</span>}
+            {hasYears && <span className={`born ${p.birth ? '' : 'unknown'}`}>{year(p.birth)}</span>}
+            {hasYears && p.deceased && <span className={`died ${p.death ? '' : 'unknown'}`}><span className="dash"> – </span>{year(p.death)}</span>}
+            {/* With years, the tag only shows when Save as hides some of them. */}
+            {p.deceased && <span className={`tag ${hasYears ? 'spare' : ''}`}>{t('deceased', { context: p.gender })}</span>}
           </div>
         )}
       </div>
