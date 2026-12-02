@@ -10,6 +10,7 @@ import { label, relationships, resolvePerspective } from './model/kinship'
 import { mahram } from './model/mahram'
 import { leavesNoInheritance, waris, type Answers, type Madhhab } from './model/faraid'
 import { show } from './model/fraction'
+import { Logo, useFavicon } from './components/Logo'
 import { NO_MONEY, WarisPanel, type Money } from './components/WarisPanel'
 import type { BadgeInfo } from './components/Badge'
 import { Canvas, EditorContext, FAR_ZOOM, type Editor } from './components/Canvas'
@@ -27,7 +28,7 @@ const MODES = [
 ] as const
 
 const KEY = 'family-tree'
-/** The sprout logo (public/logo.svg; also the favicon). Relative, like Vite's base. */
+/** The default logo, navy (public/logo.svg; also the favicon until a tree is open). Relative, like Vite's base. */
 const LOGO = `${import.meta.env.BASE_URL}logo.svg`
 const NO_INPUTS = { answers: {}, money: NO_MONEY }
 
@@ -154,6 +155,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.mode = doc ? mode : 'build' // the start screen has no mode
   }, [mode, !!doc])
+  useFavicon(doc ? mode : null)
   // Card look: colour on the card (default) or plain white cards with coloured avatars.
   const [cards, setCards] = useStored<'color' | 'plain'>('family-tree:cards', 'color')
   useEffect(() => {
@@ -411,7 +413,7 @@ export function App() {
     <div className="app">
       <header className="toolbar">
         <div className="brand">
-          <img src={LOGO} alt="" width={28} height={28} />
+          <Logo size={28} />
           <span>{t('app.title')}</span>
         </div>
         <Segmented
