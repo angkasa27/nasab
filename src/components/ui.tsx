@@ -435,18 +435,7 @@ export function SearchBox({ items, toText, render, onPick, placeholder, empty, i
  * new ones fade in and the box resizes, all at once; it keeps its last words while it fades away (styles.css).
  */
 export function Hint({ text }: { text: string | null }) {
-  const [shown, setShown] = useState(text)
-  const [old, setOld] = useState<string | null>(null)
-  // During render, so the old words never leave the page for a frame.
-  if (text && text !== shown) {
-    setOld(shown)
-    setShown(text)
-  }
-  useEffect(() => {
-    if (!old) return
-    const timer = setTimeout(() => setOld(null), 200)
-    return () => clearTimeout(timer)
-  }, [old])
+  const { shown, old } = useSwap(text, text)
   const box = useRef<HTMLDivElement>(null)
   const measure = useRef<HTMLSpanElement>(null)
   // An explicit width (from an unwrapped copy of the words), so the box can animate to the new one.
@@ -462,7 +451,7 @@ export function Hint({ text }: { text: string | null }) {
   return (
     <div ref={box} className={`hint ${text ? 'shown' : ''}`}>
       {/* Keyed by the words: the old span is the same element as before, so it fades from where it was. */}
-      {old && old !== shown && (
+      {old && (
         <span key={old} className="hint-text old" aria-hidden>
           {old}
         </span>
@@ -475,4 +464,25 @@ export function Hint({ text }: { text: string | null }) {
       </span>
     </div>
   )
+}
+
+/**
+ * For crossfading a value that changes: what to show now, and the value it replaced while that
+ * fades out (200ms, matching styles.css). `key` says when it's a different value; null keeps the
+ * last one (so a hint keeps its words while it fades away). Updated during render, not in an
+ * effect, so the old value never leaves the page for a frame.
+ */
+export function useSwap<T>(value: T, key: string | null) {
+  const [now, setNow] = useState({ value, key })
+  const [old, setOld] = useState<T | null>(null)
+  if (key !== null && key !== now.key) {
+    if (now.key !== null) setOld(now.value)
+    setNow({ value, key })
+  } else if (key !== null && value !== now.value) setNow({ value, key }) // same thing, fresh copy
+  useEffect(() => {
+    if (old === null) return
+    const timer = setTimeout(() => setOld(null), 200)
+    return () => clearTimeout(timer)
+  }, [old])
+  return { shown: now.value, old }
 }

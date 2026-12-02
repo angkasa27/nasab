@@ -459,11 +459,17 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .badge.warn { color: var(--surface); background: var(--warn); border-color: var(--warn); }
 .badge.muted { color: var(--muted); background: var(--line); border-color: var(--line); }
 .badge.icon { display: flex; align-items: center; padding: 0 4px; height: 18px; }
-/* Badges come and go with the mode: a quick fade and scale from the middle. */
-.badge { transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); }
+/* Badges come and go with the mode: a quick fade and scale from the middle. When one changes, its
+   words crossfade (old on top, fading out), its width follows and its colour fades (Badge.tsx). */
+.badge { transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease); }
+.badge-body { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: width 0.2s var(--ease); }
+.badge-text { display: flex; white-space: nowrap; transition: opacity 0.2s var(--ease); }
+.badge-text.old { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; }
+@starting-style { .badge-text { opacity: 0; } }
+.badge-measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; display: flex; }
 .badge.leaving { opacity: 0; transform: scale(0.6); pointer-events: none; }
 @starting-style { .badge { opacity: 0; transform: scale(0.6); } }
-@media (prefers-reduced-motion: reduce) { .badge { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .badge, .badge-body, .badge-text { transition: none; } }
 .badge.accent { color: var(--surface); background: var(--accent); border-color: var(--accent); font-variant-numeric: tabular-nums; }
 .union { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--bond); }
 /* The fold toggle: always visible on couples with children (a 20px button with a chevron), 28px hit area. */
