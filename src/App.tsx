@@ -389,6 +389,21 @@ export function App() {
           onChange={switchMode}
           options={MODES.map(({ mode: m, icon: Icon }) => ({ value: m, label: t(`app.mode_${m}`), icon: <Icon size={16} /> }))}
         />
+        <Tip label={t(warisOn ? 'app.warisForHint' : 'app.viewingAsHint')}>
+          <span className="chip">
+            {warisOn ? <Scale size={15} /> : <Eye size={15} />}
+            <b>{nameOf(viewpoint)}</b>
+            {warisOn ? (
+              <Button variant="icon" aria-label={t('close')} onClick={() => setWarisFor(null)}>
+                <X size={14} />
+              </Button>
+            ) : perspective !== doc.rootId && (
+              <Button variant="icon" aria-label={t('app.resetView')} onClick={() => setSavedPerspective(null)}>
+                <X size={14} />
+              </Button>
+            )}
+          </span>
+        </Tip>
         <SearchBox
           className="search"
           icon={<Search size={16} />}
@@ -408,21 +423,6 @@ export function App() {
           empty={t('app.noMatches')}
         />
         <div className="tools">
-          <Tip label={t(warisOn ? 'app.warisForHint' : 'app.viewingAsHint')}>
-            <span className="chip">
-              {warisOn ? <Scale size={15} /> : <Eye size={15} />}
-              <b>{nameOf(viewpoint)}</b>
-              {warisOn ? (
-                <Button variant="icon" aria-label={t('close')} onClick={() => setWarisFor(null)}>
-                  <X size={14} />
-                </Button>
-              ) : perspective !== doc.rootId && (
-                <Button variant="icon" aria-label={t('app.resetView')} onClick={() => setSavedPerspective(null)}>
-                  <X size={14} />
-                </Button>
-              )}
-            </span>
-          </Tip>
           <IconButton label={t('app.undo')} disabled={!h.past.length} onClick={() => dispatch({ type: 'undo' })}>
             <Undo2 size={18} />
           </IconButton>
