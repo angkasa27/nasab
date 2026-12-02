@@ -475,7 +475,7 @@ export function App() {
           <IconButton label={t('app.redo')} disabled={!h.future.length} onClick={() => dispatch({ type: 'redo' })}>
             <Redo2 size={18} />
           </IconButton>
-          <Menu trigger={<MoreHorizontal size={18} />} label={t('app.more')}>
+          <Menu trigger={<MoreHorizontal size={18} />} label={t('app.more')} offset={18}>
             <MenuItem icon={<FilePlus size={16} />} onClick={() => setPendingImport({ doc: null, title: t('app.newConfirm'), confirm: t('app.newTree') })}>
               {t('app.newTree')}
             </MenuItem>

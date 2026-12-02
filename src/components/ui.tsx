@@ -159,10 +159,12 @@ interface MenuProps {
   align?: Align
   /** A tooltip naming an icon-only trigger; leave it off when the trigger shows text. */
   tip?: boolean
+  /** Gap between trigger and menu. A trigger inside the toolbar passes more, so the menu clears the bar. */
+  offset?: number
   children: ReactNode
 }
 
-export function Menu({ trigger, label, className = 'ui-button icon', side = 'bottom', align = 'end', tip = true, children }: MenuProps) {
+export function Menu({ trigger, label, className = 'ui-button icon', side = 'bottom', align = 'end', tip = true, offset = 8, children }: MenuProps) {
   const button = (
     <BaseMenu.Trigger className={className} aria-label={label} onClick={stop}>
       {trigger}
@@ -178,7 +180,7 @@ export function Menu({ trigger, label, className = 'ui-button icon', side = 'bot
         button
       )}
       <BaseMenu.Portal>
-        <BaseMenu.Positioner side={side} align={align} sideOffset={8} collisionPadding={12} className="ui-layer">
+        <BaseMenu.Positioner side={side} align={align} sideOffset={offset} collisionPadding={12} className="ui-layer">
           <BaseMenu.Popup className="ui-popup ui-menu" onClick={stop}>
             {children}
           </BaseMenu.Popup>
@@ -225,7 +227,8 @@ export function Submenu({ icon, label, children }: { icon?: ReactNode; label: Re
         <ChevronRight size={16} className="ui-sub-chevron" />
       </BaseMenu.SubmenuTrigger>
       <BaseMenu.Portal>
-        <BaseMenu.Positioner sideOffset={4} collisionPadding={12} className="ui-layer">
+        {/* Past the parent menu's padding and border (7px) plus a 6px gap; first item level with the trigger. */}
+        <BaseMenu.Positioner sideOffset={13} alignOffset={-7} collisionPadding={12} className="ui-layer">
           <BaseMenu.Popup className="ui-popup ui-menu" onClick={stop}>
             {children}
           </BaseMenu.Popup>
@@ -409,7 +412,8 @@ export function SearchBox({ items, toText, render, onPick, placeholder, empty, i
         <Autocomplete.Input className="ui-input" placeholder={placeholder} aria-label={placeholder} />
       </span>
       <Autocomplete.Portal>
-        <Autocomplete.Positioner sideOffset={6} className="ui-layer">
+        {/* The search sits in the toolbar: 9px from the input to the bar's edge, then an 8px gap. */}
+        <Autocomplete.Positioner sideOffset={17} className="ui-layer">
           <Autocomplete.Popup className="ui-popup ui-menu ui-search">
             <Autocomplete.Empty className="ui-empty">{empty}</Autocomplete.Empty>
             <Autocomplete.List>
