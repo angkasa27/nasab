@@ -492,7 +492,9 @@ export function App() {
             }
           />
         </EditorContext.Provider>
-        <div className={`hint ${hint ? 'shown' : ''}`}>{hint ?? lastHint.current}</div>
+        <div className={`hint ${hint ? 'shown' : ''}`}>
+          <span key={hint ?? lastHint.current}>{hint ?? lastHint.current}</span>
+        </div>
         <Sheet open={!!sheetBody} onClose={closeSheet}>
           {sheetBody ?? lastSheet.current}
         </Sheet>

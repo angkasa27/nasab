@@ -8,12 +8,14 @@ export interface BadgeInfo {
   tone: 'good' | 'warn' | 'muted' | 'accent'
   /** Shown instead of the text; the text stays as the accessible label. */
   icon?: ReactNode
+  /** Its mode was just switched off: still shown for a moment while it fades out. */
+  leaving?: boolean
 }
 
 /** Small label on a card; hover or tap shows why. */
 export function Badge({ info }: { info: BadgeInfo }) {
   return (
-    <HoverCard className={`badge ${info.tone}${info.icon ? ' icon' : ''}`} trigger={info.icon ?? info.text} label={`${info.text}: ${info.tip}`}>
+    <HoverCard key={info.text} className={`badge ${info.tone}${info.icon ? ' icon' : ''}${info.leaving ? ' leaving' : ''}`} trigger={info.icon ?? info.text} label={`${info.text}: ${info.tip}`}>
       {info.tip}
     </HoverCard>
   )

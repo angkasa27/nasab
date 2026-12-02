@@ -341,16 +341,33 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
   const flow = useReactFlow()
 
   // The card that was just deselected keeps its buttons for as long as they take to shrink away (styles.css).
-  const [leaving, setLeaving] = useState<string | null>(null)
-  const prevSelected = useRef(selected)
+  // Things that just went away stay a moment longer, so they can animate out (styles.css): the badges of
+  // a mode switched off, and the buttons of a card just deselected. Worked out during render, not in an
+  // effect, so they never leave the page for a frame in between (they'd come back already hidden).
+  const [goneBadges, setGoneBadges] = useState<Record<string, BadgeInfo>>({})
+  const [shownBadges, setShownBadges] = useState(badges)
+  if (badges !== shownBadges) {
+    setShownBadges(badges)
+    const gone = Object.fromEntries(Object.entries(shownBadges).filter(([id]) => !badges[id]).map(([id, b]) => [id, { ...b, leaving: true }]))
+    if (Object.keys(gone).length || Object.keys(goneBadges).length) setGoneBadges(gone)
+  }
   useEffect(() => {
-    const prev = prevSelected.current
-    prevSelected.current = selected
-    if (!building || !prev || prev === selected) return
-    setLeaving(prev)
+    if (!Object.keys(goneBadges).length) return
+    const timer = setTimeout(() => setGoneBadges({}), 200)
+    return () => clearTimeout(timer)
+  }, [goneBadges])
+
+  const [leaving, setLeaving] = useState<string | null>(null)
+  const [shownSelected, setShownSelected] = useState(selected)
+  if (selected !== shownSelected) {
+    setShownSelected(selected)
+    setLeaving(building && shownSelected ? shownSelected : null)
+  }
+  useEffect(() => {
+    if (!leaving) return
     const timer = setTimeout(() => setLeaving(null), 250)
     return () => clearTimeout(timer)
-  }, [selected, building])
+  }, [leaving])
 
   // Folding re-arranges the tree. To keep the clicked card where it was, the whole tree is
   // moved by an offset (not the camera, which would drag the dotted background along).
@@ -412,7 +429,7 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
           zIndex: p.id === selected ? 10 : 0,
           data: {
             person: d.people[p.id],
-            badge: badges[p.id],
+            badge: badges[p.id] ?? goneBadges[p.id],
             label: labels[p.id] ?? '',
             isViewpoint: p.id === viewpoint,
             selected: p.id === selected,
@@ -446,7 +463,7 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
         }),
       ),
     ]
-  }, [placed, offset, viewpoint, badges, labels, selected, leaving, collapsed, toggle, building, t])
+  }, [placed, offset, viewpoint, badges, goneBadges, labels, selected, leaving, collapsed, toggle, building, t])
 
   // Right angles only: a spouse goes down then sideways into the marriage dot; children hang below it.
   const edges = useMemo((): Edge[] => {

@@ -1,3 +1,9 @@
+/* Registered, so switching mode fades the accent everywhere it's used (toolbar, chip, outlines,
+   buttons) instead of snapping. */
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #2d6a55; }
+@property --accent-soft { syntax: '<color>'; inherits: true; initial-value: #e3eee8; }
+:root { transition: --accent 0.3s var(--ease), --accent-soft 0.3s var(--ease); }
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 :root {
   --bg: #f3f0e9;
   --surface: #fffdf9;
@@ -446,6 +452,13 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .badge.warn { color: var(--surface); background: var(--warn); border-color: var(--warn); }
 .badge.muted { color: var(--muted); background: var(--line); border-color: var(--line); }
 .badge.icon { display: flex; align-items: center; padding: 0 4px; height: 18px; }
+/* Badges come and go with the mode: a quick fade and scale from the middle. */
+.badge { transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); }
+.badge.leaving { opacity: 0; transform: scale(0.6); pointer-events: none; }
+@starting-style { .badge { opacity: 0; transform: scale(0.6); } }
+.hint > span { display: block; transition: opacity 0.2s var(--ease); }
+@starting-style { .hint > span { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .badge, .hint > span { transition: none; } }
 .badge.accent { color: var(--surface); background: var(--accent); border-color: var(--accent); font-variant-numeric: tabular-nums; }
 .union { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--bond); }
 /* The fold toggle: always visible on couples with children (a 20px button with a chevron), 28px hit area. */
