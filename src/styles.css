@@ -485,6 +485,8 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .react-flow__controls { box-shadow: var(--shadow); border-radius: 10px; overflow: hidden; }
 .react-flow__controls-button { width: 32px; height: 32px; padding: 6px; border: 0; border-bottom: 1px solid var(--line); background: var(--surface); }
 .react-flow__controls-button svg { max-width: 14px; max-height: 14px; }
+/* React Flow fills its own (solid) icons; lucide icons are outlines, so filling them blacks out their middle. */
+.react-flow__controls-button svg.lucide { fill: none; }
 
 /* Panel (inside the sheet). One rhythm for every panel: blocks are sections split by a line,
    16px between sections, 12px inside them, 6px between a label and its field. Text: 14 body,
