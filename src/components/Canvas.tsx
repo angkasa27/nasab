@@ -1,4 +1,4 @@
-import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, memo, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Background,
   BaseEdge,
@@ -30,6 +30,8 @@ export interface Editor {
   /** Commits an edit; `edit` opens the details panel on the new person. */
   apply: (r: ops.Result, edit?: boolean) => void
   edit: (id: string) => void
+  /** No tree yet: the start form, shown in place of the (draft) root card. */
+  start?: ReactNode
 }
 export const EditorContext = createContext<Editor | null>(null)
 
@@ -93,6 +95,13 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
   const years = p.deceased
     ? p.birth || p.death ? `${year(p.birth)} – ${year(p.death)}` : ''
     : p.birth ? `${year(p.birth)}` : ''
+  if (editor?.start)
+    return (
+      <div className="start-node nopan nodrag">
+        <Handle type="target" position={Position.Top} />
+        {editor.start}
+      </div>
+    )
   return (
     <div className={`card ${p.gender} ${data.isViewpoint ? 'me' : ''} ${data.selected ? 'selected' : ''} ${data.leaving ? 'leaving' : ''} ${p.name ? '' : 'unknown'} ${p.deceased ? 'deceased' : ''}`}>
       <Handle type="target" position={Position.Top} />

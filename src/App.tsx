@@ -288,10 +288,22 @@ export function App() {
       setEditing(true)
       reveal(id, true)
     },
+    start: fresh && mode === 'build' ? (
+      <Start
+        onCreate={(name, g) => {
+          const next = createTree(name, g)
+          dispatch({ type: 'commit', doc: next })
+          setSelected(next.rootId) // your card comes up selected, with its + buttons
+        }}
+        onSample={(s) => openSample(s)}
+        onOpen={() => importRef.current?.click()}
+      />
+    ) : undefined,
   }
 
   // A click means something different in each mode: select to build, pick whose mahram, pick whose waris.
   const onSelect = (id: string | null) => {
+    if (fresh) return // the draft card isn't a person yet
     setSelected(id)
     // Clicking empty canvas closes the sheet in either mode: the details panel, or the waris calculator.
     if (!id) {
@@ -574,17 +586,6 @@ export function App() {
             }
           />
         </EditorContext.Provider>
-        {fresh && mode === 'build' && (
-          <Start
-            onCreate={(name, g) => {
-              const next = createTree(name, g)
-              dispatch({ type: 'commit', doc: next })
-              setSelected(next.rootId) // your card comes up selected, with its + buttons
-            }}
-            onSample={openSample}
-            onOpen={() => importRef.current?.click()}
-          />
-        )}
         <Hint text={hint} />
         <Sheet open={!!sheetBody && !(warisOn && warisHidden)} onClose={closeSheet}>
           {sheetBody ?? lastSheet.current}

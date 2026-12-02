@@ -632,12 +632,14 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .steps ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 
 /* Start screen */
-/* No tree yet: the form sits over the board's centre, where the draft card (hidden) and then your real card are. */
-.app.fresh .react-flow__node { opacity: 0; pointer-events: none; }
-.start { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; padding: 24px 16px; pointer-events: none; }
-.start > * { pointer-events: auto; }
-.start h1 { align-self: end; margin: 0 0 20px; font-size: 22px; font-weight: 800; text-align: center; }
-.start-card.card { width: min(320px, 100%); height: auto; min-height: 88px; padding: 14px; gap: 12px; cursor: default; box-shadow: var(--shadow-lg); }
+/* No tree yet: the form is the draft root's node, a card's size, so it pans and zooms with the board and your
+   real card takes its place. The title and buttons hang above and below it. Other modes: the draft stays hidden. */
+.app.fresh .card { opacity: 0; pointer-events: none; }
+.start-node { position: relative; width: 240px; height: 72px; cursor: default; }
+.start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.start h1 { position: absolute; bottom: calc(100% + 20px); left: 50%; translate: -50%; margin: 0; font-size: 22px; font-weight: 800; white-space: nowrap; }
+.app.fresh .start-card.card { opacity: 1; pointer-events: auto; }
+.start-card.card { width: 320px; height: auto; min-height: 88px; padding: 14px; gap: 12px; cursor: default; box-shadow: var(--shadow-lg); }
 .start-card .avatar { width: 48px; height: 48px; font-size: 20px; }
 .start-fields { flex: 1; min-width: 0; display: grid; gap: 8px; }
 .start-name { width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--text); font: inherit; font-size: 16px; font-weight: 800; outline: none; }
@@ -649,8 +651,8 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 /* White cards (the Cards setting): the fields need a tint to show on white. */
 :root[data-cards='plain'] .start-name, :root[data-cards='plain'] .start-gender button { background: var(--sunken); }
 :root[data-cards='plain'] .start-gender button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
-.start-actions { align-self: start; margin-top: 20px; display: grid; justify-items: center; gap: 12px; }
-.start-alts { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.start-actions { position: absolute; top: calc(100% + 20px); left: 50%; translate: -50%; display: grid; justify-items: center; gap: 12px; }
+.start-alts { display: flex; white-space: nowrap; align-items: center; gap: 6px; color: var(--muted); }
 .start-link { padding: 4px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; cursor: pointer; }
 .start-link:hover { color: var(--text); }
 .logo { display: block; flex-shrink: 0; }
