@@ -1,11 +1,14 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TreeDoc } from '../model/types'
 import { show } from '../model/fraction'
 import type { Answers, Madhhab, WarisResult } from '../model/faraid'
 import { formatNumber, settleEstate, splitAmount } from '../model/format'
-import { Scale, Wallet, X } from 'lucide-react'
-import { IconButton, Input, Segmented, Select, SheetTitle } from './ui'
+import { RotateCcw, Scale, Wallet, X } from 'lucide-react'
+import { Button, IconButton, Input, Segmented, Select, SheetTitle } from './ui'
+
+/** The amounts typed in, as digits (per field). */
+export type Money = { total: string; funeral: string; debts: string; bequest: string }
+export const NO_MONEY: Money = { total: '', funeral: '', debts: '', bequest: '' }
 
 interface Props {
   doc: TreeDoc
@@ -13,6 +16,10 @@ interface Props {
   result: WarisResult | null // null: faraid doesn't apply (a prophet)
   answers: Answers
   onAnswer: (id: string, a: Answers[string]) => void
+  money: Money
+  onMoney: (m: Money) => void
+  /** Clears the amounts and answers for this person (kept per person, in App). */
+  onReset: () => void
   madhhab: Madhhab
   onMadhhab: (m: Madhhab) => void
   labelOf: (id: string) => string
@@ -20,10 +27,9 @@ interface Props {
 }
 
 /** Shows a waris result. All the rules live in model/faraid.ts; this only displays them. */
-export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab, onMadhhab, labelOf, onClose }: Props) {
+export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, money, onMoney, onReset, madhhab, onMadhhab, labelOf, onClose }: Props) {
   const { t } = useTranslation()
   // Digits only, per field. Costs, debts and the bequest come off the total before the heirs' split.
-  const [money, setMoney] = useState({ total: '', funeral: '', debts: '', bequest: '' })
   const num = (k: keyof typeof money) => Number(money[k]) || 0
   const name = (id: string) => doc.people[id].name ?? t('unknown')
   const deceased = doc.people[deceasedId]
@@ -32,6 +38,7 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
   const deducted = amount > 0 && estate.toHeirs !== amount
   // Baitul mal is split like one more heir, so the remainder is only what rounding left over.
   const split = result && estate.toHeirs ? splitAmount(estate.toHeirs, [...result.heirs.map((h) => h.share), result.baitulMal]) : null
+  const entered = Object.values(money).some(Boolean) || Object.keys(answers).length > 0
   const field = (k: keyof typeof money, label: string, placeholder?: string) => (
     <label className="field">
       <span className="field-label">{label}</span>
@@ -40,7 +47,7 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
         inputMode="numeric"
         placeholder={placeholder}
         value={num(k) ? formatNumber(num(k)) : money[k]}
-        onChange={(e) => setMoney({ ...money, [k]: e.target.value.replace(/\D/g, '').slice(0, 15) })}
+        onChange={(e) => onMoney({ ...money, [k]: e.target.value.replace(/\D/g, '').slice(0, 15) })}
       />
     </label>
   )
@@ -216,6 +223,13 @@ export function WarisPanel({ doc, deceasedId, result, answers, onAnswer, madhhab
                 ))}
               </ul>
             </details>
+          </section>
+
+          <section>
+            <Button className="reset-waris" disabled={!entered} onClick={onReset}>
+              <RotateCcw size={16} />
+              {t('waris.reset')}
+            </Button>
           </section>
         </>
       )}

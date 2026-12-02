@@ -10,7 +10,7 @@ import { label, relationships, resolvePerspective } from './model/kinship'
 import { mahram } from './model/mahram'
 import { leavesNoInheritance, waris, type Answers, type Madhhab } from './model/faraid'
 import { show } from './model/fraction'
-import { WarisPanel } from './components/WarisPanel'
+import { NO_MONEY, WarisPanel, type Money } from './components/WarisPanel'
 import type { BadgeInfo } from './components/Badge'
 import { Canvas, EditorContext, FAR_ZOOM, type Editor } from './components/Canvas'
 import { Panel } from './components/Panel'
@@ -29,6 +29,7 @@ const MODES = [
 ] as const
 
 const KEY = 'family-tree'
+const NO_INPUTS = { answers: {}, money: NO_MONEY }
 
 /**
  * The bundled sample trees, each fetched only when picked (they aren't part of the main bundle).
@@ -160,7 +161,12 @@ export function App() {
   const mahramRels = useMemo(() => (mahramOn ? relationships(doc!, mahramFor!) : {}), [mahramOn, doc, mahramFor])
   // Waris calculator: who for, the user's answers to "who died first?", and the result.
   const [warisFor, setWarisFor] = useState<string | null>(null)
-  const [answers, setAnswers] = useState<Answers>({})
+  // What was typed in (amounts, answers), kept per deceased for this visit: closing the sheet, a stray
+  // click or picking someone else doesn't lose it. The calculator's reset button clears it.
+  const [warisInputs, setWarisInputs] = useState<Record<string, { answers: Answers; money: Money }>>({})
+  const inputs = (warisFor && warisInputs[warisFor]) || NO_INPUTS
+  const answers = inputs.answers
+  const setInputs = (patch: Partial<typeof inputs>) => setWarisInputs((all) => ({ ...all, [warisFor!]: { ...inputs, ...patch } }))
   // Closing the calculator by clicking empty canvas: the "click someone" hint waits for the sheet to
   // slide out (0.45s, .ui-sheet in styles.css) instead of appearing on top of it.
   const [hintAfterSheet, setHintAfterSheet] = useState(false)
@@ -295,10 +301,7 @@ export function App() {
       return
     }
     if (mode === 'mahram') setMahramFor(id)
-    if (mode === 'waris') {
-      setAnswers({})
-      setWarisFor(id)
-    }
+    if (mode === 'waris') setWarisFor(id)
   }
 
   // Each mode has its own "active" person (the selection, the viewpoint, the deceased), so a selection
@@ -367,7 +370,10 @@ export function App() {
       deceasedId={warisFor!}
       result={warisResult}
       answers={answers}
-      onAnswer={(id, a) => setAnswers((x) => ({ ...x, [id]: a }))}
+      onAnswer={(id, a) => setInputs({ answers: { ...answers, [id]: a } })}
+      money={inputs.money}
+      onMoney={(money) => setInputs({ money })}
+      onReset={() => setWarisInputs(({ [warisFor!]: _, ...rest }) => rest)}
       madhhab={madhhab}
       onMadhhab={setMadhhab}
       labelOf={(id) => (warisRels[id]?.[0] ? label(t, warisRels[id][0]) : '')}

@@ -266,6 +266,7 @@
     "howCalculated": "How it was calculated",
     "base": "Base (asal masalah): {{base}}",
     "baseAwl": "Base (asal masalah): {{base}}, raised by 'awl to {{awl}}",
+    "reset": "Clear amounts and answers",
     "disclaimer": "For guidance. Confirm with a scholar or the Pengadilan Agama."
   },
   "errors": {

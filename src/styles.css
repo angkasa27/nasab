@@ -560,6 +560,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .spouse .ui-checkbox { padding-left: 22px; font-size: 13px; }
 .link-name { flex: 1; min-width: 0; justify-content: flex-start; padding: 0 6px; font-weight: 600; }
 .link-name, .link-name * { overflow: hidden; text-overflow: ellipsis; }
+.reset-waris { width: 100%; }
 .delete-person { width: 100%; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 25%, var(--line)); }
 .delete-person:hover:not([data-disabled]) { background: color-mix(in srgb, var(--danger) 7%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
 .panel .warning { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; font-size: 13px; color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }

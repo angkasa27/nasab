@@ -266,6 +266,7 @@
     "howCalculated": "Cara perhitungan",
     "base": "Asal masalah: {{base}}",
     "baseAwl": "Asal masalah: {{base}}, di-'aul-kan menjadi {{awl}}",
+    "reset": "Kosongkan nominal dan jawaban",
     "disclaimer": "Sebagai panduan. Pastikan dengan ulama atau Pengadilan Agama."
   },
   "errors": {
