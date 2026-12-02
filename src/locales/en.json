@@ -165,7 +165,8 @@
     "noMatches": "No one found.",
     "deleted": "Deleted {{name}}",
     "undoStale": "Other changes came after the delete, so it can't be undone from here. Use Undo in the toolbar.",
-    "firstHint": "Start with your parents: press + Parent above your card."
+    "firstHint": "Start with your parents, siblings or spouse: press a + around your card.",
+    "needPeopleHint": "Mahram and waris need family: add more people in Build first."
   },
   "samples": {
     "indonesian": "An Indonesian family",

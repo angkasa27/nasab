@@ -96,7 +96,11 @@ function load(): TreeDoc | null {
 export function App() {
   const { t, i18n } = useTranslation()
   const [h, dispatch] = useReducer(reducer, null, () => ({ past: [], present: load(), future: [] }))
-  const doc = h.present
+  // No tree yet: the editor still shows, around an unsaved draft (one person, card hidden) with the start
+  // form laid over where that card sits.
+  const draft = useMemo(() => createTree(null, 'male'), [])
+  const fresh = !h.present
+  const doc = h.present ?? draft
   const latest = useRef(doc)
   latest.current = doc
   const [selected, setSelected] = useState<string | null>(null)
@@ -119,7 +123,7 @@ export function App() {
 
   useEffect(() => {
     try {
-      if (doc) localStorage.setItem(KEY, JSON.stringify(doc))
+      if (h.present) localStorage.setItem(KEY, JSON.stringify(h.present))
     } catch {
       setToast(t('app.saveFailed'))
     }
@@ -153,7 +157,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.mode = doc ? mode : 'build' // the start screen has no mode
   }, [mode, !!doc])
-  useFavicon(doc ? mode : null)
+  useFavicon(fresh ? null : mode)
   // Card look: colour on the card (default) or plain white cards with coloured avatars.
   const [cards, setCards] = useStored<'color' | 'plain'>('family-tree:cards', 'color')
   useEffect(() => {
@@ -232,25 +236,6 @@ export function App() {
     return out
   }, [warisOn, warisRels, warisFor, mahramOn, mahramRels, rels, t])
 
-  if (!doc)
-    return (
-      <Start
-        onCreate={(name, g) => {
-          const next = createTree(name, g)
-          dispatch({ type: 'commit', doc: next })
-          setSelected(next.rootId) // your card comes up selected, with its + buttons
-        }}
-        onSample={async (s) => {
-          const sample = await loadSample(s)
-          if (sample) dispatch({ type: 'commit', doc: sample })
-        }}
-        onOpen={async (file) => {
-          const next = parseTree(await file.text())
-          if (next) dispatch({ type: 'commit', doc: next })
-          return !!next
-        }}
-      />
-    )
 
   /**
    * Pans so a card is in view, keeping the zoom. With the side sheet open, "in view" means left of it.
@@ -375,11 +360,17 @@ export function App() {
   const importJson = async (file: File) => {
     const next = parseTree(await file.text())
     if (!next) return setToast(t('app.importInvalid'))
-    setPendingImport({ doc: next, title: t('app.importConfirm'), confirm: t('app.import') })
+    replace(next, t('app.importConfirm'), t('app.import'))
+  }
+  /** Opens another tree: right away when there's none yet, otherwise after asking. */
+  const replace = (next: TreeDoc, title: string, confirm: string) => (fresh ? dispatch({ type: 'commit', doc: next }) : setPendingImport({ doc: next, title, confirm }))
+  const openSample = async (s: Sample) => {
+    const sample = await loadSample(s)
+    if (sample) replace(sample, t('app.sampleConfirm', { name: sampleName(t, s) }), t('app.load'))
   }
 
   const nameOf = (id: string) => doc.people[id].name ?? t('unknown')
-  const people = Object.keys(doc.people)
+  const people = fresh ? [] : Object.keys(doc.people)
 
   const panelOpen = mode === 'build' && editing && !!selected && !!doc.people[selected]
   const sheetBody = warisOn ? (
@@ -423,10 +414,12 @@ export function App() {
     mode === 'build' && selected && doc.people[selected] && zoomedFar ? t('app.zoomInHint')
     // A brand-new tree (just you): where to go next.
     : mode === 'build' && people.length === 1 && !editing ? t('app.firstHint')
+    // Mahram and waris need relatives to say anything.
+    : mode !== 'build' && people.length < 2 ? t('app.needPeopleHint')
     : mode === 'mahram' && !mahramOn ? t('app.mahramHint') : mode === 'waris' && !warisOn && !hintAfterSheet ? t('app.warisHint') : null
 
   return (
-    <div className="app">
+    <div className={`app ${fresh ? 'fresh' : ''}`}>
       <header className="toolbar">
         <div className="brand">
           <Logo size={28} />
@@ -441,7 +434,7 @@ export function App() {
         />
         {/* Build: whose view the labels use (x resets it). Mahram and waris: the picked person, always
             with an x that unpicks; no chip until someone is picked. */}
-        {mode === 'build' ? (
+        {fresh ? null : mode === 'build' ? (
           <Tip label={t('app.viewingAsHint')}>
             <span className="chip">
               <Eye size={15} />
@@ -496,10 +489,10 @@ export function App() {
             <Redo2 size={18} />
           </IconButton>
           <Menu trigger={<MoreHorizontal size={18} />} label={t('app.more')} offset={18}>
-            <MenuItem icon={<FilePlus size={16} />} onClick={() => setPendingImport({ doc: null, title: t('app.newConfirm'), confirm: t('app.newTree') })}>
+            <MenuItem icon={<FilePlus size={16} />} disabled={fresh} onClick={() => setPendingImport({ doc: null, title: t('app.newConfirm'), confirm: t('app.newTree') })}>
               {t('app.newTree')}
             </MenuItem>
-            <MenuItem icon={<Download size={16} />} onClick={exportJson}>
+            <MenuItem icon={<Download size={16} />} disabled={fresh} onClick={exportJson}>
               {t('app.export')}
             </MenuItem>
             <MenuItem icon={<Upload size={16} />} onClick={() => importRef.current?.click()}>
@@ -510,10 +503,7 @@ export function App() {
               {SAMPLES.map((s) => (
                 <MenuItem
                   key={s.key}
-                  onClick={async () => {
-                    const sample = await loadSample(s)
-                    if (sample) setPendingImport({ doc: sample, title: t('app.sampleConfirm', { name: sampleName(t, s) }), confirm: t('app.load') })
-                  }}
+                  onClick={() => openSample(s)}
                 >
                   {sampleName(t, s)}
                 </MenuItem>
@@ -584,6 +574,17 @@ export function App() {
             }
           />
         </EditorContext.Provider>
+        {fresh && mode === 'build' && (
+          <Start
+            onCreate={(name, g) => {
+              const next = createTree(name, g)
+              dispatch({ type: 'commit', doc: next })
+              setSelected(next.rootId) // your card comes up selected, with its + buttons
+            }}
+            onSample={openSample}
+            onOpen={() => importRef.current?.click()}
+          />
+        )}
         <Hint text={hint} />
         <Sheet open={!!sheetBody && !(warisOn && warisHidden)} onClose={closeSheet}>
           {sheetBody ?? lastSheet.current}
@@ -615,83 +616,58 @@ export function App() {
 interface StartProps {
   onCreate: (name: string, g: Gender) => void
   onSample: (s: Sample) => void
-  /** Opens a saved tree; false if the file isn't one. */
-  onOpen(file: File): Promise<boolean>
+  onOpen: () => void
 }
+/**
+ * No tree yet: your own card is the form, over the board where it will sit. Fill in your name and gender,
+ * and it becomes the first card of the tree, in the same place.
+ */
 function Start({ onCreate, onSample, onOpen }: StartProps) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [gender, setGender] = useState<Gender>('male')
-  const [badFile, setBadFile] = useState(false)
-  const fileRef = useRef<HTMLInputElement>(null)
   const letter = name.match(/\p{L}/u)?.[0]?.toUpperCase()
   return (
-    <div className="app">
-      <header className="toolbar start-bar">
-        <div className="brand">
-          <Logo size={28} />
-          <span>{t('app.title')}</span>
-        </div>
-      </header>
-      <main className="start">
-        <form
-          className="start-stage"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (name.trim()) onCreate(name.trim(), gender)
-          }}
-        >
-          <h1>{t('start.lead')}</h1>
-          <div className={`card start-card ${gender}`}>
-            <span className={`avatar ${gender}`}>{letter ?? <User size={20} />}</span>
-            <div className="start-fields">
-              <input className="start-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('start.yourName')} aria-label={t('start.yourName')} autoComplete="off" autoFocus />
-              <div className="start-gender" role="group" aria-label={t('start.gender')}>
-                {(['male', 'female'] as const).map((g) => (
-                  <button type="button" key={g} aria-pressed={gender === g} onClick={() => setGender(g)}>
-                    {t(`start.${g}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-          <div className="start-actions">
-            <Button type="submit" variant="primary" disabled={!name.trim()}>
-              {t('start.create')}
-              <ArrowRight size={18} />
-            </Button>
-            <div className="start-alts">
-              <Menu trigger={t('start.sample')} label={t('start.sample')} className="start-link" align="center" tip={false}>
-                {SAMPLES.map((s) => (
-                  <MenuItem key={s.key} onClick={() => onSample(s)}>
-                    {sampleName(t, s)}
-                  </MenuItem>
-                ))}
-              </Menu>
-              <span aria-hidden="true">·</span>
-              <button type="button" className="start-link" onClick={() => fileRef.current?.click()}>
-                {t('start.open')}
+    <form
+      className="start"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (name.trim()) onCreate(name.trim(), gender)
+      }}
+    >
+      <h1>{t('start.lead')}</h1>
+      <div className={`card start-card ${gender}`}>
+        <span className={`avatar ${gender}`}>{letter ?? <User size={20} />}</span>
+        <div className="start-fields">
+          <input className="start-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('start.yourName')} aria-label={t('start.yourName')} autoComplete="off" autoFocus />
+          <div className="start-gender" role="group" aria-label={t('start.gender')}>
+            {(['male', 'female'] as const).map((g) => (
+              <button type="button" key={g} aria-pressed={gender === g} onClick={() => setGender(g)}>
+                {t(`start.${g}`)}
               </button>
-            </div>
-            {badFile && (
-              <p className="start-error" role="alert">
-                {t('app.importInvalid')}
-              </p>
-            )}
+            ))}
           </div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={async (e) => {
-              const f = e.target.files?.[0]
-              e.target.value = ''
-              if (f) setBadFile(!(await onOpen(f)))
-            }}
-          />
-        </form>
-      </main>
-    </div>
+        </div>
+      </div>
+      <div className="start-actions">
+        <Button type="submit" variant="primary" disabled={!name.trim()}>
+          {t('start.create')}
+          <ArrowRight size={18} />
+        </Button>
+        <div className="start-alts">
+          <Menu trigger={t('start.sample')} label={t('start.sample')} className="start-link" align="center" tip={false}>
+            {SAMPLES.map((s) => (
+              <MenuItem key={s.key} onClick={() => onSample(s)}>
+                {sampleName(t, s)}
+              </MenuItem>
+            ))}
+          </Menu>
+          <span aria-hidden="true">·</span>
+          <button type="button" className="start-link" onClick={onOpen}>
+            {t('start.open')}
+          </button>
+        </div>
+      </div>
+    </form>
   )
 }

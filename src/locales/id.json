@@ -165,7 +165,8 @@
     "noMatches": "Tidak ada yang cocok.",
     "deleted": "{{name}} dihapus",
     "undoStale": "Sudah ada perubahan lain setelah penghapusan, jadi tidak bisa diurungkan dari sini. Gunakan Urungkan di bilah atas.",
-    "firstHint": "Mulai dari orang tua: tekan + Orang tua di atas kartumu."
+    "firstHint": "Lanjut tambahkan orang tua, saudara, atau pasangan: tekan + di sekitar kartumu.",
+    "needPeopleHint": "Mahram dan waris butuh keluarga: tambahkan orang lain dulu di mode Susun."
   },
   "samples": {
     "indonesian": "Keluarga Indonesia",
