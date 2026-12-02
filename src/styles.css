@@ -651,7 +651,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .start-name::placeholder { color: rgb(23 34 56 / 0.45); font-weight: 600; }
 .start-name:focus-visible { background: var(--surface); box-shadow: 0 0 0 2px rgb(23 34 56 / 0.25); }
 .start-gender { display: flex; gap: 6px; }
-.start-gender button { flex: 1; height: 30px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--surface) 40%, transparent); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.start-gender button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: 30px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--surface) 40%, transparent); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .start-gender button[aria-pressed='true'] { background: var(--surface); }
 /* White cards (the Cards setting): the fields need a tint to show on white. */
 :root[data-cards='plain'] .start-name, :root[data-cards='plain'] .start-gender button { background: var(--sunken); }

@@ -18,7 +18,7 @@ import { Panel } from './components/Panel'
 import { Avatar } from './components/Canvas'
 import { CARD, hiddenBy } from './layout/layout'
 import { Button, Confirm, Hint, IconButton, Menu, MenuGroup, MenuItem, MenuSeparator, Submenu, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
-import { ArrowRight, BookOpen, Check, Download, Eye, FilePlus, HeartHandshake, Languages, MoreHorizontal, Network, Palette, Redo2, Scale, Search, TriangleAlert, Undo2, Upload, User, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Palette, Redo2, Scale, Search, TriangleAlert, Undo2, Upload, User, Venus, X } from 'lucide-react'
 
 type Mode = 'build' | 'mahram' | 'waris'
 const MODES = [
@@ -644,6 +644,7 @@ function Start({ onCreate, onSample, onOpen }: StartProps) {
           <div className="start-gender" role="group" aria-label={t('start.gender')}>
             {(['male', 'female'] as const).map((g) => (
               <button type="button" key={g} aria-pressed={gender === g} onClick={() => setGender(g)}>
+                {g === 'male' ? <Mars size={14} /> : <Venus size={14} />}
                 {t(`start.${g}`)}
               </button>
             ))}
