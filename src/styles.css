@@ -456,6 +456,11 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   transition: inset 0.15s var(--ease), background 0.15s;
 }
 .union-toggle > * { position: relative; }
+/* Far out (below 40%, like the selection's buttons) the chevrons shrink away and only the gold dot stays.
+   A folded couple's +N count stays: it says something is hidden. */
+.union-toggle > svg { transition: transform 0.2s var(--ease); }
+.canvas.far .union-toggle > svg { transform: scale(0); }
+@media (prefers-reduced-motion: reduce) { .union-toggle > svg { transition: none; } }
 .union-toggle:hover::before, .union-toggle:focus-visible::before { inset: 2px; background: color-mix(in srgb, var(--bond) 80%, #000); }
 .union.collapsed .union-toggle { width: auto; min-width: 28px; }
 .union.collapsed .union-toggle::before { display: none; }
