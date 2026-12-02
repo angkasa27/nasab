@@ -24,9 +24,11 @@
   --danger: #c0392b;
   --good: #3d7d57;
   --warn: #b5651d;
+  /* Two levels only. Raised: things that sit on the board or in a control (cards, their buttons, the
+     zoom controls, a toggle's thumb). Floating: anything over the page (menus, tooltips, the hint,
+     toasts, dialogs, sheets). Hover and selection never change the shadow: they change the border. */
   --shadow-sm: 0 1px 2px rgb(23 34 56 / 0.06), 0 2px 6px rgb(23 34 56 / 0.06);
-  --shadow: 0 8px 22px rgb(23 34 56 / 0.1), 0 1px 3px rgb(23 34 56 / 0.06);
-  --shadow-lg: 0 22px 50px rgb(23 34 56 / 0.2), 0 2px 6px rgb(23 34 56 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(23 34 56 / 0.14), 0 2px 6px rgb(23 34 56 / 0.06);
   --radius: 14px;
   --toolbar-h: 56px;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -157,7 +159,7 @@ button { font: inherit; color: inherit; }
   color: var(--surface);
   font-size: 12px;
   line-height: 1.4;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-lg);
   transform-origin: var(--transform-origin);
   transition: opacity 0.12s, transform 0.12s;
 }
@@ -272,7 +274,7 @@ button { font: inherit; color: inherit; }
   transition: transform 0.45s var(--ease), box-shadow 0.45s;
 }
 .ui-sheet[data-swiping] { user-select: none; transition: none; }
-.side .ui-sheet { border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgb(23 34 56 / 0.08); transform: translateX(var(--drawer-swipe-movement-x, 0)); }
+.side .ui-sheet { border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgb(23 34 56 / 0.1); /* floating, cast sideways */ transform: translateX(var(--drawer-swipe-movement-x, 0)); }
 .side .ui-sheet[data-starting-style], .side .ui-sheet[data-ending-style] { transform: translateX(100%); box-shadow: none; }
 .bottom .ui-sheet { height: auto; max-height: 100%; border-radius: 24px 24px 0 0; border-top: 1px solid var(--line); box-shadow: var(--shadow-lg); padding-bottom: env(safe-area-inset-bottom, 0); transform: translateY(var(--drawer-swipe-movement-y, 0)); }
 .bottom .ui-sheet[data-starting-style], .bottom .ui-sheet[data-ending-style] { transform: translateY(100%); }
@@ -351,7 +353,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   max-width: calc(100% - 32px);
   padding: 8px 16px; border-radius: 999px;
   background: var(--text); color: var(--surface); font-size: 14px; font-weight: 600;
-  box-shadow: var(--shadow); z-index: 5; pointer-events: none;
+  box-shadow: var(--shadow-lg); z-index: 5; pointer-events: none;
   /* Fades and drops in from just above; leaving, it rises and fades. */
   opacity: 0; transform: translateY(-8px); visibility: hidden;
   text-align: center; overflow: hidden; /* while it grows, the new words are revealed, not wrapped */
@@ -403,7 +405,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   cursor: pointer;
   transition: box-shadow 0.15s, border-color 0.15s;
 }
-.card:hover { box-shadow: var(--shadow); border-color: var(--line-strong); }
+.card:hover { border-color: var(--line-strong); }
 /* Colourful cards (the default; ⋯ menu > Cards): colour lives on the card (Crest's sky and coral, navy
    text) and the avatar goes neutral. Plain cards keep the white card and coloured avatar. */
 :where(:root:not([data-cards='plain'])) { /* :where adds no specificity: selected and unknown cards still win */
@@ -426,9 +428,9 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .card .years .tag:not(:first-child) { margin-left: 6px; }
 /* A ring with a gap, so it reads on a card of any colour. */
 .card.me { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--accent), var(--shadow-sm); }
-.card.selected { border-color: var(--text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 18%, transparent), var(--shadow); }
+.card.selected, .card.selected:hover { border-color: var(--text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 18%, transparent), var(--shadow-sm); }
 /* The viewpoint (or the deceased in waris) keeps its accent outline when it's also the selected card. */
-.card.me.selected { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--accent), var(--shadow); }
+.card.me.selected { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--accent), var(--shadow-sm); }
 .card.unknown { border-style: dashed; background: var(--sunken); box-shadow: none; }
 .card.unknown .name { color: var(--muted); font-weight: 600; }
 .card.deceased { background: var(--sunken); }
@@ -447,7 +449,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .add {
   width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--accent); color: #fff; box-shadow: var(--shadow);
+  background: var(--accent); color: #fff; box-shadow: var(--shadow-sm);
   cursor: pointer;
 }
 .add:hover, .add[data-popup-open] { background: color-mix(in srgb, var(--accent) 85%, #000); }
@@ -556,7 +558,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .react-flow__edge.divorced .react-flow__edge-path { stroke-dasharray: 6 5; }
 .react-flow__background { background: var(--bg); }
 .react-flow__background circle { fill: var(--line-strong); }
-.react-flow__controls { box-shadow: var(--shadow); border-radius: 12px; overflow: hidden; }
+.react-flow__controls { box-shadow: var(--shadow-sm); border-radius: 12px; overflow: hidden; }
 .react-flow__controls-button { width: 32px; height: 32px; padding: 6px; border: 0; border-bottom: 1px solid var(--line); background: var(--surface); }
 .react-flow__controls-button svg { max-width: 14px; max-height: 14px; }
 /* React Flow fills its own (solid) icons; lucide icons are outlines, so filling them blacks out their middle. */
@@ -615,7 +617,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 
 /* Start screen */
 .start-wrap { min-height: 100%; display: grid; place-items: center; padding: 24px 16px; }
-.start { width: 100%; max-width: 380px; padding: 32px 28px; display: grid; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
+.start { width: 100%; max-width: 380px; padding: 32px 28px; display: grid; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-lg); }
 .start-logo { justify-self: center; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
 .start h1 { margin: 0; font-size: 32px; font-weight: 900; letter-spacing: -0.02em; text-align: center; }
 .start p { margin: -8px 0 0; color: var(--muted); line-height: 1.5; text-align: center; }
