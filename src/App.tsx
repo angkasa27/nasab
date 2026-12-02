@@ -27,6 +27,8 @@ const MODES = [
 ] as const
 
 const KEY = 'family-tree'
+/** The sprout logo (public/logo.svg; also the favicon). Relative, like Vite's base. */
+const LOGO = `${import.meta.env.BASE_URL}logo.svg`
 const NO_INPUTS = { answers: {}, money: NO_MONEY }
 
 /**
@@ -409,7 +411,7 @@ export function App() {
     <div className="app">
       <header className="toolbar">
         <div className="brand">
-          <Network size={20} />
+          <img src={LOGO} alt="" width={28} height={28} />
           <span>{t('app.title')}</span>
         </div>
         <Segmented
@@ -601,9 +603,7 @@ function Start({ onCreate, onSample }: { onCreate: (name: string | null, g: Gend
           onCreate(name.trim() || null, gender)
         }}
       >
-        <div className="start-logo">
-          <Network size={28} />
-        </div>
+        <img className="start-logo" src={LOGO} alt="" width={56} height={56} />
         <h1>{t('start.title')}</h1>
         <p>{t('start.intro')}</p>
         <label className="field">

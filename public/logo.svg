@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Nasab</title>
+  <rect width="64" height="64" rx="16" fill="#172238"/>
+  <path d="M32 52 V30" stroke="#fdfdfc" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M32 36 C32 24 24 16 12 16 C12 28 20 36 32 36 Z" fill="#fdfdfc"/>
+  <path d="M32 30 C32 19 39 12 52 12 C52 23 44 30 32 30 Z" fill="#fdfdfc"/>
+</svg>
