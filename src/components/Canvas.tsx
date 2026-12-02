@@ -361,7 +361,7 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
   const [shownSelected, setShownSelected] = useState(selected)
   if (selected !== shownSelected) {
     setShownSelected(selected)
-    setLeaving(building && shownSelected ? shownSelected : null)
+    setLeaving(shownSelected) // in any mode: the fold-up chevron shows on the selected card everywhere
   }
   useEffect(() => {
     if (!leaving) return
@@ -435,8 +435,9 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
             selected: p.id === selected,
             building: building && (p.id === selected || p.id === leaving),
             leaving: p.id === leaving && p.id !== selected,
-            // The fold-up button shows on the selected card, and stays (as +N) once folded.
-            upHides: p.id === selected || collapsed.has(upKey(p.id)) ? hiddenAbove(d, p.id).size : 0,
+            // The fold-up button shows on the selected card (and the one just deselected, while it
+            // shrinks away), and stays (as +N) once folded.
+            upHides: p.id === selected || p.id === leaving || collapsed.has(upKey(p.id)) ? hiddenAbove(d, p.id).size : 0,
             upCollapsed: collapsed.has(upKey(p.id)),
             parentsHiddenBy: foldedBy(ops.parentUnion(d, p.id)?.partners ?? [], (k) => k === upKey(p.id)),
             onToggle: toggle,
