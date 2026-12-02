@@ -166,6 +166,9 @@ const PersonCard = memo(({ data }: NodeProps<PersonNodeT>) => {
  */
 function AddButtons({ doc, id, apply, leaving }: { doc: TreeDoc; id: string; apply: Editor['apply']; leaving: boolean }) {
   const { t } = useTranslation()
+  // Toolbar offsets are screen pixels, but the selection ring (RING px outside the card) zooms with
+  // the card: clear the ring at any zoom, then keep the gap.
+  const ring = RING * useStore((s) => s.transform[2])
   const p = doc.people[id]
   if (!p) return null
   const name = (pid: string) => doc.people[pid].name ?? t('unknown')
@@ -193,14 +196,14 @@ function AddButtons({ doc, id, apply, leaving }: { doc: TreeDoc; id: string; app
   return (
     <>
       {!ops.parentUnion(doc, id) && (
-        <NodeToolbar className={`nopan nodrag at-top ${leaving ? 'leaving' : ''}`} isVisible position={Position.Top} offset={8}>
+        <NodeToolbar className={`nopan nodrag at-top ${leaving ? 'leaving' : ''}`} isVisible position={Position.Top} offset={ring + 3}>
           <Menu trigger={pill(t('canvas.parent'))} label={t('canvas.addParent')} className="add pill" side="top" align="center">
             {item('male', t('panel.father'), () => ops.addParent(doc, id, 'male'))}
             {item('female', t('panel.mother'), () => ops.addParent(doc, id, 'female'))}
           </Menu>
         </NodeToolbar>
       )}
-      <NodeToolbar className={`nopan nodrag at-left ${leaving ? 'leaving' : ''}`} isVisible position={Position.Left} offset={4}>
+      <NodeToolbar className={`nopan nodrag at-left ${leaving ? 'leaving' : ''}`} isVisible position={Position.Left} offset={ring + 4}>
         <Menu trigger={side(<Users size={16} />)} label={t('canvas.addSibling')} className="add pair" side="left" align="center">
           {item('male', t('panel.olderBrother'), () => ops.addSibling(doc, id, 'male', 'older'))}
           {item('female', t('panel.olderSister'), () => ops.addSibling(doc, id, 'female', 'older'))}
@@ -210,7 +213,7 @@ function AddButtons({ doc, id, apply, leaving }: { doc: TreeDoc; id: string; app
           {item('female', t('panel.twinSister'), () => ops.addSibling(doc, id, 'female', 'twin'))}
         </Menu>
       </NodeToolbar>
-      <NodeToolbar className={`nopan nodrag at-right ${leaving ? 'leaving' : ''}`} isVisible position={Position.Right} offset={4}>
+      <NodeToolbar className={`nopan nodrag at-right ${leaving ? 'leaving' : ''}`} isVisible position={Position.Right} offset={ring + 4}>
         <Menu trigger={side(<Heart size={16} />)} label={t('canvas.addSpouse')} className="add pair" side="right" align="center">
           {item(ops.opposite(p.gender), t('canvas.newSpouse', { context: p.gender }), () => ops.addSpouse(doc, id))}
           {linkable.length > 0 && (
@@ -226,7 +229,7 @@ function AddButtons({ doc, id, apply, leaving }: { doc: TreeDoc; id: string; app
           )}
         </Menu>
       </NodeToolbar>
-      <NodeToolbar className={`nopan nodrag at-bottom ${leaving ? 'leaving' : ''}`} isVisible position={Position.Bottom} offset={16}>
+      <NodeToolbar className={`nopan nodrag at-bottom ${leaving ? 'leaving' : ''}`} isVisible position={Position.Bottom} offset={ring + 11}>
         <Menu trigger={pill(t('canvas.child'))} label={t('canvas.addChild')} className="add pill" side="bottom" align="center">
           {unions.length <= 1
             ? [
@@ -542,6 +545,8 @@ export function Canvas({ doc, viewpoint, badges, labels, selected, onSelect, col
 
 /** Below this zoom the selection's buttons are hidden (styles.css), and build mode says to zoom in. */
 export const FAR_ZOOM = 0.4
+/** How far the selection ring reaches outside a card: 2px gap + 3px ring (.card.selected in styles.css). */
+const RING = 5
 
 /**
  * Puts the zoom on the canvas as --zoom, and marks it `far` when zoomed out too far for the
