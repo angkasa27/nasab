@@ -404,16 +404,19 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   transition: box-shadow 0.15s, border-color 0.15s;
 }
 .card:hover { box-shadow: var(--shadow); border-color: var(--line-strong); }
-/* Colour lives on the card (Crest's sky and coral, navy text); the avatar goes neutral. */
-.card.male { --card: #62a9d8; }
-.card.female { --card: #e9765f; }
-.card.male, .card.female { background: var(--card); border-color: color-mix(in srgb, var(--card) 80%, #000); }
-.card.male:hover, .card.female:hover { border-color: color-mix(in srgb, var(--card) 65%, #000); }
-.card .avatar { background: var(--surface); color: var(--text); }
-.card:is(.male, .female) .rel { color: rgb(23 34 56 / 0.78); }
-.card:is(.male, .female) .years { color: rgb(23 34 56 / 0.62); }
-.card:is(.male, .female) .tag { background: rgb(255 255 255 / 0.4); color: var(--text); }
-.card.deceased:is(.male, .female) { background: color-mix(in srgb, var(--card) 45%, var(--sunken)); }
+/* Colourful cards (the default; ⋯ menu > Cards): colour lives on the card (Crest's sky and coral, navy
+   text) and the avatar goes neutral. Plain cards keep the white card and coloured avatar. */
+:where(:root:not([data-cards='plain'])) { /* :where adds no specificity: selected and unknown cards still win */
+  .card.male { --card: #62a9d8; }
+  .card.female { --card: #e9765f; }
+  .card.male, .card.female { background: var(--card); border-color: color-mix(in srgb, var(--card) 80%, #000); }
+  .card.male:hover, .card.female:hover { border-color: color-mix(in srgb, var(--card) 65%, #000); }
+  .card .avatar { background: var(--surface); color: var(--text); }
+  .card:is(.male, .female) .rel { color: rgb(23 34 56 / 0.78); }
+  .card:is(.male, .female) .years { color: rgb(23 34 56 / 0.62); }
+  .card:is(.male, .female) .tag { background: rgb(255 255 255 / 0.4); color: var(--text); }
+  .card.deceased:is(.male, .female) { background: color-mix(in srgb, var(--card) 45%, var(--sunken)); }
+}
 .card .info { min-width: 0; flex: 1; display: grid; gap: 1px; }
 /* Long names (ibn …, bint …) get two lines before they're cut. */
 .card .name { font-weight: 700; font-size: 15px; line-height: 1.25; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

@@ -17,9 +17,7 @@ import { Panel } from './components/Panel'
 import { Avatar } from './components/Canvas'
 import { CARD, hiddenBy } from './layout/layout'
 import { Button, Confirm, Hint, IconButton, Input, Menu, MenuGroup, MenuItem, MenuSeparator, Submenu, SearchBox, Segmented, Sheet, Tip, useToast } from './components/ui'
-import {
-  ArrowRight, BookOpen, TriangleAlert, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Redo2, Scale, Search, Undo2, Upload, User, Venus, X,
-} from 'lucide-react'
+import { ArrowRight, BookOpen, Check, Download, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Palette, Redo2, Scale, Search, TriangleAlert, Undo2, Upload, User, Venus, X } from 'lucide-react'
 
 type Mode = 'build' | 'mahram' | 'waris'
 const MODES = [
@@ -154,6 +152,11 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.mode = doc ? mode : 'build' // the start screen has no mode
   }, [mode, !!doc])
+  // Card look: colour on the card (default) or plain white cards with coloured avatars.
+  const [cards, setCards] = useStored<'color' | 'plain'>('family-tree:cards', 'color')
+  useEffect(() => {
+    document.documentElement.dataset.cards = cards
+  }, [cards])
   // Mahram and waris each have their own picked person, separate from the build viewpoint, and none
   // until the user clicks someone (switching mode starts with nobody picked).
   const [mahramFor, setMahramFor] = useState<string | null>(null)
@@ -496,6 +499,20 @@ export function App() {
                 </MenuItem>
               ))}
             </Submenu>
+            <MenuSeparator />
+            <MenuGroup
+              label={
+                <>
+                  <Palette size={14} /> {t('app.cards')}
+                </>
+              }
+            >
+              {(['color', 'plain'] as const).map((c) => (
+                <MenuItem key={c} icon={cards === c ? <Check size={16} /> : <span className="icon-gap" />} onClick={() => setCards(c)}>
+                  {t(c === 'color' ? 'app.cardsColor' : 'app.cardsPlain')}
+                </MenuItem>
+              ))}
+            </MenuGroup>
             <MenuSeparator />
             <MenuGroup
               label={
