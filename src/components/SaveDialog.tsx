@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { useReactFlow } from '@xyflow/react'
 import { useTranslation } from 'react-i18next'
 import { toJpeg, toPng, toSvg } from 'html-to-image'
-import { TriangleAlert } from 'lucide-react'
-import { Button, Checkbox, Segmented } from './ui'
+import { TriangleAlert, X } from 'lucide-react'
+import { Button, Checkbox, IconButton, Segmented } from './ui'
 
 type Format = 'png' | 'jpg' | 'pdf' | 'svg'
 type Part = 'rel' | 'birth' | 'death' | 'badges'
@@ -57,6 +57,7 @@ export function SaveDialog({ open, onClose, options, onOptions, hasBadges, fileN
   const { t, i18n } = useTranslation()
   const flow = useReactFlow()
   const [busy, setBusy] = useState(false)
+  const popup = useRef<HTMLDivElement>(null)
   const o = { ...SAVE_DEFAULTS, ...options } // options saved by an older version may lack newer fields
   const set = (patch: Partial<SaveOptions>) => onOptions({ ...o, ...patch })
   const solidOnly = o.format === 'jpg' || o.format === 'pdf'
@@ -124,8 +125,13 @@ export function SaveDialog({ open, onClose, options, onOptions, hasBadges, fileN
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
       <Dialog.Portal>
         <Dialog.Backdrop className="ui-backdrop" />
-        <Dialog.Popup className="ui-popup ui-dialog save-dialog">
-          <Dialog.Title className="ui-dialog-title">{t('save.title')}</Dialog.Title>
+        <Dialog.Popup ref={popup} initialFocus={popup} className="ui-popup ui-dialog save-dialog">
+          <div className="save-head">
+            <Dialog.Title className="ui-dialog-title">{t('save.title')}</Dialog.Title>
+            <IconButton label={t('close')} onClick={onClose}>
+              <X size={18} />
+            </IconButton>
+          </div>
           <div className="field">
             <span className="field-label">{t('save.area')}</span>
             <Segmented label={t('save.area')} value={o.area} onChange={(area) => set({ area })} options={[

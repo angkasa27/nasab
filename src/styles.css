@@ -670,6 +670,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 }
 
 /* Save as dialog */
+.save-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -8px -8px 0 0; } /* the button's padding, not the dialog's, sets the corner gap */
 .save-dialog { gap: 16px; width: min(440px, calc(100vw - 32px)); }
 .save-dialog .warning { margin: 0; }
 .save-scale { display: flex; justify-content: space-between; gap: 8px; }
