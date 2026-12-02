@@ -251,6 +251,16 @@ describe('dzawil arham and baitul mal', () => {
     expect(shares(b)).toEqual({ Wife: '1/4', SistersSon: '3/4' })
   })
 
+  it("a son and a daughter's son → the son inherits; the daughter's son is listed as not an heir", () => {
+    const b = build('Deceased', 'male')
+    b.do('Son', (d) => ops.addChild(d, b.ids.me, 'male'))
+      .do('Daughter', (d) => ops.addChild(d, b.ids.me, 'female'))
+      .do('DaughtersSon', (d) => ops.addChild(d, b.ids.Daughter, 'male'))
+    dead(b, 'Daughter')
+    expect(shares(b)).toEqual({ Son: '1' })
+    expect(result(b).blocked).toContainEqual({ id: b.ids.DaughtersSon, role: 'arham', reason: 'arham' })
+  })
+
   it('nobody at all → baitul mal', () => {
     const b = build('Deceased', 'male')
     const r = result(b)

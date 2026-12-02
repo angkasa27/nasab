@@ -74,7 +74,7 @@ export interface Heir {
   share: Q
   basis: Basis
 }
-export const BLOCK_REASONS = ['blocked', 'not-muslim', 'nothing-left'] as const
+export const BLOCK_REASONS = ['blocked', 'not-muslim', 'nothing-left', 'arham'] as const
 export interface Blocked {
   id: string
   role: Role
@@ -151,10 +151,18 @@ export function waris(doc: TreeDoc, deceasedId: string, answers: Answers = {}, m
     }
   }
   if (cmp(baitulMal, ZERO) > 0) notes.push('baitulMal')
+  // With a regular heir, the dzawil arham who'd stand in otherwise are listed as not inheriting, so they
+  // show like everyone else who doesn't (they'd have no badge at all).
+  const listed = new Set([...heirs.map((h) => h.id), ...result.blocked.map((b) => b.id), ...notMuslim])
+  const arhamOut = regular.length ? dzawilArham(doc, deceasedId, eligible).filter((a) => !listed.has(a.id)) : []
 
   return {
     heirs,
-    blocked: [...notMuslim.map((id) => ({ id, role: result.roleOf(id), reason: 'not-muslim' as const })), ...result.blocked],
+    blocked: [
+      ...notMuslim.map((id) => ({ id, role: result.roleOf(id), reason: 'not-muslim' as const })),
+      ...result.blocked,
+      ...arhamOut.map((a) => ({ id: a.id, role: 'arham' as const, reason: 'arham' as const })),
+    ],
     skipped,
     questions,
     steps: { base: result.base, awlTo: result.awlTo, notes: [...new Set(notes)] },

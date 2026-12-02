@@ -201,7 +201,7 @@ export function App() {
       const out = warisResult.blocked.map((b) => [
         b.id,
         {
-          text: t(b.reason === 'not-muslim' ? 'app.badgeExcluded' : b.reason === 'nothing-left' ? 'app.badgeNothingLeft' : 'app.badgeBlocked'),
+          text: t(b.reason === 'not-muslim' ? 'app.badgeExcluded' : b.reason === 'nothing-left' ? 'app.badgeNothingLeft' : b.reason === 'arham' ? 'app.badgeArham' : 'app.badgeBlocked'),
           tip: b.reason === 'blocked' ? (b.by ? t('blocked_blocked', { by: doc!.people[b.by].name ?? t('unknown') }) : t('blocked_blocked_nobody')) : t(`blocked_${b.reason}`),
           tone: 'muted',
         },
