@@ -311,7 +311,7 @@ button { font: inherit; color: inherit; }
   align-items: center;
   gap: 12px;
   padding: 0 12px;
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  background: var(--bg); /* same cream as the board, like Crest's nav */
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
   z-index: 50;
   transition: background 0.2s, border-color 0.2s;
