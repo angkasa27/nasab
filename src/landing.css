@@ -83,8 +83,11 @@ em.waris { color: var(--waris); }
 
 /* Modes: stacked cards */
 .modes, .more { position: relative; z-index: 2; background: var(--bg); }
-.stack { display: grid; gap: 48px; padding-bottom: 120px; }
-.panel { position: sticky; top: calc(80px + var(--i) * 24px); height: min(760px, calc(100vh - 110px)); display: flex; flex-direction: column; border-radius: 32px; overflow: hidden; color: #fff; transform-origin: 50% 0; }
+/* Each card stops a step (--peek) below the one before. The bottom margins even that out, so all three
+   let go together, after a pause (.stack::after) with the whole stack in view. */
+.stack { --peek: 24px; display: grid; gap: 48px; padding-bottom: 72px; }
+.stack::after { content: ''; height: 40vh; } /* the pause: sticky cards stop at the content edge, so padding wouldn't hold them */
+.panel { position: sticky; top: calc(32px + var(--i) * var(--peek)); margin-bottom: calc((2 - var(--i)) * var(--peek)); height: min(760px, calc(100vh - 96px)); display: flex; flex-direction: column; border-radius: 32px; overflow: hidden; color: #fff; transform-origin: 50% 0; }
 .panel.build { --c: var(--build); background: var(--build); }
 .panel.mahram { --c: var(--mahram); background: var(--mahram); }
 .panel.waris { --c: var(--waris); background: var(--waris); }
@@ -192,7 +195,7 @@ em.waris { color: var(--waris); }
   .head { grid-template-columns: 1fr; padding: 22px 22px 20px; }
   .window { inset: 0 16px -40px; }
   .note { font-size: 12.5px; }
-  .panel { top: calc(76px + var(--i) * 14px); }
+  .stack { --peek: 14px; }
   .grid { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
 }
 @media (max-width: 600px) {
