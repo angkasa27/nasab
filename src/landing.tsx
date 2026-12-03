@@ -8,6 +8,7 @@ import { label, relationships } from './model/kinship'
 import type { Gender, TreeDoc } from './model/types'
 import hero from './landing-tree.json'
 import { SusunScene } from './landing-susun'
+import { MahramScene } from './landing-mahram'
 import './landing.css'
 
 // The landing page speaks its URL's language (/ Indonesian, /en/ English), whatever was saved before.
@@ -22,7 +23,8 @@ const HADITH_AR = 'تَعَلَّمُوا مِنْ أَنْسَابِكُمْ م
 const MODES = ['build', 'mahram', 'waris'] as const
 // The app's mode switch icons
 const ICONS = { build: Network, mahram: HeartHandshake, waris: Scale }
-const SHOTS = { mahram: '/landing/mahram.webp', waris: '/landing/waris.webp' }
+const SCENES = { build: SusunScene, mahram: MahramScene } as const
+const SHOTS = { waris: '/landing/waris.webp' }
 const MORE = [
   { mode: 'build', items: ['b1', 'b2', 'b3'] },
   { mode: 'mahram', items: ['m1', 'm2', 'm3'] },
@@ -224,8 +226,8 @@ function Landing() {
           </div>
         </section>
 
-        {/* Stacked cards: a header, then the app in a window that tips up as it comes in. Susun plays its
-            scene; the others show a screenshot until there's a video. */}
+        {/* Stacked cards: a header, then the app in a window that tips up as it comes in. Susun and Mahram play
+            their scenes; Waris shows a screenshot until it has one. */}
         <section className="modes" id="features">
           <div className="wrap stack">
             {MODES.map((m, i) => (
@@ -238,12 +240,10 @@ function Landing() {
                   <h2>{t(`landing.${m}.title`)}</h2>
                   <p>{t(`landing.${m}.text`)}</p>
                 </div>
-                {m === 'build' ? (
-                  <div className="shot live">
-                    <SusunScene />
-                  </div>
+                {m in SCENES ? (
+                  <div className="shot live">{createElement(SCENES[m as keyof typeof SCENES])}</div>
                 ) : (
-                  <div className="shot" style={{ backgroundImage: `url(${SHOTS[m]})` }}>
+                  <div className="shot" style={{ backgroundImage: `url(${SHOTS[m as keyof typeof SHOTS]})` }}>
                     <div className="play">
                       <i>▶</i>
                       <div>

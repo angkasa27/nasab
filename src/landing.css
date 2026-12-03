@@ -122,21 +122,39 @@ em.waris { color: var(--waris); }
 .scene .card.me { opacity: 1; }
 .scene .av { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 800; background: var(--male-soft); color: var(--male); }
 .scene .female .av { background: var(--female-soft); color: var(--female); }
-.scene .card > span:last-child { min-width: 0; overflow: hidden; }
+.scene .card > span:nth-child(2) { position: relative; flex: 1; min-width: 0; overflow: hidden; }
 .scene .card b { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .scene .card small { display: block; font-size: 11px; color: #5b5b58; white-space: nowrap; }
 /* Gone, as in the app: a grey card, a faded avatar */
 .scene .card.deceased { background: #f0f0ee; }
 .scene .card.deceased .av { filter: grayscale(0.85); opacity: 0.75; }
 /* Selected, as in the app: a ring 2px off Rizky's card, and the buttons around it */
-.scene .ring { position: absolute; left: 185px; top: 295px; width: 190px; height: 66px; border: 3px solid var(--build); border-radius: 14px; opacity: 0; }
+.scene .ring { position: absolute; left: 185px; top: 295px; width: 190px; height: 66px; border: 3px solid var(--c); border-radius: 14px; opacity: 0; }
 .scene .add { position: absolute; height: 28px; display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 14px; background: var(--build); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 2px rgb(23 34 56 / 0.06), 0 2px 6px rgb(23 34 56 / 0.06); opacity: 0; }
 .scene .add.pill { padding: 0 11px 0 7px; }
 .scene .b-parent { left: 280px; top: 262px; translate: -50% 0; }
 .scene .b-child { left: 280px; top: 370px; translate: -50% 0; }
 .scene .b-sibling { left: 138px; top: 314px; }
 .scene .b-spouse { left: 379px; top: 314px; }
-.scene .tap { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid var(--build); opacity: 0; }
+.scene .tap { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; }
+
+/* The Mahram scene (landing-mahram.tsx): the whole tree from the start, on a wider canvas for its side views */
+.scene.mahram .cam { left: -720px; width: 1720px; transform-origin: 720px 220px; }
+.scene.mahram .world { left: 720px; }
+.scene.mahram .card { opacity: 1; }
+.scene.mahram .world > svg path { stroke-dasharray: none; stroke-dashoffset: 0; }
+/* the label as seen from Ratna, crossfading in over the one from Rizky */
+.scene .card small.alt { position: absolute; left: 0; bottom: 0; opacity: 0; }
+/* The app's badge: a sticker on the card's top right. Green for mahram, slate for not. */
+.scene .badge { position: absolute; right: 8px; top: -9px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 800; line-height: 18px; color: var(--surface); white-space: nowrap; box-shadow: 0 0 0 2px var(--surface); opacity: 0; }
+.scene .badge.good { background: #367250; }
+.scene .badge.muted { background: #5e6878; }
+.scene .badge.warn { background: #a15a1c; }
+/* The mark spreading out from whoever is picked */
+.scene .wave { position: absolute; width: 2000px; height: 2000px; margin: -1000px 0 0 -1000px; border-radius: 50%; border: 3px solid var(--c); background: rgb(61 125 87 / 0.05); opacity: 0; scale: 0; }
+/* The app's tooltip: the relationship, and why */
+.scene .tip { position: absolute; padding: 6px 10px; border-radius: 8px; background: var(--text); color: var(--surface); font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; box-shadow: 0 8px 24px rgb(23 34 56 / 0.18); translate: -50% -100%; opacity: 0; }
+.scene .tip::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: var(--text); rotate: 45deg; border-radius: 2px; }
 .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.95); color: var(--text); font-size: 15px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); }
 .play i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: #fff; font-size: 14px; font-style: normal; }
 .play small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }

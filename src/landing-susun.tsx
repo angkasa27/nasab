@@ -1,78 +1,40 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Heart, Plus, Users } from 'lucide-react'
 import { label, relationships } from './model/kinship'
-import type { Gender, Person, TreeDoc } from './model/types'
+import { FAMILY, camera, q, tools, useScene, type View } from './landing-scene'
 
 /*
  * The Susun card's scene: someone builds a family in the editor. Rizky is selected, adds his parents,
  * his wife, his sister and two children, then the wider family grows in, and it all fades back to him.
- * The family is a real tree, so the labels come from the app's kinship code in the page's language.
  */
 
-// [id, name, gender, x, y, deceased]. People without a place are only there to make the tree whole
-// (a cousin's spouse, say) and aren't drawn.
-const PEOPLE: [string, string, Gender, number?, number?, boolean?][] = [
-  ['rizky', 'Rizky Pratama', 'male', 190, 300],
-  ['hadi', 'Hadi Susanto', 'male', 80, 140],
-  ['siti', 'Siti Aminah', 'female', 300, 140],
-  ['ratna', 'Ratna Sari', 'female', 430, 300],
-  ['dinda', 'Dinda Ayu', 'female', -50, 300],
-  ['alif', 'Ahmad Alif', 'male', 200, 440],
-  ['aisyah', 'Aisyah Zahra', 'female', 420, 440],
-  // The wider family. Uneven on purpose: Hadi's side is bigger (a brother with a wife and two children,
-  // a great-grandfather), Siti's smaller (a sister, her husband, one child).
-  ['buyut', 'Kartodiharjo', 'male', -150, -180, true],
-  ['kakek1', 'Soedarmo', 'male', -150, -20, true],
-  ['nenek1', 'Sukarti', 'female', 70, -20],
-  ['kakek2', 'Kartono', 'male', 310, -20],
-  ['nenek2', 'Sumirah', 'female', 530, -20],
-  ['endang', 'Endang Sari', 'female', -400, 140],
-  ['joko', 'Joko Purnomo', 'male', -160, 140],
-  ['wati', 'Wati Lestari', 'female', 540, 140],
-  ['budi', 'Budi Santoso', 'male', 780, 140],
-  ['bayu', 'Bayu Purnomo', 'male', -760, 300],
-  ['rina', 'Rina Purnomo', 'female', -520, 300],
-  ['arif', 'Arif Wibowo', 'male', -50, 300],
-  ['nadia', 'Nadia Santoso', 'female', 660, 300],
-  ['dimas', 'Dimas Purnomo', 'male', -760, 440],
-  ['fajar', 'Fajar Hidayat', 'male', -520, 440],
-  ['kirana', 'Kirana Putri', 'female', -170, 440],
-  ['raka', 'Raka Santoso', 'male', 660, 440],
-  ['buyutPutri', '', 'female'],
-  ['rinaSuami', '', 'male'],
-  ['bayuIstri', '', 'female'],
-  ['nadiaSuami', '', 'male'],
-]
-// [husband, wife, children, eldest first]
-const UNIONS: [string, string, string[]][] = [
-  ['buyut', 'buyutPutri', ['kakek1']],
-  ['kakek1', 'nenek1', ['joko', 'hadi']],
-  ['kakek2', 'nenek2', ['siti', 'wati']],
-  ['hadi', 'siti', ['rizky', 'dinda']],
-  ['rizky', 'ratna', ['alif', 'aisyah']],
-  ['joko', 'endang', ['rina', 'bayu']],
-  ['budi', 'wati', ['nadia']],
-  ['arif', 'dinda', ['kirana']],
-  ['rinaSuami', 'rina', ['fajar']],
-  ['bayu', 'bayuIstri', ['dimas']],
-  ['nadiaSuami', 'nadia', ['raka']],
-]
-const order = Object.fromEntries(UNIONS.flatMap(([, , kids]) => kids.map((k, i) => [k, i])))
-const DOC: TreeDoc = {
-  rootId: 'rizky',
-  people: Object.fromEntries(
-    PEOPLE.map(([id, name, gender, , , deceased = false]): [string, Person] => [
-      id,
-      { id, name, gender, birth: null, death: null, deceased, birthOrder: order[id] ?? 0, multipleBirthGroup: null, muslim: true },
-    ]),
-  ),
-  unions: Object.fromEntries(
-    UNIONS.map(([m, f, children], i) => [
-      `u${i}`,
-      { id: `u${i}`, partners: [m, f], status: 'married', consummated: true, order: { [m]: 1, [f]: 1 }, children },
-    ]),
-  ),
+// Where each card sits, as the family is at the end (Dinda has slid over for Arif)
+const POS: Record<string, [number, number]> = {
+  rizky: [190, 300],
+  hadi: [80, 140],
+  siti: [300, 140],
+  ratna: [430, 300],
+  dinda: [-50, 300],
+  alif: [200, 440],
+  aisyah: [420, 440],
+  buyut: [-150, -180],
+  kakek1: [-150, -20],
+  nenek1: [70, -20],
+  kakek2: [310, -20],
+  nenek2: [530, -20],
+  endang: [-400, 140],
+  joko: [-160, 140],
+  wati: [540, 140],
+  budi: [780, 140],
+  bayu: [-760, 300],
+  rina: [-520, 300],
+  arif: [-50, 300],
+  nadia: [660, 300],
+  dimas: [-760, 440],
+  fajar: [-520, 440],
+  kirana: [-170, 440],
+  raka: [660, 440],
 }
 
 // The lines, with corners rounded like the app's (10px). A branch that leaves a line already drawn starts
@@ -114,7 +76,6 @@ const LINES: Record<string, string> = {
  * The camera puts a point of the family (x, y) in the middle of the 560 frame at a zoom (s). After each
  * add it ends on Rizky and whoever was just added, with his side buttons inside the frame too.
  */
-type View = [number, number, number]
 const VIEW: Record<string, View> = {
   start: [1.5, 280, 328], // Rizky alone
   parents: [1.1, 280, 248], // with his parents; the next two only slide sideways from here
@@ -125,34 +86,11 @@ const VIEW: Record<string, View> = {
   grown: [0.72, 280, 215], // the wider family, centred on Rizky's; the sides hang off
 }
 const LOOP = 18.7 // seconds
-const EASE = 'cubic-bezier(.2, .8, .2, 1)'
-const camera = ([s, x, y]: View) => `translate(${280 - s * x}px, ${280 - s * y}px) scale(${s})`
-/** An element of the scene (no generics: the i18n test would read <…> as text) */
-const q = (scene: Element, sel: string) => scene.querySelector(sel) as HTMLElement
 
 function play(scene: HTMLElement) {
-  const $ = (sel: string) => q(scene, sel)
-  const p = (id: string) => $(`[data-p=${id}]`)
-  // Made in time order, so a later animation wins over an earlier one on the same element.
-  const at = (el: Element, keyframes: Keyframe[], t: number, d: number, easing = EASE) =>
-    el.animate(keyframes, { delay: t * 1000, duration: d * 1000, fill: 'forwards', easing })
+  const { $, p, at, move } = tools(scene, VIEW.start)
   const show = (id: string, t: number) => at(p(id), [{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }], t, 0.3)
   const draw = (l: string, t: number, d: number) => at($(`[data-l=${l}]`), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], t, d, 'ease-in-out')
-  // One move per add, from wherever the camera is. The path is worked out here rather than left to the
-  // browser, which blends the transform in a straight line: the zoom then runs fast and crawls, and the
-  // point it heads for swims sideways. Here the zoom changes at a steady rate and the middle slides straight.
-  let from = VIEW.start
-  const ease = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2)
-  const move = (view: View, t: number, d: number) => {
-    const [s0, x0, y0] = from
-    const [s1, x1, y1] = view
-    from = view
-    const frames = Array.from({ length: 49 }, (_, i) => {
-      const k = ease(i / 48)
-      return { transform: camera([s0 * (s1 / s0) ** k, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k]) }
-    })
-    at($('.cam'), frames, t, d, 'linear')
-  }
   // The ring sits behind the card and only fades, settling in from a touch outside
   const ring = (t: number, on: boolean) =>
     at($('.ring'), on ? [{ opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1 }] : [{ opacity: 1 }, { opacity: 0 }], t, on ? 0.25 : 0.15, 'ease-out')
@@ -258,12 +196,6 @@ function play(scene: HTMLElement) {
   move(VIEW.start, 16.9, 1.3)
 }
 
-/** Back to the start: Rizky alone, everything else hidden. */
-function reset(scene: HTMLElement) {
-  scene.getAnimations({ subtree: true }).forEach((a) => a.cancel())
-  q(scene, '.cam').style.transform = camera(VIEW.start)
-}
-
 /** For reduced motion: the core family, finished, as a still. */
 function still(scene: HTMLElement) {
   q(scene, '.cam').style.transform = camera(VIEW.all)
@@ -272,66 +204,30 @@ function still(scene: HTMLElement) {
     q(scene, `[data-l=${l}]`).style.strokeDashoffset = '0'
 }
 
+const SCENE = { start: VIEW.start, loop: LOOP, play, still }
+
 export function SusunScene() {
   const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
-  const rels = relationships(DOC)
+  const rels = relationships(FAMILY)
 
-  useEffect(() => {
-    const scene = ref.current!
-    const shot = scene.parentElement!
-    // The frame is drawn at 560 and scaled to its square
-    const fit = new ResizeObserver(() => scene.style.setProperty('--s', String(shot.clientWidth / 560)))
-    fit.observe(shot)
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      still(scene)
-      return () => fit.disconnect()
-    }
-    // Plays from the start as soon as the frame comes on screen. Stops (back to the start, for the next
-    // visit) once the next card fully covers it, or once it's off screen (the last card, or scrolling up).
-    const next = scene.closest('.panel')?.nextElementSibling
-    let seen = false
-    let running = false
-    let timer = 0
-    const update = () => {
-      const covered = !!next && next.getBoundingClientRect().top <= scene.getBoundingClientRect().top
-      const on = seen && !covered
-      if (on === running) return
-      running = on
-      clearInterval(timer)
-      reset(scene)
-      if (!on) return
-      play(scene)
-      timer = window.setInterval(() => {
-        reset(scene)
-        play(scene)
-      }, LOOP * 1000)
-    }
-    reset(scene)
-    const inView = new IntersectionObserver(([e]) => ((seen = e.isIntersecting), update()))
-    inView.observe(scene)
-    addEventListener('scroll', update, { passive: true })
-    return () => {
-      fit.disconnect()
-      inView.disconnect()
-      removeEventListener('scroll', update)
-      clearInterval(timer)
-      reset(scene)
-    }
-  }, [])
+  useScene(ref, SCENE)
 
-  const card = (id: string, name: string, gender: Gender, x: number, y: number, deceased?: boolean) => (
-    <div key={id} data-p={id} className={`card ${gender} ${id === DOC.rootId ? 'me' : ''} ${deceased ? 'deceased' : ''}`} style={{ left: x, top: y }}>
-      <span className="av">{name[0]}</span>
-      <span>
-        <b>{name}</b>
-        <small>{id === DOC.rootId ? t('viewpoint', { context: gender }) : label(t, rels[id][0])}</small>
-      </span>
-    </div>
-  )
-  const drawn = PEOPLE.filter((p) => p[3] !== undefined && p[0] !== DOC.rootId)
+  const card = (id: string) => {
+    const { name, gender, deceased } = FAMILY.people[id]
+    const me = id === FAMILY.rootId
+    return (
+      <div key={id} data-p={id} className={`card ${gender} ${me ? 'me' : ''} ${deceased ? 'deceased' : ''}`} style={{ left: POS[id][0], top: POS[id][1] }}>
+        <span className="av">{name![0]}</span>
+        <span>
+          <b>{name}</b>
+          <small>{me ? t('viewpoint', { context: gender }) : label(t, rels[id][0])}</small>
+        </span>
+      </div>
+    )
+  }
   return (
-    <div className="scene" ref={ref} aria-hidden="true">
+    <div className="scene susun" ref={ref} aria-hidden="true">
       <div className="cam">
         <div className="world">
           <svg width="560" height="560">
@@ -339,9 +235,9 @@ export function SusunScene() {
               <path key={k} data-l={k} pathLength={1} d={d} />
             ))}
           </svg>
-          <div className="others">{drawn.map(([id, name, gender, x, y, deceased]) => card(id, name, gender, x!, y!, deceased))}</div>
+          <div className="others">{Object.keys(POS).filter((id) => id !== FAMILY.rootId).map(card)}</div>
           <i className="ring" />
-          {card('rizky', 'Rizky Pratama', 'male', 190, 300)}
+          {card('rizky')}
           <span className="add pill b-parent" data-tap="280 276">
             <Plus size={15} strokeWidth={2.5} />
             {t('canvas.parent')}
