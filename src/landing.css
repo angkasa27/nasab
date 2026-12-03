@@ -94,13 +94,11 @@ em.waris { color: var(--waris); }
 .panel.mahram { --c: var(--mahram); background: var(--mahram); }
 .panel.waris { --c: var(--waris); background: var(--waris); }
 /* Left: the words */
-.head { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 16px 0 16px 16px; }
-/* The tag sits at the top; the title and text stay centred in the card (the ::after balances the tag) */
-.head h2 { margin-top: auto; }
-.head p { margin-bottom: auto; }
-.head::after { content: ''; height: 32px; }
-.tag { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; opacity: 0.9; }
-.tag b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: rgb(255 255 255 / 0.18); }
+.head { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; padding-left: 16px; }
+/* The mode's tag: a bookmark hanging from the card's top edge, with the icon in it, and the name beside it */
+.tag { position: absolute; top: 0; left: 48px; display: flex; align-items: flex-end; gap: 12px; font-size: 16px; font-weight: 800; }
+.tag b { display: grid; place-items: end center; width: 44px; height: 76px; padding-bottom: 22px; background: rgb(255 255 255 / 0.18); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+.tag span { margin-bottom: 21px; opacity: 0.9; }
 .tag b svg { width: 18px; height: 18px; }
 .head h2 { font-size: clamp(36px, 3.5vw, 60px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .head p { max-width: 420px; font-size: 19px; line-height: 1.55; opacity: 0.85; }
@@ -174,7 +172,10 @@ em.waris { color: var(--waris); }
      card's own rows so the app can go above them. */
   .panel { grid-template-columns: 1fr; gap: 14px; padding: 10px 10px 24px; border-radius: 24px; }
   .head { display: contents; }
-  .head::after { display: none; }
+  /* below the app on phones, so a small box instead of the bookmark */
+  .tag { position: static; align-items: center; gap: 10px; }
+  .tag b { width: 32px; height: 32px; padding: 0; place-items: center; border-radius: 10px; clip-path: none; }
+  .tag span { margin: 0; }
   .shot { order: -1; margin-bottom: 4px; border-radius: 16px; }
   .tag, .head h2, .head p { padding-inline: 12px; }
   .head h2 { font-size: clamp(32px, 7vw, 52px); }

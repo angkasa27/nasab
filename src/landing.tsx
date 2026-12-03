@@ -231,7 +231,8 @@ function Landing() {
               <article key={m} className={`panel ${m}`} style={{ '--i': i } as React.CSSProperties}>
                 <div className="head">
                   <div className="tag">
-                    <b>{createElement(ICONS[m], { size: 15 })}</b> {t(`landing.${m}.tag`)}
+                    <b>{createElement(ICONS[m], { size: 15 })}</b>
+                    <span>{t(`landing.${m}.tag`)}</span>
                   </div>
                   <h2>{t(`landing.${m}.title`)}</h2>
                   <p>{t(`landing.${m}.text`)}</p>
