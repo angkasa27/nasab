@@ -460,10 +460,11 @@ export function App() {
   return (
     <div className={`app ${fresh ? 'fresh' : ''}`}>
       <header className="toolbar">
-        <div className="brand">
+        {/* Back to the landing page, in the editor's language path (/app/ → /, /en/app/ → /en/) */}
+        <a className="brand" href={location.pathname.startsWith('/en/') ? '/en/' : '/'}>
           <Logo size={28} />
           <span>{t('app.title')}</span>
-        </div>
+        </a>
         <Segmented
           className="modes"
           label={t('app.modes')}

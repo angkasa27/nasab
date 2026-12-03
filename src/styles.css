@@ -338,7 +338,8 @@ button { font: inherit; color: inherit; }
 .toolbar .search > svg, .toolbar .search:focus-within > svg { color: var(--on-bar); }
 .toolbar .ui-button.icon { color: var(--on-bar); }
 .toolbar .ui-button.icon:hover:not([data-disabled]), .toolbar .ui-button.icon[data-popup-open] { color: #fff; background: var(--bar-soft); }
-.brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 900; letter-spacing: -0.01em; color: var(--accent); padding: 0 4px; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 900; letter-spacing: -0.01em; color: var(--accent); padding: 0 4px; border-radius: 8px; white-space: nowrap; text-decoration: none; }
+.brand:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .brand span { color: var(--text); }
 .modes { flex: 0 0 auto; margin-right: auto; } /* pushes the chip, search and tools to the right */
 .search { flex: 1 0 200px; max-width: 360px; } /* never squeezed below 200px: the chip gives way first */
