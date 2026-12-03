@@ -147,7 +147,6 @@ em.waris { color: var(--waris); }
 @keyframes draw-back { from { stroke-dashoffset: -1; } } /* from the path's end */
 @keyframes pop { from { opacity: 0; scale: 0.4; } }
 @keyframes climb { to { translate: 0 calc(-52px - 125vh - var(--h1)); scale: var(--zoom-to); } } /* zooms out and drifts up the whole way, until the quote covers it */
-@keyframes appear { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; translate: 0 40px; } }
 @keyframes fill { to { background-position-x: 0%; } }
 @keyframes tilt { from { transform: perspective(1400px) rotateX(24deg) scale(0.9); opacity: 0.4; } }
@@ -161,8 +160,6 @@ em.waris { color: var(--waris); }
   .tree .line-p.spouse { animation-name: draw-back; }
   /* Each piece's animation-range is set on it by the timeline in landing.tsx */
   .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-  /* the Arabic fades in once all of it is up: from its bottom 10px above the screen's bottom to 60px above */
-  .quote .ar { animation: appear linear both; animation-timeline: view(); animation-range: entry calc(100% + 10px) entry calc(100% + 60px); }
   .quote .tr span { animation: fill linear both; animation-timeline: view(); animation-range: cover 15% cover 55%; }
   .shot { animation: tilt linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   .panel { animation: sink linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
