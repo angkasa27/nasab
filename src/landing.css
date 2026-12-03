@@ -96,10 +96,10 @@ em.waris { color: var(--waris); }
 /* Left: the words */
 .head { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; padding-left: 16px; }
 /* The mode's tag: a bookmark hanging from the card's top edge, with the icon in it, and the name beside it */
-.tag { position: absolute; top: 0; left: 48px; display: flex; align-items: flex-end; gap: 12px; font-size: 16px; font-weight: 800; }
-.tag b { display: grid; place-items: end center; width: 44px; height: 76px; padding-bottom: 22px; background: rgb(255 255 255 / 0.18); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
-.tag span { margin-bottom: 21px; opacity: 0.9; }
-.tag b svg { width: 18px; height: 18px; }
+.tag { position: absolute; top: 0; left: 48px; display: flex; align-items: flex-end; gap: 16px; font-size: 22px; font-weight: 800; }
+.tag b { display: grid; place-items: end center; width: 60px; height: 100px; padding-bottom: 18px; border-radius: 0 0 18px 18px; background: rgb(255 255 255 / 0.18); }
+.tag span { margin-bottom: 18px; line-height: 28px; opacity: 0.9; }
+.tag b svg { width: 28px; height: 28px; }
 .head h2 { font-size: clamp(36px, 3.5vw, 60px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .head p { max-width: 420px; font-size: 19px; line-height: 1.55; opacity: 0.85; }
 /* Right: the app (a screenshot until there's a video). Always square, so the card's height follows from
@@ -174,8 +174,10 @@ em.waris { color: var(--waris); }
   .head { display: contents; }
   /* below the app on phones, so a small box instead of the bookmark */
   .tag { position: static; align-items: center; gap: 10px; }
-  .tag b { width: 32px; height: 32px; padding: 0; place-items: center; border-radius: 10px; clip-path: none; }
-  .tag span { margin: 0; }
+  .tag { font-size: 16px; }
+  .tag b { width: 32px; height: 32px; padding: 0; place-items: center; border-radius: 10px; }
+  .tag b svg { width: 18px; height: 18px; }
+  .tag span { margin: 0; line-height: normal; }
   .shot { order: -1; margin-bottom: 4px; border-radius: 16px; }
   .tag, .head h2, .head p { padding-inline: 12px; }
   .head h2 { font-size: clamp(32px, 7vw, 52px); }
