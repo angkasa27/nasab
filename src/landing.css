@@ -213,7 +213,10 @@ em.waris { color: var(--waris); }
   .tag, .head h2, .head p { padding-inline: 12px; }
   .head h2 { font-size: clamp(32px, 7vw, 52px); }
   .head p { max-width: 560px; font-size: 17px; }
-  .stack { --peek: 14px; }
+  /* Every card as tall as the tallest (their words differ in length), so the stacked cards line up and
+     leave together. The rows size the margin boxes alike, so a top margin cancels each bottom margin. */
+  .stack { --peek: 14px; grid-auto-rows: 1fr; }
+  .panel { margin-top: calc((var(--i) - 2) * var(--peek)); align-content: start; }
   .grid { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
 }
 @media (max-width: 600px) {
