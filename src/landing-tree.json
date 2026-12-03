@@ -1,5 +1,5 @@
 {
- "_": "The landing hero family, laid out by the editor (layout.ts with GAP and SPOUSE_GAP halved) and copied from its page. step = when it grows in (null: shown from the start). To change the family: load doc in the editor with those gaps, and copy each node's position and each edge's path from the page. Marriage lines run to the dot's centre (the editor stops them short, for its bigger toggle). spouse: the half of a marriage line on the married-in spouse's side, drawn after the blood relative's half.",
+ "_": "The landing hero family, laid out by the editor (layout.ts with GAP and SPOUSE_GAP halved) and copied from its page. step = when it grows in (null: shown from the start). To change the family: load doc in the editor with those gaps, and copy each node's position and each edge's path from the page. Marriage lines and lines down meet the dot at its centre (the editor stops them short, for its bigger toggle). spouse: the half of a marriage line on the married-in spouse's side, drawn after the blood relative's half.",
  "centre": 858,
  "doc": {
   "people": {
@@ -547,12 +547,12 @@
    "step": null
   },
   {
-   "d": "M858 44L 858,158Q 858,168 848,168L 238,168Q 228,168 228,178L228 193",
+   "d": "M858 36L 858,158Q 858,168 848,168L 238,168Q 228,168 228,178L228 193",
    "partner": false,
    "step": 0
   },
   {
-   "d": "M858 44L 858,158Q 858,168 868,168L 1478,168Q 1488,168 1488,178L1488 193",
+   "d": "M858 36L 858,158Q 858,168 868,168L 1478,168Q 1488,168 1488,178L1488 193",
    "partner": false,
    "step": 0
   },
@@ -568,12 +568,12 @@
    "spouse": true
   },
   {
-   "d": "M384 236L 384,350Q 384,360 374,360L -26,360Q -36,360 -36,370L-36 385",
+   "d": "M384 228L 384,350Q 384,360 374,360L -26,360Q -36,360 -36,370L-36 385",
    "partner": false,
    "step": 4
   },
   {
-   "d": "M384 236L 384,350Q 384,360 394,360L 794,360Q 804,360 804,370L804 385",
+   "d": "M384 228L 384,350Q 384,360 394,360L 794,360Q 804,360 804,370L804 385",
    "partner": false,
    "step": 4
   },
@@ -589,7 +589,7 @@
    "spouse": true
   },
   {
-   "d": "M1644 236L1644 385",
+   "d": "M1644 228L1644 385",
    "partner": false,
    "step": 4
   },
@@ -605,7 +605,7 @@
    "spouse": true
   },
   {
-   "d": "M120 428L120 577",
+   "d": "M120 420L120 577",
    "partner": false,
    "step": 8
   },
@@ -621,17 +621,17 @@
    "spouse": true
   },
   {
-   "d": "M960 428L 960,542Q 960,552 950,552L 394,552Q 384,552 384,562L384 577",
+   "d": "M960 420L 960,542Q 960,552 950,552L 394,552Q 384,552 384,562L384 577",
    "partner": false,
    "step": 8
   },
   {
-   "d": "M960 428L960 577",
+   "d": "M960 420L960 577",
    "partner": false,
    "step": 8
   },
   {
-   "d": "M960 428L 960,542Q 960,552 970,552L 1526,552Q 1536,552 1536,562L1536 577",
+   "d": "M960 420L 960,542Q 960,552 970,552L 1526,552Q 1536,552 1536,562L1536 577",
    "partner": false,
    "step": 8
   },
@@ -647,7 +647,7 @@
    "spouse": true
   },
   {
-   "d": "M1800 428L1800 577",
+   "d": "M1800 420L1800 577",
    "partner": false,
    "step": 8
   },
@@ -663,12 +663,12 @@
    "step": 11
   },
   {
-   "d": "M540 620L 540,734Q 540,744 530,744L 418,744Q 408,744 408,754L408 769",
+   "d": "M540 612L 540,734Q 540,744 530,744L 418,744Q 408,744 408,754L408 769",
    "partner": false,
    "step": 12
   },
   {
-   "d": "M540 620L 540,734Q 540,744 550,744L 662,744Q 672,744 672,754L672 769",
+   "d": "M540 612L 540,734Q 540,744 550,744L 662,744Q 672,744 672,754L672 769",
    "partner": false,
    "step": 12
   },
@@ -684,12 +684,12 @@
    "spouse": true
   },
   {
-   "d": "M1116 620L 1116,734Q 1116,744 1106,744L 994,744Q 984,744 984,754L984 769",
+   "d": "M1116 612L 1116,734Q 1116,744 1106,744L 994,744Q 984,744 984,754L984 769",
    "partner": false,
    "step": 12
   },
   {
-   "d": "M1116 620L 1116,734Q 1116,744 1126,744L 1238,744Q 1248,744 1248,754L1248 769",
+   "d": "M1116 612L 1116,734Q 1116,744 1126,744L 1238,744Q 1248,744 1248,754L1248 769",
    "partner": false,
    "step": 12
   }
