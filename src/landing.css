@@ -96,7 +96,7 @@ em.waris { color: var(--waris); }
 /* Left: the words */
 .head { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; padding-left: 16px; }
 /* The mode's tag: a bookmark hanging from the card's top edge, with the icon in it, and the name beside it */
-.tag { position: absolute; top: 0; left: 48px; display: flex; align-items: flex-end; gap: 16px; font-size: 22px; font-weight: 800; }
+.tag { position: absolute; top: 0; left: 48px; display: flex; align-items: flex-end; gap: 8px; font-size: 22px; font-weight: 800; }
 .tag b { display: grid; place-items: end center; width: 60px; height: 100px; padding-bottom: 8px; border-radius: 0 0 18px 18px; background: rgb(255 255 255 / 0.18); }
 .tag span { margin-bottom: 16px; line-height: 28px; opacity: 0.9; }
 /* the pin: a square in the bookmark, with the icon */
