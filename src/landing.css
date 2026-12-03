@@ -78,7 +78,7 @@ em.waris { color: var(--waris); }
 .pc.me { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--build); }
 
 /* Quote: slides over the tree, fading in from transparent */
-.quote { position: relative; z-index: 2; margin-top: -225vh; padding: 62vh 0 140px; background: linear-gradient(transparent, var(--bg) 42vh); }
+.quote { position: relative; z-index: 2; margin-top: -225vh; padding: 48vh 0 140px; background: linear-gradient(transparent, var(--bg) 42vh); }
 .quote .ar { max-width: 860px; margin: 0 auto 32px; text-align: center; font-family: Amiri, serif; font-size: clamp(24px, 3vw, 36px); line-height: 1.9; color: var(--muted); }
 .quote .tr { max-width: 980px; margin-inline: auto; text-align: center; font-size: clamp(26px, 3.4vw, 44px); font-weight: 900; line-height: 1.2; letter-spacing: -0.02em; }
 .quote .tr span { background: linear-gradient(90deg, var(--text) 50%, var(--faint) 50%) 100% 0 / 200% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; }
