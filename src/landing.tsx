@@ -90,9 +90,6 @@ function StartForm() {
         </div>
       </div>
       <button className="btn dark">{t('start.create')} →</button>
-      <a className="start-alt" href={`${APP}#sample`}>
-        {t('start.sample')}
-      </a>
     </form>
   )
 }

@@ -395,7 +395,7 @@ export function App() {
     const sample = await loadSample(s)
     if (sample) replace(sample, t('app.sampleConfirm', { name: sampleName(t, s) }), t('app.load'))
   }
-  // Arriving from the landing page: its start form sends ?name=…&gender=…, its example link #sample.
+  // Arriving from the landing page: its start form sends ?name=…&gender=….
   // Handled once, then dropped from the address so a reload doesn't repeat it.
   useEffect(() => {
     const q = new URLSearchParams(location.search)
@@ -404,8 +404,8 @@ export function App() {
       const next = createTree(name, q.get('gender') === 'female' ? 'female' : 'male')
       replace(next, t('app.newConfirm'), t('app.newTree'))
       setSelected(next.rootId)
-    } else if (location.hash === '#sample') openSample(SAMPLES[0])
-    if (name || location.hash) history.replaceState(null, '', location.pathname)
+      history.replaceState(null, '', location.pathname)
+    }
   }, [])
 
   const nameOf = (id: string) => doc.people[id].name ?? t('unknown')
