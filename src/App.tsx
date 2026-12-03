@@ -383,8 +383,14 @@ export function App() {
     if (!next) return setToast(t('app.importInvalid'))
     replace(next, t('app.importConfirm'), t('app.import'))
   }
+  /** A different tree (or the start form): the view starts from its root, like on first load. */
+  const centreOn = (id: string) => setTimeout(() => flow.fitView({ nodes: [{ id }], maxZoom: 1, duration: 300 }), 50)
   /** Opens another tree: right away when there's none yet, otherwise after asking. */
-  const replace = (next: TreeDoc, title: string, confirm: string) => (fresh ? dispatch({ type: 'commit', doc: next }) : setPendingImport({ doc: next, title, confirm }))
+  const replace = (next: TreeDoc, title: string, confirm: string) => {
+    if (!fresh) return setPendingImport({ doc: next, title, confirm })
+    dispatch({ type: 'commit', doc: next })
+    centreOn(next.rootId)
+  }
   const openSample = async (s: Sample) => {
     const sample = await loadSample(s)
     if (sample) replace(sample, t('app.sampleConfirm', { name: sampleName(t, s) }), t('app.load'))
@@ -638,11 +644,9 @@ export function App() {
           cancelLabel={t('cancel')}
           onConfirm={() => {
             const next = pendingImport!.doc
-            if (!next) return dispatch({ type: 'new' })
-            dispatch({ type: 'commit', doc: next })
+            dispatch(next ? { type: 'commit', doc: next } : { type: 'new' })
             setSelected(null)
-            // A different tree: start from its root, like on first load.
-            setTimeout(() => flow.fitView({ nodes: [{ id: next.rootId }], maxZoom: 1, duration: 300 }), 50)
+            centreOn(next ? next.rootId : draft.rootId)
           }}
           onClose={() => setPendingImport(null)}
         />
