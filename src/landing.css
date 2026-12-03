@@ -103,15 +103,12 @@ em.waris { color: var(--waris); }
 .tag b svg { box-sizing: content-box; width: 28px; height: 28px; padding: 8px; border-radius: 12px; background: rgb(255 255 255 / 0.2); }
 .head h2 { font-size: clamp(36px, 3.5vw, 60px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .head p { max-width: 420px; font-size: 19px; line-height: 1.55; opacity: 0.85; }
-/* Right: the app (a screenshot until there's a video). Always square, so the card's height follows from
+/* Right: the app, in its scene. Always square, so the card's height follows from
    it; its column narrows on a short screen so the card still fits while it's stuck. */
-.shot { position: relative; aspect-ratio: 1; align-self: center; border-radius: 20px; overflow: hidden; background: var(--surface) center top / cover no-repeat; }
-.shot::after { content: ''; position: absolute; inset: 0; background: rgb(23 34 56 / 0.35); }
-/* The Susun card's scene (landing-susun.tsx) in place of a screenshot: a 560 frame scaled to the square
+.shot { position: relative; aspect-ratio: 1; align-self: center; border-radius: 20px; overflow: hidden; background: var(--bg); }
+/* A card's scene (landing-susun.tsx, -mahram, -waris): a 560 frame scaled to the square
    (--s). A camera (.cam) moves over the family, which never moves; the dots are on the camera, so they pan
    and zoom too. The camera is only as big as what it ever shows, so the layer it moves stays small. */
-.shot.live { background: var(--bg); }
-.shot.live::after { content: none; }
 .scene { position: absolute; inset: 0 auto auto 0; width: 560px; height: 560px; transform-origin: 0 0; scale: var(--s, 1); overflow: hidden; color: var(--text); }
 .scene .cam { position: absolute; left: -150px; top: -220px; width: 860px; height: 950px; transform-origin: 150px 220px; will-change: transform; background: var(--bg) radial-gradient(var(--dots) 1.5px, transparent 1.5px) 6px 4px / 24px 24px; }
 .scene .world { position: absolute; left: 150px; top: 220px; width: 560px; height: 560px; }
@@ -138,7 +135,8 @@ em.waris { color: var(--waris); }
 .scene .b-spouse { left: 379px; top: 314px; }
 .scene .tap { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; }
 
-/* The Mahram scene (landing-mahram.tsx): the whole tree from the start, on a wider canvas for its side views */
+/* The Mahram and Waris scenes (landing-mahram.tsx, landing-waris.tsx): the whole tree from the start, on a
+   wider canvas for the Mahram one's side views */
 .scene.mahram .cam { left: -720px; width: 1720px; transform-origin: 720px 220px; }
 .scene.mahram .world { left: 720px; }
 .scene.mahram .card { opacity: 1; }
@@ -150,14 +148,12 @@ em.waris { color: var(--waris); }
 .scene .badge.good { background: #367250; }
 .scene .badge.muted { background: #5e6878; }
 .scene .badge.warn { background: #a15a1c; }
+.scene .badge.accent { background: #8a6a22; font-variant-numeric: tabular-nums; }
 /* The mark spreading out from whoever is picked */
 .scene .wave { position: absolute; width: 2000px; height: 2000px; margin: -1000px 0 0 -1000px; border-radius: 50%; border: 3px solid var(--c); background: rgb(61 125 87 / 0.05); opacity: 0; scale: 0; }
 /* The app's tooltip: the relationship, and why */
 .scene .tip { position: absolute; padding: 6px 10px; border-radius: 8px; background: var(--text); color: var(--surface); font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; box-shadow: 0 8px 24px rgb(23 34 56 / 0.18); translate: -50% -100%; opacity: 0; }
 .scene .tip::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: var(--text); rotate: 45deg; border-radius: 2px; }
-.play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.95); color: var(--text); font-size: 15px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); }
-.play i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: #fff; font-size: 14px; font-style: normal; }
-.play small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
 
 /* Everything else */
@@ -242,8 +238,5 @@ em.waris { color: var(--waris); }
   .top nav .hide-sm { display: none; }
   .grid { grid-template-columns: 1fr; padding: 20px; }
   .head p { font-size: 15.5px; }
-  .play { padding: 8px 14px 8px 8px; font-size: 13px; }
-  .play i { width: 32px; height: 32px; }
-  .play small { display: none; }
   .foot { flex-direction: column; }
 }

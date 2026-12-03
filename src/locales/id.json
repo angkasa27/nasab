@@ -316,21 +316,15 @@
     "hadithGrade": "Silsilah Al-Ahadits Ash-Shahihah no. 276, Syaikh Al-Albani.",
     "build": {
       "title": "Mulai dari dirimu, keluarga menyusul.",
-      "text": "Tekan + di sekitar kartu untuk menambah orang tua, saudara, pasangan, atau anak. Pohonnya tersusun sendiri.",
-      "video": "Video: menyusun pohon",
-      "videoHint": "Isi nama, lalu tambah ayah, ibu, kakak, istri"
+      "text": "Tekan + di sekitar kartu untuk menambah orang tua, saudara, pasangan, atau anak. Pohonnya tersusun sendiri."
     },
     "mahram": {
       "title": "Siapa mahram, dan kenapa.",
-      "text": "Klik seseorang, dan semua mahramnya ditandai di pohon. Tiap tanda ada alasannya: karena nasab, atau karena pernikahan.",
-      "video": "Video: mengecek mahram",
-      "videoHint": "Klik Rizky, lalu Ratna, lalu Hadi"
+      "text": "Klik seseorang, dan semua mahramnya ditandai di pohon. Tiap tanda ada alasannya: karena nasab, atau karena pernikahan."
     },
     "waris": {
       "title": "Pembagian waris, menurut faraid.",
-      "text": "Pilih siapa yang wafat. Bagian tiap ahli waris muncul di kartunya, dengan alasan kenapa dapat, atau kenapa terhalang.",
-      "video": "Video: menghitung waris",
-      "videoHint": "Pilih Hadi, lalu isi total harta"
+      "text": "Pilih siapa yang wafat. Bagian tiap ahli waris muncul di kartunya, dengan alasan kenapa dapat, atau kenapa terhalang."
     },
     "more": "Yang lain di Nasab",
     "other": "Lainnya",

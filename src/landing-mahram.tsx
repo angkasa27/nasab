@@ -13,7 +13,7 @@ import { FAMILY, camera, q, tools, useScene, type View } from './landing-scene'
 
 // Where each card sits. Dinda beside Rizky this time, her husband on her far side, and Joko's family one
 // card further out so their line doesn't run over Arif.
-const POS: Record<string, [number, number]> = {
+export const POS: Record<string, [number, number]> = {
   rizky: [190, 300],
   hadi: [80, 140],
   siti: [300, 140],
@@ -40,7 +40,7 @@ const POS: Record<string, [number, number]> = {
   raka: [660, 460],
 }
 // Every family's crossbar halfway between the parents' row and the children's, corners rounded 10px
-const LINES = [
+export const LINES = [
   'M280 300V168',
   'M260 168H300',
   'M370 328H430',
