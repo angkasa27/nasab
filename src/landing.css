@@ -97,14 +97,15 @@ em.waris { color: var(--waris); }
 .head { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; padding-left: 16px; }
 /* The mode's tag: a bookmark hanging from the card's top edge, with the icon in it, and the name beside it */
 .tag { position: absolute; top: 0; left: 48px; display: flex; align-items: flex-end; gap: 16px; font-size: 22px; font-weight: 800; }
-.tag b { display: grid; place-items: end center; width: 60px; height: 100px; padding-bottom: 18px; border-radius: 0 0 18px 18px; background: rgb(255 255 255 / 0.18); }
-.tag span { margin-bottom: 18px; line-height: 28px; opacity: 0.9; }
-.tag b svg { width: 28px; height: 28px; }
+.tag b { display: grid; place-items: end center; width: 60px; height: 100px; padding-bottom: 8px; border-radius: 0 0 18px 18px; background: rgb(255 255 255 / 0.18); }
+.tag span { margin-bottom: 16px; line-height: 28px; opacity: 0.9; }
+/* the pin: a square in the bookmark, with the icon */
+.tag b svg { box-sizing: content-box; width: 28px; height: 28px; padding: 8px; border-radius: 12px; background: rgb(255 255 255 / 0.2); }
 .head h2 { font-size: clamp(36px, 3.5vw, 60px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .head p { max-width: 420px; font-size: 19px; line-height: 1.55; opacity: 0.85; }
 /* Right: the app (a screenshot until there's a video). Always square, so the card's height follows from
    it; its column narrows on a short screen so the card still fits while it's stuck. */
-.shot { position: relative; aspect-ratio: 1; align-self: center; border-radius: 20px; overflow: hidden; background: var(--surface) center top / cover no-repeat; box-shadow: 0 10px 40px rgb(0 0 0 / 0.2); }
+.shot { position: relative; aspect-ratio: 1; align-self: center; border-radius: 20px; overflow: hidden; background: var(--surface) center top / cover no-repeat; }
 .shot::after { content: ''; position: absolute; inset: 0; background: rgb(23 34 56 / 0.35); }
 .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.95); color: var(--text); font-size: 15px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); }
 .play i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: #fff; font-size: 14px; font-style: normal; }
@@ -176,7 +177,7 @@ em.waris { color: var(--waris); }
   .tag { position: static; align-items: center; gap: 10px; }
   .tag { font-size: 16px; }
   .tag b { width: 32px; height: 32px; padding: 0; place-items: center; border-radius: 10px; }
-  .tag b svg { width: 18px; height: 18px; }
+  .tag b svg { width: 18px; height: 18px; padding: 0; background: none; }
   .tag span { margin: 0; line-height: normal; }
   .shot { order: -1; margin-bottom: 4px; border-radius: 16px; }
   .tag, .head h2, .head p { padding-inline: 12px; }
