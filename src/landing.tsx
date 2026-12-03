@@ -27,32 +27,96 @@ const MORE = [
   { mode: 'other', items: ['o1', 'o2', 'o3'] },
 ] as const
 
-const step = (s: number | null) => (s === null ? 'still' : `s${s}`)
+const doc = hero.doc as unknown as TreeDoc
+const isChild = new Set(Object.values(doc.unions).flatMap((u) => u.children))
+
+/*
+ * How the hero's family grows, in time units. Lines draw at one speed, so a long line takes longer
+ * than a short one; cards, marriage lines and couple dots each take a fixed time. The whole timeline
+ * is then fitted between START and END, as % of the hero's scroll.
+ */
+const START = 4
+const END = 65
+const LINE_SPEED = 100 // px of line per unit
+const CARD = 2.5
+const MARRIAGE = 2
+const DOT = 1.5
+
+/** A path's length: the straight distances between its points (corner curves count as their two sides). */
+const length = (d: string) => {
+  const pts = [...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((m) => [+m[1], +m[2]])
+  return pts.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - pts[i][0], y - pts[i][1]), 0)
+}
 
 /**
- * The hero's family, as the editor lays it out (positions and lines in landing-tree.json). It grows
- * one generation at a time as the page scrolls: blood relatives, their spouses, the marriage line and
- * dot, then the lines down. The labels come from the app's own kinship code, in the page's language.
+ * When each card, dot and line (`from>to`) grows in, as a scroll range. One generation at a time: the
+ * lines down leave their couple dots together and each child pops in when its own line reaches it;
+ * after the last child, the spouses pop in, the marriage lines draw from the blood relative across
+ * to the spouse, and the couple dots pop on them. The couple at the top is there from the start.
+ */
+function timeline(): Record<string, string> {
+  const at: Record<string, [number, number]> = {}
+  const unions = Object.entries(doc.unions)
+  const path = Object.fromEntries(hero.edges.map((e) => [`${e.from}>${e.to}`, e.d]))
+  let t = 0
+  let gen = unions.filter(([, u]) => !u.partners.some((p) => isChild.has(p)))
+  while (gen.length) {
+    const start = t
+    const kids = gen.flatMap(([id, u]) =>
+      u.children.map((c) => {
+        const drawn = start + length(path[`${id}>${c}`]) / LINE_SPEED
+        at[`${id}>${c}`] = [start, drawn]
+        at[c] = [drawn, drawn + CARD]
+        t = Math.max(t, drawn + CARD)
+        return c
+      }),
+    )
+    gen = unions.filter(([, u]) => u.partners.some((p) => kids.includes(p)))
+    if (!gen.length) break
+    for (const [id, u] of gen) {
+      const blood = u.partners.find((p) => kids.includes(p))!
+      const spouse = u.partners.find((p) => p !== blood)!
+      at[spouse] = [t, t + CARD]
+      at[`${blood}>${id}`] = [t + CARD, t + CARD + MARRIAGE / 2]
+      at[`${spouse}>${id}`] = [t + CARD + MARRIAGE / 2, t + CARD + MARRIAGE]
+      at[id] = [t + CARD + MARRIAGE, t + CARD + MARRIAGE + DOT]
+    }
+    t += CARD + MARRIAGE + DOT
+  }
+  const pct = (x: number) => `contain ${(START + ((END - START) * x) / t).toFixed(2)}%`
+  return Object.fromEntries(Object.entries(at).map(([k, [a, b]]) => [k, `${pct(a)} ${pct(b)}`]))
+}
+const GROW = timeline()
+/** A piece's scroll range, or nothing for the ones shown from the start. */
+const grow = (key: string) => (GROW[key] ? { animationRange: GROW[key] } : undefined)
+
+/**
+ * The hero's family, as the editor lays it out (positions and lines in landing-tree.json), growing as
+ * the page scrolls (timeline above). The labels come from the app's own kinship code, in the page's
+ * language.
  */
 function Tree() {
   const { t } = useTranslation()
-  const doc = hero.doc as unknown as TreeDoc
   const rels = relationships(doc)
   return (
     <div className="tree" aria-hidden="true" style={{ '--centre': `${hero.centre}px` } as React.CSSProperties}>
       <svg width="2400" height="900">
-        {hero.edges.map((e, i) => (
-          <path key={i} className={`${e.partner ? 'line-p' : 'line-c'} ${'spouse' in e ? 'spouse' : ''} ${step(e.step)}`} pathLength={e.step === null ? undefined : 1} d={e.d} />
-        ))}
+        {hero.edges.map((e) => {
+          const key = `${e.from}>${e.to}`
+          const marriage = e.to in doc.unions
+          // The spouse's half of a marriage line draws backwards, on from the blood relative's half.
+          const cls = [marriage ? 'line-p' : 'line-c', marriage && !isChild.has(e.from) && 'spouse', !GROW[key] && 'still']
+          return <path key={key} className={cls.filter(Boolean).join(' ')} pathLength={GROW[key] ? 1 : undefined} style={grow(key)} d={e.d} />
+        })}
       </svg>
-      {hero.dots.map((u, i) => (
-        <i key={i} className={`u ${step(u.step)}`} style={{ left: u.x, top: u.y }} />
+      {hero.dots.map((u) => (
+        <i key={u.id} className={`u ${GROW[u.id] ? '' : 'still'}`} style={{ left: u.x, top: u.y, ...grow(u.id) }} />
       ))}
       {hero.cards.map((c) => {
         const p = doc.people[c.id]
         const rel = c.id === doc.rootId ? t('viewpoint', { context: p.gender }) : label(t, rels[c.id][0])
         return (
-          <div key={c.id} className={`pc ${p.gender} ${c.id === doc.rootId ? 'me' : ''} ${step(c.step)}`} style={{ left: c.x, top: c.y }}>
+          <div key={c.id} className={`pc ${p.gender} ${c.id === doc.rootId ? 'me' : ''} ${GROW[c.id] ? '' : 'still'}`} style={{ left: c.x, top: c.y, ...grow(c.id) }}>
             <span className="av">{p.name![0]}</span>
             <span>
               <b>{p.name}</b>

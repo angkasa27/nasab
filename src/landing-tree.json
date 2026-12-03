@@ -1,5 +1,5 @@
 {
- "_": "The landing hero family, laid out by the editor (layout.ts with GAP and SPOUSE_GAP halved) and copied from its page. step = when it grows in (null: shown from the start). To change the family: load doc in the editor with those gaps, and copy each node's position and each edge's path from the page. Marriage lines and lines down meet the dot at its centre (the editor stops them short, for its bigger toggle). spouse: the half of a marriage line on the married-in spouse's side, drawn after the blood relative's half.",
+ "_": "The landing hero family, laid out by the editor (layout.ts with GAP and SPOUSE_GAP halved) and copied from its page: card and couple-dot positions, and each line's path (from → to: a person to their couple dot, or a couple dot down to a child). The lines meet the dots at their centres; the editor stops them short, for its bigger toggle. To change the family: load doc in the editor with those gaps and copy the same from the page.",
  "centre": 858,
  "doc": {
   "people": {
@@ -399,341 +399,311 @@
   {
    "id": "kart",
    "x": 582,
-   "y": 0,
-   "step": null
+   "y": 0
   },
   {
    "id": "sumi",
    "x": 894,
-   "y": 0,
-   "step": null
+   "y": 0
   },
   {
    "id": "soed",
    "x": 108,
-   "y": 192,
-   "step": 1
+   "y": 192
   },
   {
    "id": "sast",
    "x": 1368,
-   "y": 192,
-   "step": 1
+   "y": 192
   },
   {
    "id": "suka",
    "x": 420,
-   "y": 192,
-   "step": 2
+   "y": 192
   },
   {
    "id": "darm",
    "x": 1680,
-   "y": 192,
-   "step": 2
+   "y": 192
   },
   {
    "id": "joko",
    "x": -156,
-   "y": 384,
-   "step": 5
+   "y": 384
   },
   {
    "id": "hadi",
    "x": 684,
-   "y": 384,
-   "step": 5
+   "y": 384
   },
   {
    "id": "rudi",
    "x": 1524,
-   "y": 384,
-   "step": 5
+   "y": 384
   },
   {
    "id": "lest",
    "x": 156,
-   "y": 384,
-   "step": 6
+   "y": 384
   },
   {
    "id": "siti",
    "x": 996,
-   "y": 384,
-   "step": 6
+   "y": 384
   },
   {
    "id": "maya",
    "x": 1836,
-   "y": 384,
-   "step": 6
+   "y": 384
   },
   {
    "id": "wula",
    "x": 0,
-   "y": 576,
-   "step": 9
+   "y": 576
   },
   {
    "id": "ratn",
    "x": 264,
-   "y": 576,
-   "step": 9
+   "y": 576
   },
   {
    "id": "rizk",
    "x": 840,
-   "y": 576,
-   "step": 9
+   "y": 576
   },
   {
    "id": "dind",
    "x": 1416,
-   "y": 576,
-   "step": 9
+   "y": 576
   },
   {
    "id": "sint",
    "x": 1680,
-   "y": 576,
-   "step": 9
+   "y": 576
   },
   {
    "id": "andi",
    "x": 576,
-   "y": 576,
-   "step": 10
+   "y": 576
   },
   {
    "id": "auli",
    "x": 1152,
-   "y": 576,
-   "step": 10
+   "y": 576
   },
   {
    "id": "nauf",
    "x": 288,
-   "y": 768,
-   "step": 13
+   "y": 768
   },
   {
    "id": "nayl",
    "x": 552,
-   "y": 768,
-   "step": 13
+   "y": 768
   },
   {
    "id": "alif",
    "x": 864,
-   "y": 768,
-   "step": 13
+   "y": 768
   },
   {
    "id": "aisy",
    "x": 1128,
-   "y": 768,
-   "step": 13
-  }
- ],
- "edges": [
-  {
-   "d": "M 821,36L 858,36",
-   "partner": true,
-   "step": null
-  },
-  {
-   "d": "M 895,36L 858,36",
-   "partner": true,
-   "step": null
-  },
-  {
-   "d": "M858 36L 858,158Q 858,168 848,168L 238,168Q 228,168 228,178L228 193",
-   "partner": false,
-   "step": 0
-  },
-  {
-   "d": "M858 36L 858,158Q 858,168 868,168L 1478,168Q 1488,168 1488,178L1488 193",
-   "partner": false,
-   "step": 0
-  },
-  {
-   "d": "M 347,228L 384,228",
-   "partner": true,
-   "step": 3
-  },
-  {
-   "d": "M 421,228L 384,228",
-   "partner": true,
-   "step": 3,
-   "spouse": true
-  },
-  {
-   "d": "M384 228L 384,350Q 384,360 374,360L -26,360Q -36,360 -36,370L-36 385",
-   "partner": false,
-   "step": 4
-  },
-  {
-   "d": "M384 228L 384,350Q 384,360 394,360L 794,360Q 804,360 804,370L804 385",
-   "partner": false,
-   "step": 4
-  },
-  {
-   "d": "M 1607,228L 1644,228",
-   "partner": true,
-   "step": 3
-  },
-  {
-   "d": "M 1681,228L 1644,228",
-   "partner": true,
-   "step": 3,
-   "spouse": true
-  },
-  {
-   "d": "M1644 228L1644 385",
-   "partner": false,
-   "step": 4
-  },
-  {
-   "d": "M 83,420L 120,420",
-   "partner": true,
-   "step": 7
-  },
-  {
-   "d": "M 157,420L 120,420",
-   "partner": true,
-   "step": 7,
-   "spouse": true
-  },
-  {
-   "d": "M120 420L120 577",
-   "partner": false,
-   "step": 8
-  },
-  {
-   "d": "M 923,420L 960,420",
-   "partner": true,
-   "step": 7
-  },
-  {
-   "d": "M 997,420L 960,420",
-   "partner": true,
-   "step": 7,
-   "spouse": true
-  },
-  {
-   "d": "M960 420L 960,542Q 960,552 950,552L 394,552Q 384,552 384,562L384 577",
-   "partner": false,
-   "step": 8
-  },
-  {
-   "d": "M960 420L960 577",
-   "partner": false,
-   "step": 8
-  },
-  {
-   "d": "M960 420L 960,542Q 960,552 970,552L 1526,552Q 1536,552 1536,562L1536 577",
-   "partner": false,
-   "step": 8
-  },
-  {
-   "d": "M 1763,420L 1800,420",
-   "partner": true,
-   "step": 7
-  },
-  {
-   "d": "M 1837,420L 1800,420",
-   "partner": true,
-   "step": 7,
-   "spouse": true
-  },
-  {
-   "d": "M1800 420L1800 577",
-   "partner": false,
-   "step": 8
-  },
-  {
-   "d": "M 577,612L 540,612",
-   "partner": true,
-   "step": 11,
-   "spouse": true
-  },
-  {
-   "d": "M 503,612L 540,612",
-   "partner": true,
-   "step": 11
-  },
-  {
-   "d": "M540 612L 540,734Q 540,744 530,744L 418,744Q 408,744 408,754L408 769",
-   "partner": false,
-   "step": 12
-  },
-  {
-   "d": "M540 612L 540,734Q 540,744 550,744L 662,744Q 672,744 672,754L672 769",
-   "partner": false,
-   "step": 12
-  },
-  {
-   "d": "M 1079,612L 1116,612",
-   "partner": true,
-   "step": 11
-  },
-  {
-   "d": "M 1153,612L 1116,612",
-   "partner": true,
-   "step": 11,
-   "spouse": true
-  },
-  {
-   "d": "M1116 612L 1116,734Q 1116,744 1106,744L 994,744Q 984,744 984,754L984 769",
-   "partner": false,
-   "step": 12
-  },
-  {
-   "d": "M1116 612L 1116,734Q 1116,744 1126,744L 1238,744Q 1248,744 1248,754L1248 769",
-   "partner": false,
-   "step": 12
+   "y": 768
   }
  ],
  "dots": [
   {
+   "id": "u0",
    "x": 853,
-   "y": 31,
-   "step": null
+   "y": 31
   },
   {
+   "id": "u1",
    "x": 379,
-   "y": 223,
-   "step": 3
+   "y": 223
   },
   {
+   "id": "u2",
    "x": 1639,
-   "y": 223,
-   "step": 3
+   "y": 223
   },
   {
+   "id": "u3",
    "x": 115,
-   "y": 415,
-   "step": 7
+   "y": 415
   },
   {
+   "id": "u4",
    "x": 955,
-   "y": 415,
-   "step": 7
+   "y": 415
   },
   {
+   "id": "u5",
    "x": 1795,
-   "y": 415,
-   "step": 7
+   "y": 415
   },
   {
+   "id": "u6",
    "x": 535,
-   "y": 607,
-   "step": 11
+   "y": 607
   },
   {
+   "id": "u7",
    "x": 1111,
-   "y": 607,
-   "step": 11
+   "y": 607
+  }
+ ],
+ "edges": [
+  {
+   "from": "kart",
+   "to": "u0",
+   "d": "M 821,36L 858,36"
+  },
+  {
+   "from": "sumi",
+   "to": "u0",
+   "d": "M 895,36L 858,36"
+  },
+  {
+   "from": "u0",
+   "to": "soed",
+   "d": "M858 36L 858,158Q 858,168 848,168L 238,168Q 228,168 228,178L228 193"
+  },
+  {
+   "from": "u0",
+   "to": "sast",
+   "d": "M858 36L 858,158Q 858,168 868,168L 1478,168Q 1488,168 1488,178L1488 193"
+  },
+  {
+   "from": "soed",
+   "to": "u1",
+   "d": "M 347,228L 384,228"
+  },
+  {
+   "from": "suka",
+   "to": "u1",
+   "d": "M 421,228L 384,228"
+  },
+  {
+   "from": "u1",
+   "to": "joko",
+   "d": "M384 228L 384,350Q 384,360 374,360L -26,360Q -36,360 -36,370L-36 385"
+  },
+  {
+   "from": "u1",
+   "to": "hadi",
+   "d": "M384 228L 384,350Q 384,360 394,360L 794,360Q 804,360 804,370L804 385"
+  },
+  {
+   "from": "sast",
+   "to": "u2",
+   "d": "M 1607,228L 1644,228"
+  },
+  {
+   "from": "darm",
+   "to": "u2",
+   "d": "M 1681,228L 1644,228"
+  },
+  {
+   "from": "u2",
+   "to": "rudi",
+   "d": "M1644 228L1644 385"
+  },
+  {
+   "from": "joko",
+   "to": "u3",
+   "d": "M 83,420L 120,420"
+  },
+  {
+   "from": "lest",
+   "to": "u3",
+   "d": "M 157,420L 120,420"
+  },
+  {
+   "from": "u3",
+   "to": "wula",
+   "d": "M120 420L120 577"
+  },
+  {
+   "from": "hadi",
+   "to": "u4",
+   "d": "M 923,420L 960,420"
+  },
+  {
+   "from": "siti",
+   "to": "u4",
+   "d": "M 997,420L 960,420"
+  },
+  {
+   "from": "u4",
+   "to": "ratn",
+   "d": "M960 420L 960,542Q 960,552 950,552L 394,552Q 384,552 384,562L384 577"
+  },
+  {
+   "from": "u4",
+   "to": "rizk",
+   "d": "M960 420L960 577"
+  },
+  {
+   "from": "u4",
+   "to": "dind",
+   "d": "M960 420L 960,542Q 960,552 970,552L 1526,552Q 1536,552 1536,562L1536 577"
+  },
+  {
+   "from": "rudi",
+   "to": "u5",
+   "d": "M 1763,420L 1800,420"
+  },
+  {
+   "from": "maya",
+   "to": "u5",
+   "d": "M 1837,420L 1800,420"
+  },
+  {
+   "from": "u5",
+   "to": "sint",
+   "d": "M1800 420L1800 577"
+  },
+  {
+   "from": "andi",
+   "to": "u6",
+   "d": "M 577,612L 540,612"
+  },
+  {
+   "from": "ratn",
+   "to": "u6",
+   "d": "M 503,612L 540,612"
+  },
+  {
+   "from": "u6",
+   "to": "nauf",
+   "d": "M540 612L 540,734Q 540,744 530,744L 418,744Q 408,744 408,754L408 769"
+  },
+  {
+   "from": "u6",
+   "to": "nayl",
+   "d": "M540 612L 540,734Q 540,744 550,744L 662,744Q 672,744 672,754L672 769"
+  },
+  {
+   "from": "rizk",
+   "to": "u7",
+   "d": "M 1079,612L 1116,612"
+  },
+  {
+   "from": "auli",
+   "to": "u7",
+   "d": "M 1153,612L 1116,612"
+  },
+  {
+   "from": "u7",
+   "to": "alif",
+   "d": "M1116 612L 1116,734Q 1116,744 1106,744L 994,744Q 984,744 984,754L984 769"
+  },
+  {
+   "from": "u7",
+   "to": "aisy",
+   "d": "M1116 612L 1116,734Q 1116,744 1126,744L 1238,744Q 1248,744 1248,754L1248 769"
   }
  ]
 }
