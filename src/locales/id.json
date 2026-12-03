@@ -307,8 +307,107 @@
     "bornAfterDied": "Ini setelah tanggal wafat."
   },
   "landing": {
-    "slogan": "Kenali nasabmu, pahami mahram dan waris",
-    "open": "Buka Nasab"
+    "features": "Fitur",
+    "open": "Buka Nasab",
+    "title": "Kenali nasabmu,<0></0>pahami <1>mahram</1> dan <2>waris</2>",
+    "lead": "Bikin pohon keluargamu, cek siapa saja mahram, dan hitung pembagian waris menurut faraid, lengkap dengan alasannya.",
+    "hadith": "“Pelajarilah nasab kalian, sebatas yang dengannya kalian bisa menyambung silaturahmi. Karena silaturahmi menumbuhkan kecintaan dalam keluarga, memperbanyak harta, dan memanjangkan umur.”",
+    "hadithSource": "HR. At-Tirmidzi no. 1979 dan Ahmad no. 8855, dari Abu Hurairah.",
+    "hadithGrade": "Silsilah Al-Ahadits Ash-Shahihah no. 276, Syaikh Al-Albani.",
+    "build": {
+      "tag": "Nasab",
+      "title": "Mulai dari dirimu, keluarga menyusul.",
+      "text": "Tekan + di sekitar kartu untuk menambah orang tua, saudara, pasangan, atau anak. Pohonnya tersusun sendiri.",
+      "cta": "Susun pohon",
+      "video": "Video: menyusun pohon",
+      "videoHint": "Isi nama, lalu tambah ayah, ibu, kakak, istri",
+      "note1Tag": "+ Orang tua",
+      "note1": "Ayah dan ibu",
+      "note1Hint": "· sekali tekan",
+      "note2Tag": "Otomatis",
+      "note2": "Joko Purnomo",
+      "note2Hint": "· Paman"
+    },
+    "mahram": {
+      "tag": "Mahram",
+      "title": "Siapa mahram, dan kenapa.",
+      "text": "Klik seseorang, dan semua mahramnya ditandai di pohon. Tiap tanda ada alasannya: karena nasab, atau karena pernikahan.",
+      "cta": "Cek mahram",
+      "video": "Video: mengecek mahram",
+      "videoHint": "Klik Rizky, lalu Ratna, lalu Hadi",
+      "note1Tag": "Mahram",
+      "note1": "Ibu",
+      "note1Hint": "· karena nasab",
+      "note2Tag": "Mahram",
+      "note2": "Ibu mertua",
+      "note2Hint": "· karena pernikahan"
+    },
+    "waris": {
+      "tag": "Waris",
+      "title": "Pembagian waris, menurut faraid.",
+      "text": "Pilih siapa yang wafat. Bagian tiap ahli waris muncul di kartunya, dengan alasan kenapa dapat, atau kenapa terhalang.",
+      "cta": "Hitung waris",
+      "video": "Video: menghitung waris",
+      "videoHint": "Pilih Hadi, lalu isi total harta",
+      "note1Tag": "1/8",
+      "note1": "Istri",
+      "note1Hint": "· bagian tetap",
+      "note2Tag": "Terhalang",
+      "note2": "Cucu",
+      "note2Hint": "· oleh anak laki-laki"
+    },
+    "more": "Yang lain di Nasab",
+    "other": "Lainnya",
+    "items": {
+      "b1": {
+        "title": "Sebutan otomatis",
+        "text": "Kakek, paman, sepupu, ipar, dari sudut pandang siapa pun."
+      },
+      "b2": {
+        "title": "Kembar dan urutan lahir",
+        "text": "Kakak dan adik tersusun sesuai urutan."
+      },
+      "b3": {
+        "title": "Batalkan dan ulangi",
+        "text": "Salah tambah? Tinggal batalkan."
+      },
+      "m1": {
+        "title": "Karena nasab",
+        "text": "Orang tua, saudara, keponakan, dan seterusnya."
+      },
+      "m2": {
+        "title": "Karena pernikahan",
+        "text": "Mertua, menantu, anak dan orang tua tiri."
+      },
+      "m3": {
+        "title": "Alasan di tiap kartu",
+        "text": "Bukan cuma ya atau tidak."
+      },
+      "w1": {
+        "title": "Syafi'i atau KHI",
+        "text": "Pilih di panel Waris."
+      },
+      "w2": {
+        "title": "Nominal",
+        "text": "Masukkan total harta, lihat bagian tiap orang."
+      },
+      "w3": {
+        "title": "Terhalang dan dzawil arham",
+        "text": "Dengan alasannya."
+      },
+      "o1": {
+        "title": "Simpan sebagai gambar",
+        "text": "PNG, JPG, PDF, atau SVG."
+      },
+      "o2": {
+        "title": "Kartu berwarna atau putih",
+        "text": "Sesuai selera."
+      },
+      "o3": {
+        "title": "Dua bahasa",
+        "text": "Indonesia dan Inggris."
+      }
+    }
   },
   "save": {
     "title": "Simpan sebagai",

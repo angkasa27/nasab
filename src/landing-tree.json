@@ -1,0 +1,732 @@
+{
+ "_": "The landing hero family, laid out by the editor (layout.ts with GAP and SPOUSE_GAP halved) and copied from its page. step = when it grows in (null: shown from the start). To change the family: load doc in the editor with those gaps, and copy each node's position and each edge's path from the page.",
+ "centre": 858,
+ "doc": {
+  "people": {
+   "kart": {
+    "id": "kart",
+    "name": "Kartodiharjo",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "sumi": {
+    "id": "sumi",
+    "name": "Sumirah",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "soed": {
+    "id": "soed",
+    "name": "Soedarmo",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "sast": {
+    "id": "sast",
+    "name": "Sastro",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 1,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "suka": {
+    "id": "suka",
+    "name": "Sukarti",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "darm": {
+    "id": "darm",
+    "name": "Darmi",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "joko": {
+    "id": "joko",
+    "name": "Joko Purnomo",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "hadi": {
+    "id": "hadi",
+    "name": "Hadi Susanto",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 1,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "rudi": {
+    "id": "rudi",
+    "name": "Rudi Hartono",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "lest": {
+    "id": "lest",
+    "name": "Lestari",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "siti": {
+    "id": "siti",
+    "name": "Siti Aminah",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "maya": {
+    "id": "maya",
+    "name": "Maya",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "wula": {
+    "id": "wula",
+    "name": "Wulan",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "ratn": {
+    "id": "ratn",
+    "name": "Ratna Sari",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "rizk": {
+    "id": "rizk",
+    "name": "Rizky Pratama",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 1,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "dind": {
+    "id": "dind",
+    "name": "Dinda Ayu",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 2,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "sint": {
+    "id": "sint",
+    "name": "Sinta",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "andi": {
+    "id": "andi",
+    "name": "Andi Wijaya",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "auli": {
+    "id": "auli",
+    "name": "Aulia Rahma",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "nauf": {
+    "id": "nauf",
+    "name": "Naufal",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "nayl": {
+    "id": "nayl",
+    "name": "Nayla",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 1,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "alif": {
+    "id": "alif",
+    "name": "Muhammad Alif",
+    "gender": "male",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 0,
+    "multipleBirthGroup": null,
+    "muslim": true
+   },
+   "aisy": {
+    "id": "aisy",
+    "name": "Aisyah Zahra",
+    "gender": "female",
+    "birth": null,
+    "death": null,
+    "deceased": false,
+    "birthOrder": 1,
+    "multipleBirthGroup": null,
+    "muslim": true
+   }
+  },
+  "unions": {
+   "u0": {
+    "id": "u0",
+    "partners": [
+     "kart",
+     "sumi"
+    ],
+    "status": "married",
+    "consummated": true,
+    "order": {
+     "kart": 1,
+     "sumi": 1
+    },
+    "children": [
+     "soed",
+     "sast"
+    ]
+   },
+   "u1": {
+    "id": "u1",
+    "partners": [
+     "soed",
+     "suka"
+    ],
+    "status": "married",
+    "consummated": true,
+    "order": {
+     "soed": 1,
+     "suka": 1
+    },
+    "children": [
+     "joko",
+     "hadi"
+    ]
+   },
+   "u2": {
+    "id": "u2",
+    "partners": [
+     "sast",
+     "darm"
+    ],
+    "status": "married",
+    "consummated": true,
+    "order": {
+     "sast": 1,
+     "darm": 1
+    },
+    "children": [
+     "rudi"
+    ]
+   },
+   "u3": {
+    "id": "u3",
+    "partners": [
+     "joko",
+     "lest"
+    ],
+    "status": "married",
+    "consummated": true,
+    "order": {
+     "joko": 1,
+     "lest": 1
+    },
+    "children": [
+     "wula"
+    ]
+   },
+   "u4": {
+    "id": "u4",
+    "partners": [
+     "hadi",
+     "siti"
+    ],
+    "status": "married",
+    "consummated": true,
+    "order": {
+     "hadi": 1,
+     "siti": 1
+    },
+    "children": [
+     "ratn",
+     "rizk",
+     "dind"
+    ]
+   },
+   "u5": {
+    "id": "u5",
+    "partners": [
+     "rudi",
+     "maya"
+    ],
+    "status": "married",
+    "consummated": true,
+    "order": {
+     "rudi": 1,
+     "maya": 1
+    },
+    "children": [
+     "sint"
+    ]
+   },
+   "u6": {
+    "id": "u6",
+    "partners": [
+     "andi",
+     "ratn"
+    ],
+    "status": "married",
+    "consummated": true,
+    "order": {
+     "andi": 1,
+     "ratn": 1
+    },
+    "children": [
+     "nauf",
+     "nayl"
+    ]
+   },
+   "u7": {
+    "id": "u7",
+    "partners": [
+     "rizk",
+     "auli"
+    ],
+    "status": "married",
+    "consummated": true,
+    "order": {
+     "rizk": 1,
+     "auli": 1
+    },
+    "children": [
+     "alif",
+     "aisy"
+    ]
+   }
+  },
+  "rootId": "rizk"
+ },
+ "cards": [
+  {
+   "id": "kart",
+   "x": 582,
+   "y": 0,
+   "step": null
+  },
+  {
+   "id": "sumi",
+   "x": 894,
+   "y": 0,
+   "step": null
+  },
+  {
+   "id": "soed",
+   "x": 108,
+   "y": 192,
+   "step": 1
+  },
+  {
+   "id": "sast",
+   "x": 1368,
+   "y": 192,
+   "step": 1
+  },
+  {
+   "id": "suka",
+   "x": 420,
+   "y": 192,
+   "step": 2
+  },
+  {
+   "id": "darm",
+   "x": 1680,
+   "y": 192,
+   "step": 2
+  },
+  {
+   "id": "joko",
+   "x": -156,
+   "y": 384,
+   "step": 5
+  },
+  {
+   "id": "hadi",
+   "x": 684,
+   "y": 384,
+   "step": 5
+  },
+  {
+   "id": "rudi",
+   "x": 1524,
+   "y": 384,
+   "step": 5
+  },
+  {
+   "id": "lest",
+   "x": 156,
+   "y": 384,
+   "step": 6
+  },
+  {
+   "id": "siti",
+   "x": 996,
+   "y": 384,
+   "step": 6
+  },
+  {
+   "id": "maya",
+   "x": 1836,
+   "y": 384,
+   "step": 6
+  },
+  {
+   "id": "wula",
+   "x": 0,
+   "y": 576,
+   "step": 9
+  },
+  {
+   "id": "ratn",
+   "x": 264,
+   "y": 576,
+   "step": 9
+  },
+  {
+   "id": "rizk",
+   "x": 840,
+   "y": 576,
+   "step": 9
+  },
+  {
+   "id": "dind",
+   "x": 1416,
+   "y": 576,
+   "step": 9
+  },
+  {
+   "id": "sint",
+   "x": 1680,
+   "y": 576,
+   "step": 9
+  },
+  {
+   "id": "andi",
+   "x": 576,
+   "y": 576,
+   "step": 10
+  },
+  {
+   "id": "auli",
+   "x": 1152,
+   "y": 576,
+   "step": 10
+  },
+  {
+   "id": "nauf",
+   "x": 288,
+   "y": 768,
+   "step": 13
+  },
+  {
+   "id": "nayl",
+   "x": 552,
+   "y": 768,
+   "step": 13
+  },
+  {
+   "id": "alif",
+   "x": 864,
+   "y": 768,
+   "step": 13
+  },
+  {
+   "id": "aisy",
+   "x": 1128,
+   "y": 768,
+   "step": 13
+  }
+ ],
+ "edges": [
+  {
+   "d": "M 821,36L 850,36",
+   "partner": true,
+   "step": null
+  },
+  {
+   "d": "M 895,36L 866,36",
+   "partner": true,
+   "step": null
+  },
+  {
+   "d": "M858 44L 858,158Q 858,168 848,168L 238,168Q 228,168 228,178L228 193",
+   "partner": false,
+   "step": 0
+  },
+  {
+   "d": "M858 44L 858,158Q 858,168 868,168L 1478,168Q 1488,168 1488,178L1488 193",
+   "partner": false,
+   "step": 0
+  },
+  {
+   "d": "M 347,228L 376,228",
+   "partner": true,
+   "step": 3
+  },
+  {
+   "d": "M 421,228L 392,228",
+   "partner": true,
+   "step": 3
+  },
+  {
+   "d": "M384 236L 384,350Q 384,360 374,360L -26,360Q -36,360 -36,370L-36 385",
+   "partner": false,
+   "step": 4
+  },
+  {
+   "d": "M384 236L 384,350Q 384,360 394,360L 794,360Q 804,360 804,370L804 385",
+   "partner": false,
+   "step": 4
+  },
+  {
+   "d": "M 1607,228L 1636,228",
+   "partner": true,
+   "step": 3
+  },
+  {
+   "d": "M 1681,228L 1652,228",
+   "partner": true,
+   "step": 3
+  },
+  {
+   "d": "M1644 236L1644 385",
+   "partner": false,
+   "step": 4
+  },
+  {
+   "d": "M 83,420L 112,420",
+   "partner": true,
+   "step": 7
+  },
+  {
+   "d": "M 157,420L 128,420",
+   "partner": true,
+   "step": 7
+  },
+  {
+   "d": "M120 428L120 577",
+   "partner": false,
+   "step": 8
+  },
+  {
+   "d": "M 923,420L 952,420",
+   "partner": true,
+   "step": 7
+  },
+  {
+   "d": "M 997,420L 968,420",
+   "partner": true,
+   "step": 7
+  },
+  {
+   "d": "M960 428L 960,542Q 960,552 950,552L 394,552Q 384,552 384,562L384 577",
+   "partner": false,
+   "step": 8
+  },
+  {
+   "d": "M960 428L960 577",
+   "partner": false,
+   "step": 8
+  },
+  {
+   "d": "M960 428L 960,542Q 960,552 970,552L 1526,552Q 1536,552 1536,562L1536 577",
+   "partner": false,
+   "step": 8
+  },
+  {
+   "d": "M 1763,420L 1792,420",
+   "partner": true,
+   "step": 7
+  },
+  {
+   "d": "M 1837,420L 1808,420",
+   "partner": true,
+   "step": 7
+  },
+  {
+   "d": "M1800 428L1800 577",
+   "partner": false,
+   "step": 8
+  },
+  {
+   "d": "M 577,612L 548,612",
+   "partner": true,
+   "step": 11
+  },
+  {
+   "d": "M 503,612L 532,612",
+   "partner": true,
+   "step": 11
+  },
+  {
+   "d": "M540 620L 540,734Q 540,744 530,744L 418,744Q 408,744 408,754L408 769",
+   "partner": false,
+   "step": 12
+  },
+  {
+   "d": "M540 620L 540,734Q 540,744 550,744L 662,744Q 672,744 672,754L672 769",
+   "partner": false,
+   "step": 12
+  },
+  {
+   "d": "M 1079,612L 1108,612",
+   "partner": true,
+   "step": 11
+  },
+  {
+   "d": "M 1153,612L 1124,612",
+   "partner": true,
+   "step": 11
+  },
+  {
+   "d": "M1116 620L 1116,734Q 1116,744 1106,744L 994,744Q 984,744 984,754L984 769",
+   "partner": false,
+   "step": 12
+  },
+  {
+   "d": "M1116 620L 1116,734Q 1116,744 1126,744L 1238,744Q 1248,744 1248,754L1248 769",
+   "partner": false,
+   "step": 12
+  }
+ ],
+ "dots": [
+  {
+   "x": 853,
+   "y": 31,
+   "step": null
+  },
+  {
+   "x": 379,
+   "y": 223,
+   "step": 3
+  },
+  {
+   "x": 1639,
+   "y": 223,
+   "step": 3
+  },
+  {
+   "x": 115,
+   "y": 415,
+   "step": 7
+  },
+  {
+   "x": 955,
+   "y": 415,
+   "step": 7
+  },
+  {
+   "x": 1795,
+   "y": 415,
+   "step": 7
+  },
+  {
+   "x": 535,
+   "y": 607,
+   "step": 11
+  },
+  {
+   "x": 1111,
+   "y": 607,
+   "step": 11
+  }
+ ]
+}

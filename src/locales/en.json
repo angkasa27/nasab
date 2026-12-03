@@ -307,8 +307,107 @@
     "bornAfterDied": "This is after the death date."
   },
   "landing": {
-    "slogan": "Know your nasab, understand mahram and waris",
-    "open": "Open Nasab"
+    "features": "Features",
+    "open": "Open Nasab",
+    "title": "Know your nasab,<0></0>understand <1>mahram</1> and <2>waris</2>",
+    "lead": "Build your family tree, see who your mahram are, and work out each heir's share of waris under faraid, with the reasons.",
+    "hadith": "“Learn enough of your lineage to keep the ties of kinship, for keeping the ties of kinship brings love among the family, more wealth, and a longer life.”",
+    "hadithSource": "At-Tirmidhi no. 1979 and Ahmad no. 8855, from Abu Hurairah.",
+    "hadithGrade": "Silsilah Al-Ahadith As-Sahihah no. 276, Shaykh Al-Albani.",
+    "build": {
+      "tag": "Nasab",
+      "title": "Start with yourself, the family follows.",
+      "text": "Tap + around a card to add parents, siblings, a spouse or children. The tree arranges itself.",
+      "cta": "Build a tree",
+      "video": "Video: building a tree",
+      "videoHint": "Type a name, then add father, mother, sister, wife",
+      "note1Tag": "+ Parents",
+      "note1": "Father and mother",
+      "note1Hint": "· one tap",
+      "note2Tag": "Automatic",
+      "note2": "Joko Purnomo",
+      "note2Hint": "· Uncle"
+    },
+    "mahram": {
+      "tag": "Mahram",
+      "title": "Who is mahram, and why.",
+      "text": "Click someone and all their mahram are marked on the tree. Each mark has its reason: by lineage, or by marriage.",
+      "cta": "Check mahram",
+      "video": "Video: checking mahram",
+      "videoHint": "Click Rizky, then Ratna, then Hadi",
+      "note1Tag": "Mahram",
+      "note1": "Mother",
+      "note1Hint": "· by lineage",
+      "note2Tag": "Mahram",
+      "note2": "Mother-in-law",
+      "note2Hint": "· by marriage"
+    },
+    "waris": {
+      "tag": "Waris",
+      "title": "Shares of waris, by faraid.",
+      "text": "Pick who has died. Each heir’s share appears on their card, with why they inherit, or why they are blocked.",
+      "cta": "Work out waris",
+      "video": "Video: working out waris",
+      "videoHint": "Pick Hadi, then enter the estate",
+      "note1Tag": "1/8",
+      "note1": "Wife",
+      "note1Hint": "· fixed share",
+      "note2Tag": "Blocked",
+      "note2": "Grandchild",
+      "note2Hint": "· by a son"
+    },
+    "more": "More in Nasab",
+    "other": "Other",
+    "items": {
+      "b1": {
+        "title": "Automatic labels",
+        "text": "Grandfather, uncle, cousin, in-law, from anyone’s point of view."
+      },
+      "b2": {
+        "title": "Twins and birth order",
+        "text": "Older and younger siblings in order."
+      },
+      "b3": {
+        "title": "Undo and redo",
+        "text": "Added the wrong person? Just undo."
+      },
+      "m1": {
+        "title": "By lineage",
+        "text": "Parents, siblings, nephews and nieces, and so on."
+      },
+      "m2": {
+        "title": "By marriage",
+        "text": "In-laws, and step-children and step-parents."
+      },
+      "m3": {
+        "title": "A reason on every card",
+        "text": "Not just yes or no."
+      },
+      "w1": {
+        "title": "Shafi'i or KHI",
+        "text": "Choose in the Waris panel."
+      },
+      "w2": {
+        "title": "Amounts",
+        "text": "Enter the estate, see what each person gets."
+      },
+      "w3": {
+        "title": "Blocked heirs and dhawil arham",
+        "text": "With the reasons."
+      },
+      "o1": {
+        "title": "Save as an image",
+        "text": "PNG, JPG, PDF or SVG."
+      },
+      "o2": {
+        "title": "Colourful or white cards",
+        "text": "Whichever you like."
+      },
+      "o3": {
+        "title": "Two languages",
+        "text": "English and Indonesian."
+      }
+    }
   },
   "save": {
     "title": "Save as",

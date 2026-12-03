@@ -1,0 +1,203 @@
+/* The landing page (/ and /en/). Colours and card sizes follow the editor (styles.css). */
+:root {
+  --bg: #f5f4f1;
+  --surface: #fdfdfc;
+  --text: #172238;
+  --muted: #5d6475;
+  --line: #e3e3e0;
+  --line-strong: #cacac5;
+  --faint: #d5d2ca;
+  --dots: #d3d2cd;
+  --build: #24365a;
+  --mahram: #3d7d57;
+  --waris: #8a6a22;
+  --male: #2f78b0;
+  --male-soft: #e1eef8;
+  --female: #c9503a;
+  --female-soft: #fbe4de;
+  /* Wide, with a cap so cards and columns don't stretch on big screens */
+  --page: min(1440px, 100% - 2 * clamp(16px, 4vw, 48px));
+  /* The hero heading's size; the first screen's layout is worked out from it */
+  --h1: clamp(34px, min(7vw, 10vh), 92px);
+  /* The hero tree's zoom at the start and at the end of its scroll */
+  --zoom-from: 1;
+  --zoom-to: 0.45;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: Nunito, system-ui, sans-serif; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { width: var(--page); margin-inline: auto; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 800; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.btn.dark { background: var(--build); color: #fff; }
+.btn.white { background: #fff; color: var(--text); }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 900; text-decoration: none; }
+
+/* Top bar: scrolls away with the page */
+.top { position: absolute; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.top nav { display: flex; align-items: center; gap: 22px; font-size: 15px; font-weight: 700; }
+.top nav a:not(.btn) { color: var(--muted); text-decoration: none; }
+.top .btn { height: 40px; padding: 0 16px; font-size: 15px; }
+
+/* Hero. The first screen centres the words and the great-grandparents as one group: the words are
+   about 2 × h1 + 154px tall, then a 96px gap, then the couple. */
+.grow { position: relative; height: 480vh; view-timeline: --grow block; }
+.intro {
+  position: absolute; inset: 0 0 auto; z-index: 2; padding: max(84px, calc(50vh - var(--h1) - 148px)) 16px 64px; text-align: center;
+  background: linear-gradient(var(--bg) calc(100% - 90px), transparent); /* fades into the tree, and scrolls away with the words */
+}
+.intro h1 { font-size: var(--h1); font-weight: 900; line-height: 0.98; letter-spacing: -0.035em; }
+.intro h1 em { font-style: normal; }
+em.mahram { color: var(--mahram); }
+em.waris { color: var(--waris); }
+.intro p { max-width: 540px; margin: 22px auto 26px; font-size: 19px; line-height: 1.55; color: var(--muted); }
+.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.tree {
+  position: absolute; left: 50%; top: calc(50vh + var(--h1) + 122px); width: 2400px; height: 900px;
+  margin-left: calc(-1 * var(--centre)); transform-origin: var(--centre) 0; scale: var(--zoom-from);
+}
+.tree svg { position: absolute; inset: 0; overflow: visible; }
+/* The editor's dot grid, part of the tree so it moves and zooms with it */
+.tree::before { content: ''; position: absolute; inset: -1512px -2016px; background: radial-gradient(var(--dots) 1.5px, transparent 1.5px) 0 0 / 24px 24px; }
+.tree path { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.tree .line-c { stroke: var(--line-strong); }
+.tree .line-p { stroke: var(--build); }
+.tree .u { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--build); } /* the couple dot, as the editor draws it zoomed out */
+/* Person cards: the editor's white cards */
+.pc {
+  position: absolute; display: flex; align-items: center; gap: 10px; width: 240px; height: 72px; padding: 0 12px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(23 34 56 / 0.06), 0 2px 6px rgb(23 34 56 / 0.06);
+}
+.pc .av { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 16px; font-weight: 800; background: var(--male-soft); color: var(--male); }
+.pc.female .av { background: var(--female-soft); color: var(--female); }
+.pc b { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.pc small { display: block; font-size: 12px; color: #5b5b58; white-space: nowrap; }
+.pc.me { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--build); }
+
+/* Quote: slides over the tree, fading in from transparent */
+.quote { position: relative; z-index: 2; margin-top: -225vh; padding: 62vh 0 140px; background: linear-gradient(transparent, var(--bg) 42vh); }
+.quote .ar { max-width: 860px; margin: 0 auto 32px; text-align: center; font-family: Amiri, serif; font-size: clamp(24px, 3vw, 36px); line-height: 1.9; color: var(--muted); }
+.quote .tr { max-width: 980px; margin-inline: auto; text-align: center; font-size: clamp(26px, 3.4vw, 44px); font-weight: 900; line-height: 1.2; letter-spacing: -0.02em; }
+.quote .tr span { background: linear-gradient(90deg, var(--text) 50%, var(--faint) 50%) 100% 0 / 200% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.quote cite { display: block; margin-top: 24px; text-align: center; font-size: 16px; font-style: normal; font-weight: 700; line-height: 1.6; color: var(--muted); }
+
+/* Modes: stacked cards */
+.modes, .more { position: relative; z-index: 2; background: var(--bg); }
+.stack { display: grid; gap: 48px; padding-bottom: 120px; }
+.panel { position: sticky; top: calc(80px + var(--i) * 24px); height: min(760px, calc(100vh - 110px)); display: flex; flex-direction: column; border-radius: 32px; overflow: hidden; color: #fff; transform-origin: 50% 0; }
+.panel.build { --c: var(--build); background: var(--build); }
+.panel.mahram { --c: var(--mahram); background: var(--mahram); }
+.panel.waris { --c: var(--waris); background: var(--waris); }
+.head { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px 48px; align-items: end; padding: 28px 48px 32px; }
+.tag { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; opacity: 0.85; }
+.tag b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgb(255 255 255 / 0.18); font-size: 12px; }
+.head h2 { font-size: clamp(34px, 4.4vw, 60px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+.head p { font-size: 17px; line-height: 1.55; opacity: 0.85; }
+.head .btn { margin-top: 18px; height: 40px; font-size: 15px; }
+.shot { position: relative; flex: 1; }
+.window { position: absolute; inset: 0 48px -40px; border-radius: 16px 16px 0 0; overflow: hidden; background: var(--surface); box-shadow: 0 -10px 60px rgb(0 0 0 / 0.25); transform-origin: 50% 100%; }
+.window .bar { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; background: #e9e7e1; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.window .bar i { width: 10px; height: 10px; border-radius: 50%; background: #cfccc4; }
+.window .bar span { margin-left: 10px; }
+.window .video { position: absolute; inset: 34px 0 0; background: center top / cover no-repeat; }
+.window .video::after { content: ''; position: absolute; inset: 0; background: rgb(23 34 56 / 0.35); }
+.play { position: absolute; left: 50%; top: 42%; translate: -50% -50%; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.95); color: var(--text); font-size: 15px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); }
+.play i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: #fff; font-size: 14px; font-style: normal; }
+.play small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 700; white-space: nowrap; rotate: var(--r); box-shadow: 0 12px 30px rgb(0 0 0 / 0.22); }
+.note.n1 { left: 7%; top: 22%; --r: -4deg; }
+.note.n2 { right: 6%; top: 47%; --r: 3deg; }
+.note em { padding: 2px 8px; border-radius: 999px; background: var(--c); color: #fff; font-size: 12px; font-style: normal; font-weight: 800; }
+.panel.waris .n2 { --c: #6b7280; } /* blocked: grey, as in the app */
+.note small { font-size: inherit; font-weight: 600; color: var(--muted); }
+
+/* Everything else */
+.more { padding: 40px 0 120px; }
+.more h2 { text-align: center; font-size: clamp(34px, 4.4vw, 60px); font-weight: 900; letter-spacing: -0.03em; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 28px; margin-top: 40px; padding: 28px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+.grid h3 { display: inline-block; height: 28px; margin-bottom: 14px; padding: 0 12px; border-radius: 8px; background: var(--text); color: #fff; font-size: 14px; font-weight: 800; line-height: 28px; }
+.grid h3.build { background: var(--build); }
+.grid h3.mahram { background: var(--mahram); }
+.grid h3.waris { background: var(--waris); }
+.grid p { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; color: var(--muted); }
+.grid p b { display: block; font-size: 15.5px; color: var(--text); }
+
+/* The page scrolls over a fixed footer and lifts off it at the end */
+.page { position: relative; z-index: 1; margin-bottom: max(72vh, 640px); background: var(--bg); box-shadow: 0 20px 40px rgb(23 34 56 / 0.08); overflow: clip; }
+.end { position: fixed; inset: auto 0 0; z-index: 0; height: max(72vh, 640px); display: grid; align-content: center; justify-items: center; padding: 0 16px 60px; text-align: center; background: var(--bg) radial-gradient(#e4e3de 1.5px, transparent 1.5px) 0 0 / 24px 24px; }
+.start { display: grid; justify-items: center; gap: 32px; }
+.start h2 { margin-bottom: 8px; font-size: clamp(34px, 4.4vw, 60px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+/* The editor's start card (.start-card in styles.css), colourful */
+.start-card { --card: #62a9d8; display: flex; align-items: center; gap: 12px; width: min(320px, 100%); padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid color-mix(in srgb, var(--card) 80%, #000); box-shadow: 0 12px 32px rgb(23 34 56 / 0.14), 0 2px 6px rgb(23 34 56 / 0.06); transition: background 0.2s, border-color 0.2s; }
+.start-card.female { --card: #e9765f; }
+.start-card .avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface); font-size: 20px; font-weight: 800; }
+.start-fields { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.start-name { width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: rgb(253 253 252 / 0.85); color: var(--text); font: inherit; font-size: 16px; font-weight: 800; outline: none; }
+.start-name::placeholder { color: rgb(23 34 56 / 0.45); font-weight: 600; }
+.start-name:focus-visible { background: var(--surface); box-shadow: 0 0 0 2px rgb(23 34 56 / 0.25); }
+.start-gender { display: flex; gap: 6px; }
+.start-gender button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: 30px; border: 0; border-radius: 8px; background: rgb(253 253 252 / 0.4); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.start-gender button[aria-pressed='true'] { background: var(--surface); }
+.start-alt { margin-top: -14px; font-size: 15px; font-weight: 600; color: var(--muted); text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.foot { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0 26px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.foot .logo { font-size: 16px; color: var(--text); }
+
+/* Scroll-driven motion. Browsers without it (Firefox for now) show the finished page. */
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes pop { from { opacity: 0; scale: 0.4; } }
+@keyframes climb { to { translate: 0 calc(-52px - 125vh - var(--h1)); scale: var(--zoom-to); } } /* zooms out and drifts up the whole way, until the quote covers it */
+@keyframes rise { from { opacity: 0; translate: 0 40px; } }
+@keyframes fill { to { background-position-x: 0%; } }
+@keyframes tilt { from { transform: perspective(1400px) rotateX(24deg) scale(0.9); opacity: 0.4; } }
+@keyframes sink { to { scale: 0.94; filter: brightness(0.8); } }
+
+@supports (animation-timeline: view()) {
+  .tree, .tree path:not(.still), .tree :is(.pc, .u):not(.still) { animation-timeline: --grow; animation-fill-mode: both; animation-timing-function: linear; }
+  .tree { animation-name: climb; animation-range: contain 0% contain 100%; }
+  .tree path:not(.still) { stroke-dasharray: 1; animation-name: draw; }
+  .tree :is(.pc, .u):not(.still) { animation-name: pop; }
+  /* One generation every four steps: lines down, blood relatives, spouses, marriage lines and dots */
+  .s0 { animation-range: contain 0% contain 3.3%; }
+  .s1 { animation-range: contain 3.3% contain 6.6%; }
+  .s2 { animation-range: contain 6.6% contain 9.9%; }
+  .s3 { animation-range: contain 9.9% contain 13.2%; }
+  .s4 { animation-range: contain 13.2% contain 16.5%; }
+  .s5 { animation-range: contain 16.5% contain 19.8%; }
+  .s6 { animation-range: contain 19.8% contain 23.1%; }
+  .s7 { animation-range: contain 23.1% contain 26.4%; }
+  .s8 { animation-range: contain 26.4% contain 29.7%; }
+  .s9 { animation-range: contain 29.7% contain 33%; }
+  .s10 { animation-range: contain 33% contain 36.3%; }
+  .s11 { animation-range: contain 36.3% contain 39.6%; }
+  .s12 { animation-range: contain 39.6% contain 42.9%; }
+  .s13 { animation-range: contain 42.9% contain 46.2%; }
+  /* The marriage line draws in the first half of its step, then the couple dot pops onto it */
+  .tree .line-p.s3 { animation-range: contain 9.9% contain 11.55%; }
+  .tree .u.s3 { animation-range: contain 11.55% contain 13.2%; }
+  .tree .line-p.s7 { animation-range: contain 23.1% contain 24.75%; }
+  .tree .u.s7 { animation-range: contain 24.75% contain 26.4%; }
+  .tree .line-p.s11 { animation-range: contain 36.3% contain 37.95%; }
+  .tree .u.s11 { animation-range: contain 37.95% contain 39.6%; }
+  .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  .quote .tr span { animation: fill linear both; animation-timeline: view(); animation-range: cover 15% cover 55%; }
+  .window { animation: tilt linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  .note { animation: pop linear both; animation-timeline: view(); animation-range: entry 55% entry 95%; }
+  .panel { animation: sink linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@media (max-width: 900px) {
+  .head { grid-template-columns: 1fr; padding: 22px 22px 20px; }
+  .window { inset: 0 16px -40px; }
+  .note { font-size: 12.5px; }
+  .panel { top: calc(76px + var(--i) * 14px); }
+  .grid { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+}
+@media (max-width: 600px) {
+  :root { --zoom-from: 0.62; --zoom-to: 0.3; }
+  .top nav .hide-sm { display: none; }
+  .grid { grid-template-columns: 1fr; padding: 20px; }
+  .foot { flex-direction: column; }
+}
