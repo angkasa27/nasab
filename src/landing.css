@@ -47,7 +47,7 @@ a { color: inherit; }
   position: absolute; inset: 0 0 auto; z-index: 2; padding: max(84px, calc(50vh - var(--h1) - 148px)) 16px 64px; text-align: center;
   /* A half ellipse behind the words: solid under them, fading out sooner toward the sides, so the dot grid
      shows around it. Scrolls away with the words. */
-  background: radial-gradient(ellipse 62% 100% at 50% 0, var(--bg) 62%, transparent 100%);
+  background: radial-gradient(ellipse 90% 100% at 50% 0, var(--bg) 70%, transparent 100%);
 }
 .intro h1 { font-size: var(--h1); font-weight: 900; line-height: 0.98; letter-spacing: -0.035em; }
 .intro h1 em { font-style: normal; }
