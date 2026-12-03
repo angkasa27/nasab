@@ -315,21 +315,18 @@
     "hadithSource": "HR. At-Tirmidzi no. 1979 dan Ahmad no. 8855, dari Abu Hurairah.",
     "hadithGrade": "Silsilah Al-Ahadits Ash-Shahihah no. 276, Syaikh Al-Albani.",
     "build": {
-      "tag": "Nasab",
       "title": "Mulai dari dirimu, keluarga menyusul.",
       "text": "Tekan + di sekitar kartu untuk menambah orang tua, saudara, pasangan, atau anak. Pohonnya tersusun sendiri.",
       "video": "Video: menyusun pohon",
       "videoHint": "Isi nama, lalu tambah ayah, ibu, kakak, istri"
     },
     "mahram": {
-      "tag": "Mahram",
       "title": "Siapa mahram, dan kenapa.",
       "text": "Klik seseorang, dan semua mahramnya ditandai di pohon. Tiap tanda ada alasannya: karena nasab, atau karena pernikahan.",
       "video": "Video: mengecek mahram",
       "videoHint": "Klik Rizky, lalu Ratna, lalu Hadi"
     },
     "waris": {
-      "tag": "Waris",
       "title": "Pembagian waris, menurut faraid.",
       "text": "Pilih siapa yang wafat. Bagian tiap ahli waris muncul di kartunya, dengan alasan kenapa dapat, atau kenapa terhalang.",
       "video": "Video: menghitung waris",

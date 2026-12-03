@@ -315,21 +315,18 @@
     "hadithSource": "At-Tirmidhi no. 1979 and Ahmad no. 8855, from Abu Hurairah.",
     "hadithGrade": "Silsilah Al-Ahadith As-Sahihah no. 276, Shaykh Al-Albani.",
     "build": {
-      "tag": "Nasab",
       "title": "Start with yourself, the family follows.",
       "text": "Tap + around a card to add parents, siblings, a spouse or children. The tree arranges itself.",
       "video": "Video: building a tree",
       "videoHint": "Type a name, then add father, mother, sister, wife"
     },
     "mahram": {
-      "tag": "Mahram",
       "title": "Who is mahram, and why.",
       "text": "Click someone and all their mahram are marked on the tree. Each mark has its reason: by lineage, or by marriage.",
       "video": "Video: checking mahram",
       "videoHint": "Click Rizky, then Ratna, then Hadi"
     },
     "waris": {
-      "tag": "Waris",
       "title": "Shares of waris, by faraid.",
       "text": "Pick who has died. Each heir’s share appears on their card, with why they inherit, or why they are blocked.",
       "video": "Video: working out waris",
