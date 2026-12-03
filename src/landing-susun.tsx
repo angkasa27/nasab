@@ -16,8 +16,8 @@ const POS: Record<string, [number, number]> = {
   siti: [300, 140],
   ratna: [430, 300],
   dinda: [-50, 300],
-  alif: [200, 440],
-  aisyah: [420, 440],
+  alif: [200, 460],
+  aisyah: [420, 460],
   buyut: [-150, -180],
   kakek1: [-150, -20],
   nenek1: [70, -20],
@@ -31,10 +31,10 @@ const POS: Record<string, [number, number]> = {
   rina: [-520, 300],
   arif: [-50, 300],
   nadia: [660, 300],
-  dimas: [-760, 440],
-  fajar: [-520, 440],
-  kirana: [-170, 440],
-  raka: [660, 440],
+  dimas: [-760, 460],
+  fajar: [-520, 460],
+  kirana: [-170, 460],
+  raka: [660, 460],
 }
 
 // The lines, with corners rounded like the app's (10px). A branch that leaves a line already drawn starts
@@ -48,9 +48,9 @@ const LINES: Record<string, string> = {
   'dinda-drop': 'M50 240Q40 240 40 250L40 300',
   // when Arif joins, the line to Dinda stretches left as she slides over to make room
   'dinda-far': 'M50 240L-190 240',
-  down: 'M400 328V400',
-  alif: 'M400 400 Q400 410 390 410 L300 410 Q290 410 290 420 L290 440',
-  aisyah: 'M400 400 Q400 410 410 410 L500 410 Q510 410 510 420 L510 440',
+  down: 'M400 328V426',
+  alif: 'M400 426 Q400 436 390 436 L300 436 Q290 436 290 446 L290 460',
+  aisyah: 'M400 426 Q400 436 410 436 L500 436 Q510 436 510 446 L510 460',
   g1: 'M170 140 L170 100 Q170 90 160 90 L60 90 Q50 90 50 80 L50 8',
   g1a: 'M50 8H30',
   g1b: 'M50 8H70',
@@ -65,11 +65,11 @@ const LINES: Record<string, string> = {
   wati: 'M510 80 Q510 90 520 90 L620 90 Q630 90 630 100 L630 140',
   budi: 'M720 168H780',
   nadia: 'M750 168V300',
-  dimas: 'M-670 356V440',
-  fajar: 'M-430 356V440',
+  dimas: 'M-670 356V460',
+  fajar: 'M-430 356V460',
   arif: 'M-110 328H-50',
-  kirana: 'M-80 328V440',
-  raka: 'M750 356V440',
+  kirana: 'M-80 328V460',
+  raka: 'M750 356V460',
 }
 
 /*
@@ -81,8 +81,8 @@ const VIEW: Record<string, View> = {
   parents: [1.1, 280, 248], // with his parents; the next two only slide sideways from here
   spouse: [1.1, 374, 248],
   sibling: [1.1, 160, 248],
-  children: [1.05, 400, 398],
-  all: [0.76, 280, 318], // everyone so far
+  children: [1.05, 400, 408],
+  all: [0.76, 280, 328], // everyone so far
   grown: [0.72, 280, 215], // the wider family, centred on Rizky's; the sides hang off
 }
 const LOOP = 18.7 // seconds
