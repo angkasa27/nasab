@@ -36,7 +36,7 @@ const isChild = new Set(Object.values(doc.unions).flatMap((u) => u.children))
  * is then fitted between START and END, as % of the hero's scroll.
  */
 const START = 4
-const END = 65
+const END = 62
 const LINE_SPEED = 100 // px of line per unit
 const CARD = 2.5
 const MARRIAGE = 2
