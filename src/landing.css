@@ -161,8 +161,8 @@ em.waris { color: var(--waris); }
   .tree .line-p.spouse { animation-name: draw-back; }
   /* Each piece's animation-range is set on it by the timeline in landing.tsx */
   .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-  /* the Arabic fades in as it comes up, solid once all of it is 80px above the screen's bottom */
-  .quote .ar { animation: appear linear both; animation-timeline: view(); animation-range: entry 0% entry calc(100% + 80px); }
+  /* the Arabic fades in as it comes up: from its top 20px above the screen's bottom to its bottom 20px above */
+  .quote .ar { animation: appear linear both; animation-timeline: view(); animation-range: entry 20px entry calc(100% + 20px); }
   .quote .tr span { animation: fill linear both; animation-timeline: view(); animation-range: cover 15% cover 55%; }
   .shot { animation: tilt linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   .panel { animation: sink linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
