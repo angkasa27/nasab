@@ -430,8 +430,8 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 /* One marker in every mode: a ring with a gap (so it reads on a card of any colour) on the card you
    clicked. In Build that's the selected card (the viewpoint's card already says "Viewpoint"); in
    Mahram and Waris the person you click is the viewpoint. */
+.card.unknown { border-style: dashed; background: var(--sunken); box-shadow: none; } /* before the ring, so a selected unknown card still gets it */
 .card.selected, :root:not([data-mode='build']) .card.me { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--accent), var(--shadow-sm); }
-.card.unknown { border-style: dashed; background: var(--sunken); box-shadow: none; }
 .card.unknown .name { color: var(--muted); font-weight: 600; }
 .card.deceased { background: var(--sunken); }
 .card.deceased .avatar { filter: grayscale(0.85); opacity: 0.75; }
