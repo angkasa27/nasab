@@ -233,17 +233,6 @@ function Landing() {
                   </div>
                   <h2>{t(`landing.${m}.title`)}</h2>
                   <p>{t(`landing.${m}.text`)}</p>
-                  <div className="notes">
-                    {[1, 2].map((n) => (
-                      <div key={n} className={`note n${n}`}>
-                        <em>{t(`landing.${m}.note${n}Tag`)}</em>
-                        {t(`landing.${m}.note${n}`)} <small>{t(`landing.${m}.note${n}Hint`)}</small>
-                      </div>
-                    ))}
-                  </div>
-                  <a className="btn white" href={APP}>
-                    {t(`landing.${m}.cta`)}
-                  </a>
                 </div>
                 <div className="shot" style={{ backgroundImage: `url(${SHOTS[m]})` }}>
                   <div className="play">

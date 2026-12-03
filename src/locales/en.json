@@ -318,43 +318,22 @@
       "tag": "Nasab",
       "title": "Start with yourself, the family follows.",
       "text": "Tap + around a card to add parents, siblings, a spouse or children. The tree arranges itself.",
-      "cta": "Build a tree",
       "video": "Video: building a tree",
-      "videoHint": "Type a name, then add father, mother, sister, wife",
-      "note1Tag": "+ Parents",
-      "note1": "Father and mother",
-      "note1Hint": "· one tap",
-      "note2Tag": "Automatic",
-      "note2": "Joko Purnomo",
-      "note2Hint": "· Uncle"
+      "videoHint": "Type a name, then add father, mother, sister, wife"
     },
     "mahram": {
       "tag": "Mahram",
       "title": "Who is mahram, and why.",
       "text": "Click someone and all their mahram are marked on the tree. Each mark has its reason: by lineage, or by marriage.",
-      "cta": "Check mahram",
       "video": "Video: checking mahram",
-      "videoHint": "Click Rizky, then Ratna, then Hadi",
-      "note1Tag": "Mahram",
-      "note1": "Mother",
-      "note1Hint": "· by lineage",
-      "note2Tag": "Mahram",
-      "note2": "Mother-in-law",
-      "note2Hint": "· by marriage"
+      "videoHint": "Click Rizky, then Ratna, then Hadi"
     },
     "waris": {
       "tag": "Waris",
       "title": "Shares of waris, by faraid.",
       "text": "Pick who has died. Each heir’s share appears on their card, with why they inherit, or why they are blocked.",
-      "cta": "Work out waris",
       "video": "Video: working out waris",
-      "videoHint": "Pick Hadi, then enter the estate",
-      "note1Tag": "1/8",
-      "note1": "Wife",
-      "note1Hint": "· fixed share",
-      "note2Tag": "Blocked",
-      "note2": "Grandchild",
-      "note2Hint": "· by a son"
+      "videoHint": "Pick Hadi, then enter the estate"
     },
     "more": "More in Nasab",
     "other": "Other",

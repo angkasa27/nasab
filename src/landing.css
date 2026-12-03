@@ -99,12 +99,6 @@ em.waris { color: var(--waris); }
 .tag b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgb(255 255 255 / 0.18); font-size: 12px; }
 .head h2 { font-size: clamp(34px, 4vw, 56px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
 .head p { max-width: 460px; font-size: 17px; line-height: 1.55; opacity: 0.85; }
-.head .btn { height: 40px; font-size: 15px; }
-.notes { display: flex; flex-wrap: wrap; gap: 8px; }
-.note { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 700; white-space: nowrap; }
-.note em { padding: 2px 8px; border-radius: 999px; background: var(--c); color: #fff; font-size: 12px; font-style: normal; font-weight: 800; }
-.panel.waris .n2 { --c: #6b7280; } /* blocked: grey, as in the app */
-.note small { font-size: inherit; font-weight: 600; color: var(--muted); }
 /* Right: the app (a screenshot until there's a video) */
 .shot { position: relative; border-radius: 20px; overflow: hidden; background: var(--surface) center top / cover no-repeat; box-shadow: 0 10px 40px rgb(0 0 0 / 0.2); }
 .shot::after { content: ''; position: absolute; inset: 0; background: rgb(23 34 56 / 0.35); }
@@ -172,8 +166,6 @@ em.waris { color: var(--waris); }
 @media (max-width: 900px) {
   .panel { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 20px; padding: 22px; }
   .head { gap: 12px; padding: 0; }
-  .head .notes { display: none; }
-  .note { font-size: 12.5px; }
   .stack { --peek: 14px; }
   .grid { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
 }

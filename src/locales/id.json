@@ -318,43 +318,22 @@
       "tag": "Nasab",
       "title": "Mulai dari dirimu, keluarga menyusul.",
       "text": "Tekan + di sekitar kartu untuk menambah orang tua, saudara, pasangan, atau anak. Pohonnya tersusun sendiri.",
-      "cta": "Susun pohon",
       "video": "Video: menyusun pohon",
-      "videoHint": "Isi nama, lalu tambah ayah, ibu, kakak, istri",
-      "note1Tag": "+ Orang tua",
-      "note1": "Ayah dan ibu",
-      "note1Hint": "· sekali tekan",
-      "note2Tag": "Otomatis",
-      "note2": "Joko Purnomo",
-      "note2Hint": "· Paman"
+      "videoHint": "Isi nama, lalu tambah ayah, ibu, kakak, istri"
     },
     "mahram": {
       "tag": "Mahram",
       "title": "Siapa mahram, dan kenapa.",
       "text": "Klik seseorang, dan semua mahramnya ditandai di pohon. Tiap tanda ada alasannya: karena nasab, atau karena pernikahan.",
-      "cta": "Cek mahram",
       "video": "Video: mengecek mahram",
-      "videoHint": "Klik Rizky, lalu Ratna, lalu Hadi",
-      "note1Tag": "Mahram",
-      "note1": "Ibu",
-      "note1Hint": "· karena nasab",
-      "note2Tag": "Mahram",
-      "note2": "Ibu mertua",
-      "note2Hint": "· karena pernikahan"
+      "videoHint": "Klik Rizky, lalu Ratna, lalu Hadi"
     },
     "waris": {
       "tag": "Waris",
       "title": "Pembagian waris, menurut faraid.",
       "text": "Pilih siapa yang wafat. Bagian tiap ahli waris muncul di kartunya, dengan alasan kenapa dapat, atau kenapa terhalang.",
-      "cta": "Hitung waris",
       "video": "Video: menghitung waris",
-      "videoHint": "Pilih Hadi, lalu isi total harta",
-      "note1Tag": "1/8",
-      "note1": "Istri",
-      "note1Hint": "· bagian tetap",
-      "note2Tag": "Terhalang",
-      "note2": "Cucu",
-      "note2Hint": "· oleh anak laki-laki"
+      "videoHint": "Pilih Hadi, lalu isi total harta"
     },
     "more": "Yang lain di Nasab",
     "other": "Lainnya",
