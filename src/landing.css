@@ -161,33 +161,33 @@ em.waris { color: var(--waris); }
   .tree :is(.pc, .u):not(.still) { animation-name: pop; }
   /* After a short pause (4%), one generation every four steps: lines down, blood relatives, spouses,
      marriage lines and dots. Eased in: the first steps take the most scrolling, each later one less
-     (step i starts at 4 + 56 × ease(i/14) %, where ease(t) = 0.75 × (1 − (1 − t)²) + 0.25 × t: a steep
-     curve with a quarter steady pace mixed in, so the last steps don't rush). The last ends at 60%. */
-  .s0 { animation-range: contain 4% contain 10.79%; }
-  .s1 { animation-range: contain 10.79% contain 17.14%; }
-  .s2 { animation-range: contain 17.14% contain 23.07%; }
-  .s3 { animation-range: contain 23.07% contain 28.57%; }
-  .s4 { animation-range: contain 28.57% contain 33.64%; }
-  .s5 { animation-range: contain 33.64% contain 38.29%; }
-  .s6 { animation-range: contain 38.29% contain 42.5%; }
-  .s7 { animation-range: contain 42.5% contain 46.29%; }
-  .s8 { animation-range: contain 46.29% contain 49.64%; }
-  .s9 { animation-range: contain 49.64% contain 52.57%; }
-  .s10 { animation-range: contain 52.57% contain 55.07%; }
-  .s11 { animation-range: contain 55.07% contain 57.14%; }
-  .s12 { animation-range: contain 57.14% contain 58.79%; }
-  .s13 { animation-range: contain 58.79% contain 60%; }
+     (step i starts at 4 + 61 × ease(i/14) %, where ease(t) = 0.75 × (1 − (1 − t)²) + 0.25 × t: a steep
+     curve with a quarter steady pace mixed in, so the last steps don't rush). The last ends at 65%. */
+  .s0 { animation-range: contain 4% contain 11.39%; }
+  .s1 { animation-range: contain 11.39% contain 18.32%; }
+  .s2 { animation-range: contain 18.32% contain 24.77%; }
+  .s3 { animation-range: contain 24.77% contain 30.77%; }
+  .s4 { animation-range: contain 30.77% contain 36.29%; }
+  .s5 { animation-range: contain 36.29% contain 41.35%; }
+  .s6 { animation-range: contain 41.35% contain 45.94%; }
+  .s7 { animation-range: contain 45.94% contain 50.06%; }
+  .s8 { animation-range: contain 50.06% contain 53.72%; }
+  .s9 { animation-range: contain 53.72% contain 56.91%; }
+  .s10 { animation-range: contain 56.91% contain 59.63%; }
+  .s11 { animation-range: contain 59.63% contain 61.89%; }
+  .s12 { animation-range: contain 61.89% contain 63.68%; }
+  .s13 { animation-range: contain 63.68% contain 65%; }
   /* The marriage line draws from the blood relative across to the spouse (their half drawn backwards),
      then the couple dot pops onto it */
-  .tree .line-p.s3 { animation-range: contain 23.07% contain 24.45%; }
-  .tree .line-p.spouse.s3 { animation-name: draw-back; animation-range: contain 24.45% contain 25.82%; }
-  .tree .u.s3 { animation-range: contain 25.82% contain 28.57%; }
-  .tree .line-p.s7 { animation-range: contain 42.5% contain 43.45%; }
-  .tree .line-p.spouse.s7 { animation-name: draw-back; animation-range: contain 43.45% contain 44.39%; }
-  .tree .u.s7 { animation-range: contain 44.39% contain 46.29%; }
-  .tree .line-p.s11 { animation-range: contain 55.07% contain 55.59%; }
-  .tree .line-p.spouse.s11 { animation-name: draw-back; animation-range: contain 55.59% contain 56.11%; }
-  .tree .u.s11 { animation-range: contain 56.11% contain 57.14%; }
+  .tree .line-p.s3 { animation-range: contain 24.77% contain 26.27%; }
+  .tree .line-p.spouse.s3 { animation-name: draw-back; animation-range: contain 26.27% contain 27.77%; }
+  .tree .u.s3 { animation-range: contain 27.77% contain 30.77%; }
+  .tree .line-p.s7 { animation-range: contain 45.94% contain 46.97%; }
+  .tree .line-p.spouse.s7 { animation-name: draw-back; animation-range: contain 46.97% contain 48%; }
+  .tree .u.s7 { animation-range: contain 48% contain 50.06%; }
+  .tree .line-p.s11 { animation-range: contain 59.63% contain 60.2%; }
+  .tree .line-p.spouse.s11 { animation-name: draw-back; animation-range: contain 60.2% contain 60.76%; }
+  .tree .u.s11 { animation-range: contain 60.76% contain 61.89%; }
   .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
   .quote .tr span { animation: fill linear both; animation-timeline: view(); animation-range: cover 15% cover 55%; }
   .window { animation: tilt linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
