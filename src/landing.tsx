@@ -2,7 +2,7 @@ import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Trans, useTranslation } from 'react-i18next'
 import i18next from 'i18next'
-import { Mars, User, Venus } from 'lucide-react'
+import { Languages, Mars, User, Venus } from 'lucide-react'
 import { LANGUAGES, setLanguage } from './i18n'
 import { label, relationships } from './model/kinship'
 import type { Gender, TreeDoc } from './model/types'
@@ -96,7 +96,12 @@ function StartForm() {
 
 function Landing() {
   const { t } = useTranslation()
-  const switchTo = <a href={HOME[other]} onClick={() => setLanguage(other)}>{LANGUAGES[other]}</a>
+  const switchTo = (icon?: boolean) => (
+    <a className="lang" href={HOME[other]} onClick={() => setLanguage(other)}>
+      {icon && <Languages size={16} />}
+      {LANGUAGES[other]}
+    </a>
+  )
   const logo = (size: number) => (
     <a className="logo" href={HOME[lang]}>
       <img src="/logo.svg" alt="" width={size} height={size} />
@@ -112,7 +117,7 @@ function Landing() {
             <a className="hide-sm" href="#features">
               {t('landing.features')}
             </a>
-            {switchTo}
+            {switchTo(true)}
             <a className="btn dark" href={APP}>
               {t('landing.open')}
             </a>
@@ -225,7 +230,7 @@ function Landing() {
         <div className="foot wrap">
           {logo(24)}
           <span>
-            {LANGUAGES[lang]} · {switchTo}
+            {LANGUAGES[lang]} · {switchTo()}
           </span>
         </div>
       </footer>

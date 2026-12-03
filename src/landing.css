@@ -37,6 +37,7 @@ a { color: inherit; }
 .top { position: absolute; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .top nav { display: flex; align-items: center; gap: 22px; font-size: 15px; font-weight: 700; }
 .top nav a:not(.btn) { color: var(--muted); text-decoration: none; }
+.top .lang { display: inline-flex; align-items: center; gap: 6px; }
 .top .btn { height: 40px; padding: 0 16px; font-size: 15px; }
 
 /* Hero. The first screen centres the words and the great-grandparents as one group: the words are
