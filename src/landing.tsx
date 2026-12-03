@@ -232,36 +232,27 @@ function Landing() {
                     <b>0{i + 1}</b> {t(`landing.${m}.tag`)}
                   </div>
                   <h2>{t(`landing.${m}.title`)}</h2>
-                  <div>
-                    <p>{t(`landing.${m}.text`)}</p>
-                    <a className="btn white" href={APP}>
-                      {t(`landing.${m}.cta`)}
-                    </a>
-                  </div>
-                </div>
-                <div className="shot">
-                  <div className="window">
-                    <div className="bar">
-                      <i />
-                      <i />
-                      <i />
-                      <span>nasab.asaa.dev{APP}</span>
-                    </div>
-                    <div className="video" style={{ backgroundImage: `url(${SHOTS[m]})` }} />
-                    <div className="play">
-                      <i>▶</i>
-                      <div>
-                        {t(`landing.${m}.video`)}
-                        <small>{t(`landing.${m}.videoHint`)}</small>
+                  <p>{t(`landing.${m}.text`)}</p>
+                  <div className="notes">
+                    {[1, 2].map((n) => (
+                      <div key={n} className={`note n${n}`}>
+                        <em>{t(`landing.${m}.note${n}Tag`)}</em>
+                        {t(`landing.${m}.note${n}`)} <small>{t(`landing.${m}.note${n}Hint`)}</small>
                       </div>
+                    ))}
+                  </div>
+                  <a className="btn white" href={APP}>
+                    {t(`landing.${m}.cta`)}
+                  </a>
+                </div>
+                <div className="shot" style={{ backgroundImage: `url(${SHOTS[m]})` }}>
+                  <div className="play">
+                    <i>▶</i>
+                    <div>
+                      {t(`landing.${m}.video`)}
+                      <small>{t(`landing.${m}.videoHint`)}</small>
                     </div>
                   </div>
-                  {[1, 2].map((n) => (
-                    <div key={n} className={`note n${n}`}>
-                      <em>{t(`landing.${m}.note${n}Tag`)}</em>
-                      {t(`landing.${m}.note${n}`)} <small>{t(`landing.${m}.note${n}Hint`)}</small>
-                    </div>
-                  ))}
                 </div>
               </article>
             ))}

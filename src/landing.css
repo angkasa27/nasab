@@ -89,32 +89,29 @@ em.waris { color: var(--waris); }
 /* Each card stops a step (--peek) below the one before. The bottom margins even that out, so all three
    let go together. */
 .stack { --peek: 24px; display: grid; gap: 48px; padding-bottom: 72px; }
-.panel { position: sticky; top: calc(32px + var(--i) * var(--peek)); margin-bottom: calc((2 - var(--i)) * var(--peek)); height: min(760px, calc(100vh - 96px)); display: flex; flex-direction: column; border-radius: 32px; overflow: hidden; color: #fff; transform-origin: 50% 0; }
+.panel { position: sticky; top: calc(32px + var(--i) * var(--peek)); margin-bottom: calc((2 - var(--i)) * var(--peek)); height: min(760px, calc(100vh - 96px)); display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 48px; padding: 40px; border-radius: 32px; overflow: hidden; color: #fff; transform-origin: 50% 0; }
 .panel.build { --c: var(--build); background: var(--build); }
 .panel.mahram { --c: var(--mahram); background: var(--mahram); }
 .panel.waris { --c: var(--waris); background: var(--waris); }
-.head { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px 48px; align-items: end; padding: 28px 48px 32px; }
-.tag { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; opacity: 0.85; }
+/* Left: the words */
+.head { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 20px; padding-left: 8px; }
+.tag { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; opacity: 0.85; }
 .tag b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgb(255 255 255 / 0.18); font-size: 12px; }
-.head h2 { font-size: clamp(34px, 4.4vw, 60px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
-.head p { font-size: 17px; line-height: 1.55; opacity: 0.85; }
-.head .btn { margin-top: 18px; height: 40px; font-size: 15px; }
-.shot { position: relative; flex: 1; }
-.window { position: absolute; inset: 0 48px -40px; border-radius: 16px 16px 0 0; overflow: hidden; background: var(--surface); box-shadow: 0 -10px 60px rgb(0 0 0 / 0.25); transform-origin: 50% 100%; }
-.window .bar { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; background: #e9e7e1; color: var(--muted); font-size: 12.5px; font-weight: 700; }
-.window .bar i { width: 10px; height: 10px; border-radius: 50%; background: #cfccc4; }
-.window .bar span { margin-left: 10px; }
-.window .video { position: absolute; inset: 34px 0 0; background: center top / cover no-repeat; }
-.window .video::after { content: ''; position: absolute; inset: 0; background: rgb(23 34 56 / 0.35); }
-.play { position: absolute; left: 50%; top: 42%; translate: -50% -50%; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.95); color: var(--text); font-size: 15px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); }
-.play i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: #fff; font-size: 14px; font-style: normal; }
-.play small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
-.note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 700; white-space: nowrap; rotate: var(--r); box-shadow: 0 12px 30px rgb(0 0 0 / 0.22); }
-.note.n1 { left: 7%; top: 22%; --r: -4deg; }
-.note.n2 { right: 6%; top: 47%; --r: 3deg; }
+.head h2 { font-size: clamp(34px, 4vw, 56px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+.head p { max-width: 460px; font-size: 17px; line-height: 1.55; opacity: 0.85; }
+.head .btn { height: 40px; font-size: 15px; }
+.notes { display: flex; flex-wrap: wrap; gap: 8px; }
+.note { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .note em { padding: 2px 8px; border-radius: 999px; background: var(--c); color: #fff; font-size: 12px; font-style: normal; font-weight: 800; }
 .panel.waris .n2 { --c: #6b7280; } /* blocked: grey, as in the app */
 .note small { font-size: inherit; font-weight: 600; color: var(--muted); }
+/* Right: the app (a screenshot until there's a video) */
+.shot { position: relative; border-radius: 20px; overflow: hidden; background: var(--surface) center top / cover no-repeat; box-shadow: 0 10px 40px rgb(0 0 0 / 0.2); }
+.shot::after { content: ''; position: absolute; inset: 0; background: rgb(23 34 56 / 0.35); }
+.play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.95); color: var(--text); font-size: 15px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); }
+.play i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: #fff; font-size: 14px; font-style: normal; }
+.play small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+
 
 /* Everything else */
 .more { padding: 40px 0 120px; }
@@ -165,8 +162,7 @@ em.waris { color: var(--waris); }
   /* Each piece's animation-range is set on it by the timeline in landing.tsx */
   .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
   .quote .tr span { animation: fill linear both; animation-timeline: view(); animation-range: cover 15% cover 55%; }
-  .window { animation: tilt linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-  .note { animation: pop linear both; animation-timeline: view(); animation-range: entry 55% entry 95%; }
+  .shot { animation: tilt linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   .panel { animation: sink linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -174,8 +170,9 @@ em.waris { color: var(--waris); }
 }
 
 @media (max-width: 900px) {
-  .head { grid-template-columns: 1fr; padding: 22px 22px 20px; }
-  .window { inset: 0 16px -40px; }
+  .panel { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 20px; padding: 22px; }
+  .head { gap: 12px; padding: 0; }
+  .head .notes { display: none; }
   .note { font-size: 12.5px; }
   .stack { --peek: 14px; }
   .grid { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
