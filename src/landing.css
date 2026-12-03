@@ -84,9 +84,8 @@ em.waris { color: var(--waris); }
 /* Modes: stacked cards */
 .modes, .more { position: relative; z-index: 2; background: var(--bg); }
 /* Each card stops a step (--peek) below the one before. The bottom margins even that out, so all three
-   let go together, after a pause (.stack::after) with the whole stack in view. */
+   let go together. */
 .stack { --peek: 24px; display: grid; gap: 48px; padding-bottom: 72px; }
-.stack::after { content: ''; height: 40vh; } /* the pause: sticky cards stop at the content edge, so padding wouldn't hold them */
 .panel { position: sticky; top: calc(32px + var(--i) * var(--peek)); margin-bottom: calc((2 - var(--i)) * var(--peek)); height: min(760px, calc(100vh - 96px)); display: flex; flex-direction: column; border-radius: 32px; overflow: hidden; color: #fff; transform-origin: 50% 0; }
 .panel.build { --c: var(--build); background: var(--build); }
 .panel.mahram { --c: var(--mahram); background: var(--mahram); }
