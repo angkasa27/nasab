@@ -107,6 +107,36 @@ em.waris { color: var(--waris); }
    it; its column narrows on a short screen so the card still fits while it's stuck. */
 .shot { position: relative; aspect-ratio: 1; align-self: center; border-radius: 20px; overflow: hidden; background: var(--surface) center top / cover no-repeat; }
 .shot::after { content: ''; position: absolute; inset: 0; background: rgb(23 34 56 / 0.35); }
+/* The Susun card's scene (landing-susun.tsx) in place of a screenshot: a 560 frame scaled to the square
+   (--s). A camera (.cam) moves over the family, which never moves; the dots are on the camera, so they pan
+   and zoom too. The camera is only as big as what it ever shows, so the layer it moves stays small. */
+.shot.live { background: var(--bg); }
+.shot.live::after { content: none; }
+.scene { position: absolute; inset: 0 auto auto 0; width: 560px; height: 560px; transform-origin: 0 0; scale: var(--s, 1); overflow: hidden; color: var(--text); }
+.scene .cam { position: absolute; left: -150px; top: -220px; width: 860px; height: 950px; transform-origin: 150px 220px; will-change: transform; background: var(--bg) radial-gradient(var(--dots) 1.5px, transparent 1.5px) 6px 4px / 24px 24px; }
+.scene .world { position: absolute; left: 150px; top: 220px; width: 560px; height: 560px; }
+.scene .world > svg { position: absolute; inset: 0; overflow: visible; }
+.scene .others { position: absolute; inset: 0; }
+.scene .world > svg path { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.scene .card { position: absolute; width: 180px; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(23 34 56 / 0.06), 0 2px 6px rgb(23 34 56 / 0.06); opacity: 0; }
+.scene .card.me { opacity: 1; }
+.scene .av { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 800; background: var(--male-soft); color: var(--male); }
+.scene .female .av { background: var(--female-soft); color: var(--female); }
+.scene .card > span:last-child { min-width: 0; overflow: hidden; }
+.scene .card b { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.scene .card small { display: block; font-size: 11px; color: #5b5b58; white-space: nowrap; }
+/* Gone, as in the app: a grey card, a faded avatar */
+.scene .card.deceased { background: #f0f0ee; }
+.scene .card.deceased .av { filter: grayscale(0.85); opacity: 0.75; }
+/* Selected, as in the app: a ring 2px off Rizky's card, and the buttons around it */
+.scene .ring { position: absolute; left: 185px; top: 295px; width: 190px; height: 66px; border: 3px solid var(--build); border-radius: 14px; opacity: 0; }
+.scene .add { position: absolute; height: 28px; display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 14px; background: var(--build); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 2px rgb(23 34 56 / 0.06), 0 2px 6px rgb(23 34 56 / 0.06); opacity: 0; }
+.scene .add.pill { padding: 0 11px 0 7px; }
+.scene .b-parent { left: 280px; top: 262px; translate: -50% 0; }
+.scene .b-child { left: 280px; top: 370px; translate: -50% 0; }
+.scene .b-sibling { left: 138px; top: 314px; }
+.scene .b-spouse { left: 379px; top: 314px; }
+.scene .tap { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid var(--build); opacity: 0; }
 .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.95); color: var(--text); font-size: 15px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); }
 .play i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: #fff; font-size: 14px; font-style: normal; }
 .play small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }

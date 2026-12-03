@@ -7,6 +7,7 @@ import { LANGUAGES, setLanguage } from './i18n'
 import { label, relationships } from './model/kinship'
 import type { Gender, TreeDoc } from './model/types'
 import hero from './landing-tree.json'
+import { SusunScene } from './landing-susun'
 import './landing.css'
 
 // The landing page speaks its URL's language (/ Indonesian, /en/ English), whatever was saved before.
@@ -21,7 +22,7 @@ const HADITH_AR = 'تَعَلَّمُوا مِنْ أَنْسَابِكُمْ م
 const MODES = ['build', 'mahram', 'waris'] as const
 // The app's mode switch icons
 const ICONS = { build: Network, mahram: HeartHandshake, waris: Scale }
-const SHOTS = { build: '/landing/build.webp', mahram: '/landing/mahram.webp', waris: '/landing/waris.webp' }
+const SHOTS = { mahram: '/landing/mahram.webp', waris: '/landing/waris.webp' }
 const MORE = [
   { mode: 'build', items: ['b1', 'b2', 'b3'] },
   { mode: 'mahram', items: ['m1', 'm2', 'm3'] },
@@ -223,8 +224,8 @@ function Landing() {
           </div>
         </section>
 
-        {/* Stacked cards: a header, then the app in a window that tips up as it comes in. The window
-            shows a screenshot until there's a video. */}
+        {/* Stacked cards: a header, then the app in a window that tips up as it comes in. Susun plays its
+            scene; the others show a screenshot until there's a video. */}
         <section className="modes" id="features">
           <div className="wrap stack">
             {MODES.map((m, i) => (
@@ -237,15 +238,21 @@ function Landing() {
                   <h2>{t(`landing.${m}.title`)}</h2>
                   <p>{t(`landing.${m}.text`)}</p>
                 </div>
-                <div className="shot" style={{ backgroundImage: `url(${SHOTS[m]})` }}>
-                  <div className="play">
-                    <i>▶</i>
-                    <div>
-                      {t(`landing.${m}.video`)}
-                      <small>{t(`landing.${m}.videoHint`)}</small>
+                {m === 'build' ? (
+                  <div className="shot live">
+                    <SusunScene />
+                  </div>
+                ) : (
+                  <div className="shot" style={{ backgroundImage: `url(${SHOTS[m]})` }}>
+                    <div className="play">
+                      <i>▶</i>
+                      <div>
+                        {t(`landing.${m}.video`)}
+                        <small>{t(`landing.${m}.videoHint`)}</small>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
               </article>
             ))}
           </div>
