@@ -161,32 +161,32 @@ em.waris { color: var(--waris); }
   .tree :is(.pc, .u):not(.still) { animation-name: pop; }
   /* After a short pause (4%), one generation every four steps: lines down, blood relatives, spouses,
      marriage lines and dots. Eased in: the first steps take the most scrolling, each later one less
-     (step i starts at 4 + 56 × (1 − (1 − i/14)^1.35) %). The last ends at 60%. */
-  .s0 { animation-range: contain 4% contain 9.33%; }
-  .s1 { animation-range: contain 9.33% contain 14.52%; }
-  .s2 { animation-range: contain 14.52% contain 19.56%; }
-  .s3 { animation-range: contain 19.56% contain 24.44%; }
-  .s4 { animation-range: contain 24.44% contain 29.16%; }
-  .s5 { animation-range: contain 29.16% contain 33.69%; }
-  .s6 { animation-range: contain 33.69% contain 38.03%; }
-  .s7 { animation-range: contain 38.03% contain 42.16%; }
-  .s8 { animation-range: contain 42.16% contain 46.05%; }
-  .s9 { animation-range: contain 46.05% contain 49.68%; }
-  .s10 { animation-range: contain 49.68% contain 53%; }
-  .s11 { animation-range: contain 53% contain 55.95%; }
-  .s12 { animation-range: contain 55.95% contain 58.41%; }
-  .s13 { animation-range: contain 58.41% contain 60%; }
+     (step i starts at 4 + 56 × (1 − (1 − i/14)^2) %). The last ends at 60%. */
+  .s0 { animation-range: contain 4% contain 11.71%; }
+  .s1 { animation-range: contain 11.71% contain 18.86%; }
+  .s2 { animation-range: contain 18.86% contain 25.43%; }
+  .s3 { animation-range: contain 25.43% contain 31.43%; }
+  .s4 { animation-range: contain 31.43% contain 36.86%; }
+  .s5 { animation-range: contain 36.86% contain 41.71%; }
+  .s6 { animation-range: contain 41.71% contain 46%; }
+  .s7 { animation-range: contain 46% contain 49.71%; }
+  .s8 { animation-range: contain 49.71% contain 52.86%; }
+  .s9 { animation-range: contain 52.86% contain 55.43%; }
+  .s10 { animation-range: contain 55.43% contain 57.43%; }
+  .s11 { animation-range: contain 57.43% contain 58.86%; }
+  .s12 { animation-range: contain 58.86% contain 59.71%; }
+  .s13 { animation-range: contain 59.71% contain 60%; }
   /* The marriage line draws from the blood relative across to the spouse (their half drawn backwards),
      then the couple dot pops onto it */
-  .tree .line-p.s3 { animation-range: contain 19.56% contain 20.78%; }
-  .tree .line-p.spouse.s3 { animation-name: draw-back; animation-range: contain 20.78% contain 22%; }
-  .tree .u.s3 { animation-range: contain 22% contain 24.44%; }
-  .tree .line-p.s7 { animation-range: contain 38.03% contain 39.06%; }
-  .tree .line-p.spouse.s7 { animation-name: draw-back; animation-range: contain 39.06% contain 40.09%; }
-  .tree .u.s7 { animation-range: contain 40.09% contain 42.16%; }
-  .tree .line-p.s11 { animation-range: contain 53% contain 53.74%; }
-  .tree .line-p.spouse.s11 { animation-name: draw-back; animation-range: contain 53.74% contain 54.48%; }
-  .tree .u.s11 { animation-range: contain 54.48% contain 55.95%; }
+  .tree .line-p.s3 { animation-range: contain 25.43% contain 26.93%; }
+  .tree .line-p.spouse.s3 { animation-name: draw-back; animation-range: contain 26.93% contain 28.43%; }
+  .tree .u.s3 { animation-range: contain 28.43% contain 31.43%; }
+  .tree .line-p.s7 { animation-range: contain 46% contain 46.93%; }
+  .tree .line-p.spouse.s7 { animation-name: draw-back; animation-range: contain 46.93% contain 47.86%; }
+  .tree .u.s7 { animation-range: contain 47.86% contain 49.71%; }
+  .tree .line-p.s11 { animation-range: contain 57.43% contain 57.79%; }
+  .tree .line-p.spouse.s11 { animation-name: draw-back; animation-range: contain 57.79% contain 58.14%; }
+  .tree .u.s11 { animation-range: contain 58.14% contain 58.86%; }
   .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
   .quote .tr span { animation: fill linear both; animation-timeline: view(); animation-range: cover 15% cover 55%; }
   .window { animation: tilt linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
