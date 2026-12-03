@@ -1,8 +1,8 @@
-import { StrictMode, useState } from 'react'
+import { StrictMode, createElement, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Trans, useTranslation } from 'react-i18next'
 import i18next from 'i18next'
-import { Languages, Mars, User, Venus } from 'lucide-react'
+import { HeartHandshake, Languages, Mars, Network, Scale, User, Venus } from 'lucide-react'
 import { LANGUAGES, setLanguage } from './i18n'
 import { label, relationships } from './model/kinship'
 import type { Gender, TreeDoc } from './model/types'
@@ -19,6 +19,8 @@ const HOME = { en: '/en/', id: '/' }
 
 const HADITH_AR = 'تَعَلَّمُوا مِنْ أَنْسَابِكُمْ مَا تَصِلُونَ بِهِ أَرْحَامَكُمْ، فَإِنَّ صِلَةَ الرَّحِمِ مَحَبَّةٌ فِي الأَهْلِ، مَثْرَاةٌ فِي الْمَالِ، مَنْسَأَةٌ فِي الأَثَرِ'
 const MODES = ['build', 'mahram', 'waris'] as const
+// The app's mode switch icons
+const ICONS = { build: Network, mahram: HeartHandshake, waris: Scale }
 const SHOTS = { build: '/landing/build.webp', mahram: '/landing/mahram.webp', waris: '/landing/waris.webp' }
 const MORE = [
   { mode: 'build', items: ['b1', 'b2', 'b3'] },
@@ -229,7 +231,7 @@ function Landing() {
               <article key={m} className={`panel ${m}`} style={{ '--i': i } as React.CSSProperties}>
                 <div className="head">
                   <div className="tag">
-                    <b>0{i + 1}</b> {t(`landing.${m}.tag`)}
+                    <b>{createElement(ICONS[m], { size: 15 })}</b> {t(`landing.${m}.tag`)}
                   </div>
                   <h2>{t(`landing.${m}.title`)}</h2>
                   <p>{t(`landing.${m}.text`)}</p>
