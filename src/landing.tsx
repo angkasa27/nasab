@@ -42,7 +42,7 @@ function Tree() {
     <div className="tree" aria-hidden="true" style={{ '--centre': `${hero.centre}px` } as React.CSSProperties}>
       <svg width="2400" height="900">
         {hero.edges.map((e, i) => (
-          <path key={i} className={`${e.partner ? 'line-p' : 'line-c'} ${step(e.step)}`} pathLength={e.step === null ? undefined : 1} d={e.d} />
+          <path key={i} className={`${e.partner ? 'line-p' : 'line-c'} ${'spouse' in e ? 'spouse' : ''} ${step(e.step)}`} pathLength={e.step === null ? undefined : 1} d={e.d} />
         ))}
       </svg>
       {hero.dots.map((u, i) => (
