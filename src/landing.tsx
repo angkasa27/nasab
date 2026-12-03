@@ -268,7 +268,7 @@ function Landing() {
       {/* Fixed behind the page, which lifts off it at the end */}
       <footer className="end">
         <StartForm />
-        <div className="foot wrap">
+        <div className="foot">
           {logo(24)}
           <span>
             {LANGUAGES[lang]} · {switchTo()}
