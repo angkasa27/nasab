@@ -287,37 +287,34 @@ export function SusunScene() {
       still(scene)
       return () => fit.disconnect()
     }
-    // Plays from the start when at least half of it is in view. When the next card slides over it, it
-    // freezes where it is; when it leaves the screen, it goes back to the start for the next visit.
+    // Plays from the start as soon as the frame comes on screen. Stops (back to the start, for the next
+    // visit) once the next card fully covers it, or once it's off screen (the last card, or scrolling up).
+    const next = scene.closest('.panel')?.nextElementSibling
     let seen = false
-    let covered = false
     let running = false
     let timer = 0
     const update = () => {
+      const covered = !!next && next.getBoundingClientRect().top <= scene.getBoundingClientRect().top
       const on = seen && !covered
       if (on === running) return
       running = on
       clearInterval(timer)
-      if (on) {
+      reset(scene)
+      if (!on) return
+      play(scene)
+      timer = window.setInterval(() => {
         reset(scene)
         play(scene)
-        timer = window.setInterval(() => {
-          reset(scene)
-          play(scene)
-        }, LOOP * 1000)
-      } else if (covered) scene.getAnimations({ subtree: true }).forEach((a) => a.pause())
-      else reset(scene)
+      }, LOOP * 1000)
     }
     reset(scene)
-    const inView = new IntersectionObserver(([e]) => ((seen = e.isIntersecting), update()), { threshold: 0.5 })
+    const inView = new IntersectionObserver(([e]) => ((seen = e.isIntersecting), update()))
     inView.observe(scene)
-    const next = scene.closest('.panel')?.nextElementSibling
-    const over = new IntersectionObserver(([e]) => ((covered = e.isIntersecting), update()), { threshold: 0.5 })
-    if (next) over.observe(next)
+    addEventListener('scroll', update, { passive: true })
     return () => {
       fit.disconnect()
       inView.disconnect()
-      over.disconnect()
+      removeEventListener('scroll', update)
       clearInterval(timer)
       reset(scene)
     }
