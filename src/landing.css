@@ -94,7 +94,11 @@ em.waris { color: var(--waris); }
 .panel.mahram { --c: var(--mahram); background: var(--mahram); }
 .panel.waris { --c: var(--waris); background: var(--waris); }
 /* Left: the words */
-.head { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; padding-left: 16px; }
+.head { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 16px 0 16px 16px; }
+/* The tag sits at the top; the title and text stay centred in the card (the ::after balances the tag) */
+.head h2 { margin-top: auto; }
+.head p { margin-bottom: auto; }
+.head::after { content: ''; height: 32px; }
 .tag { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; opacity: 0.9; }
 .tag b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: rgb(255 255 255 / 0.18); }
 .tag b svg { width: 18px; height: 18px; }
@@ -170,6 +174,7 @@ em.waris { color: var(--waris); }
      card's own rows so the app can go above them. */
   .panel { grid-template-columns: 1fr; gap: 14px; padding: 10px 10px 24px; border-radius: 24px; }
   .head { display: contents; }
+  .head::after { display: none; }
   .shot { order: -1; margin-bottom: 4px; border-radius: 16px; }
   .tag, .head h2, .head p { padding-inline: 12px; }
   .head h2 { font-size: clamp(32px, 7vw, 52px); }
