@@ -154,6 +154,50 @@ em.waris { color: var(--waris); }
 /* The app's tooltip: the relationship, and why */
 .scene .tip { position: absolute; padding: 6px 10px; border-radius: 8px; background: var(--text); color: var(--surface); font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; box-shadow: 0 8px 24px rgb(23 34 56 / 0.18); translate: -50% -100%; opacity: 0; }
 .scene .tip::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: var(--text); rotate: 45deg; border-radius: 2px; }
+/* The Waris scene's panel: the app's (WarisPanel.tsx and styles.css), drawn at its size and scaled 1.3 to
+   fill the frame; it slides in from off the right */
+.scene .sheet { --accent: var(--waris); --accent-soft: #f3ead2; --sunken: #f0f0ee; position: absolute; left: 0; top: 0; width: 431px; height: 431px; scale: 1.3; transform-origin: 0 0; translate: 600px 0; overflow: hidden; background: var(--surface); box-shadow: -12px 0 40px rgb(23 34 56 / 0.18); }
+.scene .sbody { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+.scene .sbody section { display: grid; gap: 12px; margin: 0 -16px; padding: 16px 16px 0; border-top: 1px solid var(--line); }
+.scene .sheet svg { flex: none; width: 16px; height: 16px; }
+.scene .phead { display: flex; align-items: center; gap: 12px; }
+.scene .hicon { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.scene .hicon svg { width: 22px; height: 22px; }
+.scene .who { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 14px; color: var(--muted); }
+.scene .who b { font-size: 20px; font-weight: 800; line-height: 1.2; color: var(--text); }
+.scene .x { width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); }
+.scene .x svg { width: 18px; height: 18px; }
+.scene .seg { display: flex; gap: 2px; padding: 3px; border-radius: 14px; background: var(--sunken); border: 1px solid var(--line); }
+.scene .seg span { flex: 1; height: 34px; display: grid; place-items: center; border-radius: 11px; font-size: 14px; font-weight: 700; }
+.scene .seg .on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 2px rgb(23 34 56 / 0.08); }
+.scene .field { display: grid; gap: 6px; }
+.scene .flabel { font-size: 13px; font-weight: 600; color: var(--muted); }
+.scene .inp { height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.scene .val { flex: 1; display: grid; color: var(--text); }
+.scene .val > span { grid-area: 1 / 1; display: flex; align-items: center; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; }
+.scene .val > .idle { opacity: 1; }
+.scene .val .ph { font-style: normal; color: rgb(23 34 56 / 0.4); }
+.scene .caret { width: 1.5px; height: 18px; margin: 0 1px; background: var(--text); animation: blink 1s steps(1) infinite; }
+.scene .sheet .meta { font-size: 13px; color: var(--muted); }
+.scene .sheet h3 { font-size: 15px; font-weight: 800; }
+.scene .grow, .scene .ledger, .scene .amount { height: 0; overflow: hidden; }
+.scene .grow > div { display: grid; gap: 12px; padding-top: 12px; }
+.scene .ledger { margin: 0 -16px; }
+.scene .ledger section { margin: 0; }
+.scene .ledger dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; font-size: 14px; }
+.scene .ledger dt { color: var(--muted); }
+.scene .ledger dd { padding-left: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.scene .ledger .total-row { padding-top: 6px; border-top: 1px solid var(--line); color: var(--text); font-weight: 700; }
+.scene .rows { display: grid; gap: 8px; padding: 0; list-style: none; }
+.scene .rows li { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.scene .rows.quiet li { background: var(--sunken); border-color: transparent; }
+.scene .row-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.scene .share { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.scene .amount { display: grid; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.scene .amount span { grid-area: 1 / 1; }
+.scene .amount .a2 { opacity: 0; }
+.scene .steps { font-size: 14px; font-weight: 700; }
+.scene .steps::before { content: '▸ '; color: var(--muted); }
 
 
 /* Everything else: a tile for each feature, its picture on the editor's canvas (landing-more.tsx) */
