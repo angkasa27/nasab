@@ -228,16 +228,16 @@ em.waris { color: var(--waris); }
 .q .caret { width: 2px; height: 18px; margin-left: 1px; background: var(--text); animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .mini.m3 { outline: 2px solid transparent; outline-offset: 3px; }
-/* Cards: the colourful family under, the plain one over it up to a line 15deg off upright, through the
-   middle (the line is 54px either side of x 230 at 203px above and below the middle; tan 15 = 0.268) */
+/* Cards: the colourful family under, the plain one over it up to the line at --cut (the middle when still) */
+@property --cut { syntax: '<length>'; inherits: true; initial-value: 230px; }
 .layer { inset: 0; }
 .layer > * { position: absolute; }
-.layer.plain { clip-path: polygon(-200px -100px, 284px -100px, 176px 306px, -200px 306px); }
+.layer.plain { clip-path: polygon(-1000px -100px, var(--cut) -100px, var(--cut) 306px, -1000px 306px); }
 .mini.tint { --card: #62a9d8; background: var(--card); border-color: color-mix(in srgb, var(--card) 80%, #000); }
 .mini.tint.female { --card: #e9765f; }
 .mini.tint .av { background: var(--surface); color: var(--text); }
 .mini.tint small { color: var(--text); }
-.wipe { left: 230px; top: -197px; width: 3px; height: 600px; margin-left: -1.5px; border-radius: 2px; background: var(--text); rotate: 15deg; }
+.wipe { left: var(--cut); top: -197px; width: 3px; height: 600px; margin-left: -1.5px; border-radius: 2px; background: var(--text); }
 /* Folding: the couple's toggle; their children fold into it and it shows how many */
 .toggle { width: 22px; height: 22px; margin: -11px 0 0 -11px; display: grid; place-items: center; border-radius: 11px; background: var(--text); color: #fff; z-index: 1; }
 .toggle i { grid-area: 1 / 1; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; }

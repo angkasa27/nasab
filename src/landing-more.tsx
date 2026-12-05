@@ -90,6 +90,22 @@ const LOOPS: Record<string, [number, (at: At, $: (sel: string) => HTMLElement, $
       for (const k of kids) pop(k, at, 4.56)
     },
   ],
+  // An upright line goes from 10% of the canvas across to 90% and back, a rest at each end, its speed
+  // one even bump (still, fastest at the middle, still). Left of it the cards are plain.
+  cards: [
+    4.4,
+    (at, $) => {
+      const st = $('.layer').parentElement!
+      const pic = st.parentElement!
+      // The stage is centred in the canvas and scaled by --k, so a point of the canvas is at this x
+      const k = +getComputedStyle(st).getPropertyValue('--k') || 1
+      const [lo, hi] = [0.1, 0.9].map((f) => `${230 + ((f - 0.5) * pic.clientWidth) / k}px`)
+      const bump = 'cubic-bezier(.65, 0, .35, 1)'
+      at(st, [{ '--cut': lo }, { '--cut': lo }], 0, 0.01)
+      at(st, [{ '--cut': lo }, { '--cut': hi }], 0.8, 1.4, bump)
+      at(st, [{ '--cut': hi }, { '--cut': lo }], 3.0, 1.4, bump)
+    },
+  ],
   // Undo twice: Alif goes, then Ratna. Redo twice: Ratna is back, then Alif, each line drawing before
   // its card pops in. Each button greys out when there's nothing left to undo or redo.
   undo: [
@@ -299,8 +315,8 @@ export function More() {
           )}
           {tile(
             'cards',
-            // The family in colour, and over it in plain up to a slanted line
-            <Pic w={460} h={206}>
+            // The family in colour, and over it in plain up to the line
+            <Pic anim="cards" w={460} h={206}>
               {['', 'plain'].map((look) => (
                 <div key={look} className={`layer ${look}`}>
                   <svg className="lines" width="460" height="230">
