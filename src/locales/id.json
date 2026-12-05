@@ -177,7 +177,7 @@
   },
   "start": {
     "lead": "Mulai dari dirimu",
-    "yourName": "Nama kamu",
+    "yourName": "Namamu",
     "gender": "Jenis kelamin",
     "male": "Laki-laki",
     "female": "Perempuan",
@@ -310,51 +310,51 @@
     "features": "Fitur",
     "open": "Buka Nasab",
     "title": "Kenali nasabmu,<0></0>pahami <1>mahram</1> dan <2>waris</2>",
-    "lead": "Bikin pohon keluargamu, cek siapa saja mahram, dan hitung pembagian waris menurut faraid, lengkap dengan alasannya.",
+    "lead": "Susun pohon keluargamu, lihat siapa saja mahrammu, dan hitung pembagian waris sesuai faraid, lengkap dengan alasannya.",
     "hadith": "“Pelajarilah nasab kalian agar kalian dapat menjaga hubungan silaturahmi. Karena sesungguhnya menjaga hubungan silaturahmi itu menciptakan kasih sayang di antara kerabat, menambah kekayaan, dan memperpanjang umur.”",
     "hadithSource": "HR. At-Tirmidzi no. 1979 dan Ahmad no. 8855, dari Abu Hurairah.",
     "hadithGrade": "Silsilah Al-Ahadits Ash-Shahihah no. 276, Syaikh Al-Albani.",
     "build": {
-      "title": "Mulai dari dirimu, keluarga menyusul.",
-      "text": "Tekan + di sekitar kartu untuk menambah orang tua, saudara, pasangan, atau anak. Pohonnya tersusun sendiri."
+      "title": "Mulai dari dirimu, lalu keluargamu.",
+      "text": "Tekan + di sekitar kartu untuk menambahkan orang tua, saudara, pasangan, atau anak. Pohonnya tersusun dengan sendirinya."
     },
     "mahram": {
-      "title": "Siapa mahram, dan kenapa.",
-      "text": "Klik seseorang, dan semua mahramnya ditandai di pohon. Tiap tanda ada alasannya: karena nasab, atau karena pernikahan."
+      "title": "Siapa mahrammu, dan apa alasannya.",
+      "text": "Tekan seseorang, dan semua mahramnya langsung ditandai di pohon, masing-masing dengan alasannya: karena nasab atau karena pernikahan."
     },
     "waris": {
-      "title": "Pembagian waris, menurut faraid.",
-      "text": "Pilih siapa yang wafat. Bagian tiap ahli waris muncul di kartunya, dengan alasan kenapa dapat, atau kenapa terhalang."
+      "title": "Pembagian waris sesuai faraid.",
+      "text": "Pilih orang yang wafat. Bagian setiap ahli waris langsung tampil di kartunya, dengan alasannya, termasuk siapa yang terhalang dan oleh siapa."
     },
-    "more": "Yang lain di Nasab",
-    "moreLead": "Yang membuat pohonmu nyaman dibuat, disimpan, dan dibagikan.",
+    "more": "Fitur lain di Nasab",
+    "moreLead": "Supaya pohon keluargamu mudah dibuat, disimpan, dan dibagikan.",
     "tiles": {
       "lang": {
         "title": "Dua bahasa",
-        "text": "Indonesia dan Inggris, sampai ke sebutan keluarganya. Ganti kapan saja."
+        "text": "Bahasa Indonesia dan Inggris, sampai ke sebutan kekerabatannya. Bisa diganti kapan saja."
       },
       "save": {
-        "title": "Simpan dalam banyak format",
-        "text": "Gambar untuk dibagikan, PDF untuk dicetak, SVG untuk browser. Atur sendiri apa yang tampil di kartu.",
+        "title": "Simpan dalam berbagai format",
+        "text": "Gambar untuk dibagikan, PDF untuk dicetak, SVG untuk dibuka di browser. Kamu juga bisa memilih apa saja yang tampil di kartu.",
         "hires": "Resolusi tinggi",
         "transparent": "Latar transparan",
         "cards": "Pilih isi kartu"
       },
       "local": {
         "title": "Tersimpan di perangkatmu",
-        "text": "Tanpa akun, tanpa server. Ekspor ke file untuk cadangan, impor di perangkat lain."
+        "text": "Tanpa akun, dan datamu tidak dikirim ke mana pun. Ekspor ke file sebagai cadangan, lalu impor di perangkat lain."
       },
       "search": {
         "title": "Cari siapa saja",
-        "text": "Ketik sebagian nama, langsung ke kartunya."
+        "text": "Ketik sebagian nama untuk langsung menuju kartunya."
       },
       "cards": {
         "title": "Kartu berwarna atau polos",
-        "text": "Sesuai selera, di layar maupun di gambar."
+        "text": "Pilih sesuai selera, di layar maupun saat disimpan sebagai gambar."
       },
       "fold": {
         "title": "Lipat cabang",
-        "text": "Pohon besar tetap rapi: sembunyikan keturunan yang sedang tidak dilihat."
+        "text": "Sembunyikan keturunan yang tidak sedang dilihat, supaya pohon besar tetap rapi."
       },
       "undo": {
         "title": "Urungkan dan ulangi",

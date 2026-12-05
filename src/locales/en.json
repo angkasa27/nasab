@@ -315,34 +315,34 @@
     "hadithSource": "At-Tirmidhi no. 1979 and Ahmad no. 8855, from Abu Hurairah.",
     "hadithGrade": "Silsilah Al-Ahadith As-Sahihah no. 276, Shaykh Al-Albani.",
     "build": {
-      "title": "Start with yourself, the family follows.",
+      "title": "Start with yourself, then your family.",
       "text": "Tap + around a card to add parents, siblings, a spouse or children. The tree arranges itself."
     },
     "mahram": {
-      "title": "Who is mahram, and why.",
-      "text": "Click someone and all their mahram are marked on the tree. Each mark has its reason: by lineage, or by marriage."
+      "title": "Who your mahram are, and why.",
+      "text": "Tap someone and all their mahram are marked on the tree right away, each with its reason: by lineage or by marriage."
     },
     "waris": {
       "title": "Shares of waris, by faraid.",
-      "text": "Pick who has died. Each heir’s share appears on their card, with why they inherit, or why they are blocked."
+      "text": "Pick who has died. Each heir’s share shows right on their card, with the reason, including who is blocked and by whom."
     },
     "more": "More in Nasab",
-    "moreLead": "What makes your tree easy to build, keep and share.",
+    "moreLead": "So your family tree is easy to build, keep and share.",
     "tiles": {
       "lang": {
         "title": "Two languages",
-        "text": "Indonesian and English, down to the family terms. Switch any time."
+        "text": "Indonesian and English, down to the kinship terms. Switch any time."
       },
       "save": {
         "title": "Save in many formats",
-        "text": "Images to share, PDF to print, SVG for the browser. Choose what shows on the cards.",
+        "text": "Images to share, PDF to print, SVG to open in a browser. You can also choose what shows on the cards.",
         "hires": "High resolution",
         "transparent": "Transparent background",
         "cards": "Choose what’s on the cards"
       },
       "local": {
         "title": "Kept on your device",
-        "text": "No account, no server. Export to a file as a backup, import it on another device."
+        "text": "No account, and your data isn’t sent anywhere. Export to a file as a backup, then import it on another device."
       },
       "search": {
         "title": "Find anyone",
@@ -350,11 +350,11 @@
       },
       "cards": {
         "title": "Colourful or plain cards",
-        "text": "As you like it, on screen and in pictures."
+        "text": "Pick what you like, on screen and when saved as a picture."
       },
       "fold": {
         "title": "Fold branches",
-        "text": "Big trees stay tidy: hide the descendants you’re not looking at."
+        "text": "Hide the descendants you’re not looking at, so big trees stay tidy."
       },
       "undo": {
         "title": "Undo and redo",
