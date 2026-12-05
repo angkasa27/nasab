@@ -327,55 +327,38 @@
       "text": "Pick who has died. Each heir’s share appears on their card, with why they inherit, or why they are blocked."
     },
     "more": "More in Nasab",
-    "other": "Other",
-    "items": {
-      "b1": {
-        "title": "Automatic labels",
-        "text": "Grandfather, uncle, cousin, in-law, from anyone’s point of view."
-      },
-      "b2": {
-        "title": "Twins and birth order",
-        "text": "Older and younger siblings in order."
-      },
-      "b3": {
-        "title": "Undo and redo",
-        "text": "Added the wrong person? Just undo."
-      },
-      "m1": {
-        "title": "By lineage",
-        "text": "Parents, siblings, nephews and nieces, and so on."
-      },
-      "m2": {
-        "title": "By marriage",
-        "text": "In-laws, and step-children and step-parents."
-      },
-      "m3": {
-        "title": "A reason on every card",
-        "text": "Not just yes or no."
-      },
-      "w1": {
-        "title": "Shafi'i or KHI",
-        "text": "Choose in the Waris panel."
-      },
-      "w2": {
-        "title": "Amounts",
-        "text": "Enter the estate, see what each person gets."
-      },
-      "w3": {
-        "title": "Blocked heirs and dhawil arham",
-        "text": "With the reasons."
-      },
-      "o1": {
-        "title": "Save as an image",
-        "text": "PNG, JPG, PDF or SVG."
-      },
-      "o2": {
-        "title": "Colourful or white cards",
-        "text": "Whichever you like."
-      },
-      "o3": {
+    "moreLead": "What makes your tree easy to build, keep and share.",
+    "tiles": {
+      "lang": {
         "title": "Two languages",
-        "text": "English and Indonesian."
+        "text": "Indonesian and English, down to the family terms. Switch any time."
+      },
+      "save": {
+        "title": "Save in many formats",
+        "text": "Images to share, PDF to print, SVG for the browser. Choose what shows on the cards.",
+        "hires": "High resolution",
+        "transparent": "Transparent background",
+        "cards": "Choose what’s on the cards"
+      },
+      "local": {
+        "title": "Kept on your device",
+        "text": "No account, no server. Export to a file as a backup, import it on another device."
+      },
+      "search": {
+        "title": "Find anyone",
+        "text": "Type part of a name and go straight to their card."
+      },
+      "cards": {
+        "title": "Colourful or plain cards",
+        "text": "As you like it, on screen and in pictures."
+      },
+      "fold": {
+        "title": "Fold branches",
+        "text": "Big trees stay tidy: hide the descendants you’re not looking at."
+      },
+      "undo": {
+        "title": "Undo and redo",
+        "text": "Made a mistake? Undo one step at a time, and redo if you need to."
       }
     }
   },

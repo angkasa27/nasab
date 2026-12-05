@@ -10,6 +10,7 @@ import hero from './landing-tree.json'
 import { SusunScene } from './landing-susun'
 import { MahramScene } from './landing-mahram'
 import { WarisScene } from './landing-waris'
+import { More } from './landing-more'
 import './landing.css'
 
 // The landing page speaks its URL's language (/ Indonesian, /en/ English), whatever was saved before.
@@ -25,12 +26,6 @@ const MODES = ['build', 'mahram', 'waris'] as const
 // The app's mode switch icons
 const ICONS = { build: Network, mahram: HeartHandshake, waris: Scale }
 const SCENES = { build: SusunScene, mahram: MahramScene, waris: WarisScene } as const
-const MORE = [
-  { mode: 'build', items: ['b1', 'b2', 'b3'] },
-  { mode: 'mahram', items: ['m1', 'm2', 'm3'] },
-  { mode: 'waris', items: ['w1', 'w2', 'w3'] },
-  { mode: 'other', items: ['o1', 'o2', 'o3'] },
-] as const
 
 const doc = hero.doc as unknown as TreeDoc
 const isChild = new Set(Object.values(doc.unions).flatMap((u) => u.children))
@@ -245,24 +240,7 @@ function Landing() {
           </div>
         </section>
 
-        <section className="more">
-          <div className="wrap">
-            <h2 className="reveal">{t('landing.more')}</h2>
-            <div className="grid reveal">
-              {MORE.map((g) => (
-                <div key={g.mode}>
-                  <h3 className={g.mode}>{g.mode === 'other' ? t('landing.other') : t(`app.mode_${g.mode}`)}</h3>
-                  {g.items.map((k) => (
-                    <p key={k}>
-                      <b>{t(`landing.items.${k}.title`)}</b>
-                      {t(`landing.items.${k}.text`)}
-                    </p>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <More />
       </main>
 
       {/* The last card, with the start form, then the bar */}
