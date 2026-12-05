@@ -216,6 +216,14 @@ em.waris { color: var(--waris); }
 .pic { position: relative; display: grid; place-items: center; height: 280px; overflow: hidden; border-radius: 14px; background: var(--bg) radial-gradient(var(--dots) 1.2px, transparent 1.2px) 0 0 / 20px 20px; }
 .st { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); translate: -50% -50%; scale: var(--k, 1); }
 .st > * { position: absolute; }
+/* One a row on phones: each picture as tall as its drawing at its scale, with a margin, not the empty
+   canvas a fixed height leaves around the wide ones */
+@media (max-width: 640px) {
+  .pic { height: min(280px, calc(var(--h) * var(--k, 1) * 1px + 56px)); }
+  .pic:not([style]) { height: auto; padding: 28px 0; }
+  .pic:has(.corner) { height: calc(var(--h) * var(--k, 1) * 1px + 100px); }
+  .pic:has(.corner) .st { top: calc(50% + 14px); }
+}
 .mini { width: 180px; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(23 34 56 / 0.06), 0 2px 6px rgb(23 34 56 / 0.06); }
 .mini .av { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 800; background: var(--male-soft); color: var(--male); }
 .mini.female .av { background: var(--female-soft); color: var(--female); }

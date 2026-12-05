@@ -142,7 +142,7 @@ function Pic({ anim, w, h, corner, children }: { anim?: string; w?: number; h?: 
     if (!w) return
     const pic = ref.current!
     const st = q(pic, '.st')
-    const fit = new ResizeObserver(() => st.style.setProperty('--k', String(Math.min(1, (pic.clientWidth - 24) / w))))
+    const fit = new ResizeObserver(() => pic.style.setProperty('--k', String(Math.min(1, (pic.clientWidth - 24) / w))))
     fit.observe(pic)
     if (!anim || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => fit.disconnect()
     const [loop, play] = LOOPS[anim]
@@ -167,10 +167,10 @@ function Pic({ anim, w, h, corner, children }: { anim?: string; w?: number; h?: 
     }
   }, [anim, w])
   return (
-    <div className="pic" ref={ref} aria-hidden="true">
+    <div className="pic" ref={ref} aria-hidden="true" style={w ? ({ '--w': w, '--h': h } as React.CSSProperties) : undefined}>
       {corner}
       {w ? (
-        <div className="st" style={{ '--w': w, '--h': h } as React.CSSProperties}>
+        <div className="st">
           {children}
         </div>
       ) : (
