@@ -152,7 +152,7 @@ function still(scene: HTMLElement) {
   for (const b of scene.querySelectorAll('[data-b=rizky]')) (b as HTMLElement).style.opacity = '1'
 }
 
-const SCENE = { start: VIEW.core, loop: LOOP, play, still }
+const SCENE = { start: VIEW.core, loop: LOOP, skip: 0.35, play, still }
 
 export function MahramScene() {
   const { t } = useTranslation()

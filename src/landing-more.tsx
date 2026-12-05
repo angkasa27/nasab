@@ -21,10 +21,11 @@ const pop = (el: Element, at: At, t: number) => at(el, [{ opacity: 0, scale: 0.4
 const fade = (el: Element, at: At, t: number) => at(el, [{ opacity: 1 }, { opacity: 0 }], t, 0.2, 'ease-out')
 
 // [seconds a loop takes, what happens in it]
-const LOOPS: Record<string, [number, (at: At, $: (sel: string) => HTMLElement, $$: Find) => void]> = {
+const LOOPS: Record<string, [number, number, (at: At, $: (sel: string) => HTMLElement, $$: Find) => void]> = {
   // The language in the corner rolls over, then every label, one card after another; then back
   lang: [
     6.4,
+    1.4,
     (at, _, $$) => {
       const flip = (there: boolean, t: number) =>
         $$('.roll', true).forEach((r, i) => {
@@ -39,6 +40,7 @@ const LOOPS: Record<string, [number, (at: At, $: (sel: string) => HTMLElement, $
   // A backup file leaves the laptop, arcs over to the phone, and the tree appears there
   local: [
     7,
+    0.6,
     (at, $, $$) => {
       const file = $('.small-file')
       at(file, [{ opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1 }], 0.8, 0.35)
@@ -51,6 +53,7 @@ const LOOPS: Record<string, [number, (at: At, $: (sel: string) => HTMLElement, $
   // "Sum" is typed: S matches all three, Su two, Sum only Sumirah, who is ringed; then it clears
   search: [
     6.6,
+    0.7,
     (at, $, $$) => {
       const cs = $$('.q .c')
       const [siti, sukarti, sumirah] = $$('.mini')
@@ -69,6 +72,7 @@ const LOOPS: Record<string, [number, (at: At, $: (sel: string) => HTMLElement, $
   // the lines draw down from it and the children pop in, as the hero's tree grows.
   fold: [
     7,
+    1.2,
     (at, $, $$) => {
       const kids = $$('.kidc')
       const [trunk, ...branches] = $$('.lines .kid')
@@ -94,6 +98,7 @@ const LOOPS: Record<string, [number, (at: At, $: (sel: string) => HTMLElement, $
   // one even bump (still, fastest at the middle, still). Left of it the cards are plain.
   cards: [
     4.4,
+    0.6,
     (at, $) => {
       const st = $('.layer').parentElement!
       const pic = st.parentElement!
@@ -110,6 +115,7 @@ const LOOPS: Record<string, [number, (at: At, $: (sel: string) => HTMLElement, $
   // its card pops in. Each button greys out when there's nothing left to undo or redo.
   undo: [
     9,
+    1.0,
     (at, $, $$) => {
       const [u, r] = [$('.bar .u'), $('.bar .r')]
       const press = (el: Element, t: number) => at(el, [{ background: 'transparent' }, { background: 'var(--line)' }, { background: 'transparent' }], t, 0.3, 'ease-in-out')
@@ -145,18 +151,19 @@ function Pic({ anim, w, h, corner, children }: { anim?: string; w?: number; h?: 
     const fit = new ResizeObserver(() => pic.style.setProperty('--k', String(Math.min(1, (pic.clientWidth - 24) / w))))
     fit.observe(pic)
     if (!anim || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => fit.disconnect()
-    const [loop, play] = LOOPS[anim]
+    const [loop, skip, play] = LOOPS[anim]
     const at: At = (el, keyframes, t, d, easing = EASE) => el.animate(keyframes, { delay: t * 1000, duration: d * 1000, fill: 'forwards', easing })
     const $$: Find = (sel, whole) => [...(whole ? pic : st).querySelectorAll<HTMLElement>(sel)]
     const reset = () => pic.getAnimations({ subtree: true }).forEach((a) => a.cancel())
-    const run = () => (reset(), play(at, (sel) => q(st, sel), $$))
+    // Each loop opens with a still moment; `skip` starts it just before the first move
+    const run = () => (reset(), play(at, (sel) => q(st, sel), $$), pic.getAnimations({ subtree: true }).forEach((a) => (a.currentTime = skip * 1000)))
     let timer = 0
     const seen = new IntersectionObserver(([e]) => {
       clearInterval(timer)
       reset()
       if (!e.isIntersecting) return
       run()
-      timer = window.setInterval(run, loop * 1000)
+      timer = window.setInterval(run, (loop - skip) * 1000)
     })
     seen.observe(pic)
     return () => {

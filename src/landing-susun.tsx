@@ -205,7 +205,7 @@ function still(scene: HTMLElement) {
     q(scene, `[data-l=${l}]`).style.strokeDashoffset = '0'
 }
 
-const SCENE = { start: VIEW.start, loop: LOOP, play, still }
+const SCENE = { start: VIEW.start, loop: LOOP, skip: 0.4, play, still }
 
 export function SusunScene() {
   const { t } = useTranslation()

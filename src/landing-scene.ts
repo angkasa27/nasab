@@ -109,8 +109,8 @@ export function tools(scene: HTMLElement, start: View, speed = 1) {
  * as soon as the frame comes on screen, and stops (back to `start`, for the next visit) once the next
  * card fully covers it or it's off screen. With reduced motion it shows `still` instead.
  */
-export function useScene(ref: RefObject<HTMLDivElement | null>, scene: { start: View; loop: number; play: (el: HTMLElement) => void; still: (el: HTMLElement) => void }) {
-  const { start, loop, play, still } = scene
+export function useScene(ref: RefObject<HTMLDivElement | null>, scene: { start: View; loop: number; skip: number; play: (el: HTMLElement) => void; still: (el: HTMLElement) => void }) {
+  const { start, loop, skip, play, still } = scene
   useEffect(() => {
     const el = ref.current!
     const shot = el.parentElement!
@@ -138,11 +138,10 @@ export function useScene(ref: RefObject<HTMLDivElement | null>, scene: { start: 
       clearInterval(timer)
       reset()
       if (!on) return
-      play(el)
-      timer = window.setInterval(() => {
-        reset()
-        play(el)
-      }, loop * 1000)
+      // The timeline opens with a still moment; `skip` starts it just before the first move
+      const run = () => (reset(), play(el), el.getAnimations({ subtree: true }).forEach((a) => (a.currentTime = skip * 1000)))
+      run()
+      timer = window.setInterval(run, (loop - skip) * 1000)
     }
     reset()
     const inView = new IntersectionObserver(([e]) => ((seen = e.isIntersecting), update()))
@@ -155,5 +154,5 @@ export function useScene(ref: RefObject<HTMLDivElement | null>, scene: { start: 
       clearInterval(timer)
       reset()
     }
-  }, [ref, start, loop, play, still])
+  }, [ref, start, loop, skip, play, still])
 }

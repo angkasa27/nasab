@@ -119,7 +119,7 @@ function still(scene: HTMLElement) {
   for (const el of scene.querySelectorAll('.card small:not(.alt)')) (el as HTMLElement).style.opacity = '0'
 }
 
-const SCENE = { start: VIEW, loop: LOOP, play, still }
+const SCENE = { start: VIEW, loop: LOOP, skip: 0.45, play, still }
 
 /** One of the panel's amount fields, with every moment of its typing (if it's typed) stacked in it */
 function Field({ id, label: text, placeholder, digits }: { id: string; label: string; placeholder?: string; digits?: string }) {
