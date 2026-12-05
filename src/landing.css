@@ -321,6 +321,8 @@ em.waris { color: var(--waris); }
 /* Full width on a solid background, its content lined up with the page's */
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px max(16px, (100% - var(--page)) / 2) 26px; border-top: 1px solid var(--line); background: var(--surface); font-size: 14px; color: var(--muted); }
 .foot .logo { font-size: 16px; color: var(--text); }
+.foot .gh { display: inline-flex; align-items: center; gap: 6px; vertical-align: bottom; color: inherit; }
+.foot .gh svg { width: 15px; height: 15px; }
 
 /* The hero comes in once on load, in about a second: the heading, the line and the button rise in turn; then
    the first couple's cards pop, the dot between them, and their line opens out from it to the cards. Only
