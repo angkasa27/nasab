@@ -258,12 +258,12 @@ function Landing() {
         <div className="foot">
           {logo(24)}
           <span>
-            {LANGUAGES[lang]} · {switchTo()} ·{' '}
-            <a className="gh" href={REPO} target="_blank" rel="noreferrer">
-              <GitHub />
-              {t('landing.github')}
-            </a>
+            {LANGUAGES[lang]} · {switchTo()}
           </span>
+          <a className="gh" href={REPO} target="_blank" rel="noreferrer">
+            <GitHub />
+            {t('landing.github')}
+          </a>
         </div>
       </footer>
     </>
