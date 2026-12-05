@@ -90,7 +90,7 @@ const LOOPS: Record<string, [number, (at: At, $: (sel: string) => HTMLElement, $
       for (const k of kids) pop(k, at, 4.56)
     },
   ],
-  // An upright line goes from 10% of the canvas across to 90% and back, a rest at each end, its speed
+  // An upright line goes from 5% of the canvas across to 95% and back, a rest at each end, its speed
   // one even bump (still, fastest at the middle, still). Left of it the cards are plain.
   cards: [
     4.4,
@@ -99,7 +99,7 @@ const LOOPS: Record<string, [number, (at: At, $: (sel: string) => HTMLElement, $
       const pic = st.parentElement!
       // The stage is centred in the canvas and scaled by --k, so a point of the canvas is at this x
       const k = +getComputedStyle(st).getPropertyValue('--k') || 1
-      const [lo, hi] = [0.1, 0.9].map((f) => `${230 + ((f - 0.5) * pic.clientWidth) / k}px`)
+      const [lo, hi] = [0.05, 0.95].map((f) => `${230 + ((f - 0.5) * pic.clientWidth) / k}px`)
       const bump = 'cubic-bezier(.65, 0, .35, 1)'
       at(st, [{ '--cut': lo }, { '--cut': lo }], 0, 0.01)
       at(st, [{ '--cut': lo }, { '--cut': hi }], 0.8, 1.4, bump)
