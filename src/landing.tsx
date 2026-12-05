@@ -265,7 +265,7 @@ function Landing() {
         </section>
       </main>
 
-      {/* Fixed behind the page, which lifts off it at the end */}
+      {/* The last card, with the start form, then the bar */}
       <footer className="end">
         <StartForm />
         <div className="foot">
