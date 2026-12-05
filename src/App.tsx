@@ -164,8 +164,8 @@ export function App() {
   // Card look: plain white cards with coloured avatars (default) or colour on the card.
   const [cards, setCards] = useStored<'color' | 'plain'>('family-tree:cards', 'plain')
   useEffect(() => {
-    document.documentElement.dataset.cards = cards
-  }, [cards])
+    document.documentElement.dataset.cards = fresh ? 'plain' : cards // the start card is always plain
+  }, [cards, fresh])
   // Mahram and waris each have their own picked person, separate from the build viewpoint, and none
   // until the user clicks someone (switching mode starts with nobody picked).
   const [mahramFor, setMahramFor] = useState<string | null>(null)

@@ -307,17 +307,17 @@ em.waris { color: var(--waris); }
 .end { text-align: center; }
 .start { display: grid; justify-items: center; align-content: center; gap: 32px; min-height: min(82vh, 720px); margin: 0 clamp(16px, 4vw, 48px) 24px; padding: 64px 24px; border: 1px solid var(--line); border-radius: 32px; background: var(--bg) radial-gradient(var(--dots) 1.5px, transparent 1.5px) 0 0 / 24px 24px; }
 .start h2 { margin-bottom: 8px; font-size: clamp(34px, 4.4vw, 60px); font-weight: 800; line-height: 1; letter-spacing: -0.045em; }
-/* The editor's start card (.start-card in styles.css), colourful */
-.start-card { --card: #62a9d8; display: flex; align-items: center; gap: 12px; width: min(320px, 100%); padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid color-mix(in srgb, var(--card) 80%, #000); box-shadow: 0 12px 32px rgb(23 34 56 / 0.14), 0 2px 6px rgb(23 34 56 / 0.06); transition: background 0.2s, border-color 0.2s; }
-.start-card.female { --card: #e9765f; }
-.start-card .avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface); font-size: 20px; font-weight: 800; }
+/* The editor's start card (.start-card in styles.css), plain like the editor's default cards */
+.start-card { display: flex; align-items: center; gap: 12px; width: min(320px, 100%); padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 32px rgb(23 34 56 / 0.14), 0 2px 6px rgb(23 34 56 / 0.06); }
+.start-card .avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--male-soft); color: var(--male); font-size: 20px; font-weight: 800; transition: background 0.2s, color 0.2s; }
+.start-card.female .avatar { background: var(--female-soft); color: var(--female); }
 .start-fields { flex: 1; min-width: 0; display: grid; gap: 8px; }
-.start-name { width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: rgb(253 253 252 / 0.85); color: var(--text); font: inherit; font-size: 16px; font-weight: 800; outline: none; }
+.start-name { width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: #f0f0ee; color: var(--text); font: inherit; font-size: 16px; font-weight: 800; outline: none; }
 .start-name::placeholder { color: rgb(23 34 56 / 0.45); font-weight: 600; }
 .start-name:focus-visible { background: var(--surface); box-shadow: 0 0 0 2px rgb(23 34 56 / 0.25); }
 .start-gender { display: flex; gap: 6px; }
-.start-gender button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: 30px; border: 0; border-radius: 8px; background: rgb(253 253 252 / 0.4); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.start-gender button[aria-pressed='true'] { background: var(--surface); }
+.start-gender button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: 30px; border: 0; border-radius: 8px; background: #f0f0ee; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.start-gender button[aria-pressed='true'] { background: #e4e8f0; color: var(--build); }
 /* Full width on a solid background, its content lined up with the page's */
 .foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 22px max(16px, (100% - var(--page)) / 2) 26px; border-top: 1px solid var(--line); background: var(--surface); font-size: 14px; color: var(--muted); }
 .foot .logo { font-size: 16px; color: var(--text); }
