@@ -48,8 +48,8 @@ function play(scene: HTMLElement) {
   at(p(DEAD), [{ scale: 1 }, { scale: 0.96 }, { scale: 1 }], 0.8, 0.3, 'ease-in-out')
   at($('.ring'), [{ left: `${x - 5}px`, top: `${y - 5}px`, opacity: 0, scale: 1.06 }, { left: `${x - 5}px`, top: `${y - 5}px`, opacity: 1, scale: 1 }], 0.95, 0.25, 'ease-out')
   labels(true, 1.1)
-  // 2. Every share and every blocked badge at once
-  for (const b of all('.badge')) at(b, [{ opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1 }], 1.8, 0.25)
+  // 2. Every share and every blocked badge at once, with the ring, as the app shows them on the tap
+  for (const b of all('.badge')) at(b, [{ opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1 }], 0.95, 0.25)
 
   // 3. The panel slides in over the tree, as in the app when someone is picked
   const sheet = $('.sheet')
