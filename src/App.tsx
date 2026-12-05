@@ -161,8 +161,8 @@ export function App() {
     document.documentElement.dataset.mode = doc ? mode : 'build' // the start screen has no mode
   }, [mode, !!doc])
   useFavicon(fresh ? null : mode)
-  // Card look: colour on the card (default) or plain white cards with coloured avatars.
-  const [cards, setCards] = useStored<'color' | 'plain'>('family-tree:cards', 'color')
+  // Card look: plain white cards with coloured avatars (default) or colour on the card.
+  const [cards, setCards] = useStored<'color' | 'plain'>('family-tree:cards', 'plain')
   useEffect(() => {
     document.documentElement.dataset.cards = cards
   }, [cards])
