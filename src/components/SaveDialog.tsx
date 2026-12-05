@@ -9,7 +9,7 @@ import { Button, Checkbox, IconButton, Segmented } from './ui'
 type Format = 'png' | 'jpg' | 'pdf' | 'svg'
 type Part = 'rel' | 'birth' | 'death' | 'badges'
 export type SaveOptions = { area: 'all' | 'screen'; format: Format; scale: number; transparent: boolean; cards: 'color' | 'plain'; hide: Part[] }
-export const SAVE_DEFAULTS: SaveOptions = { area: 'all', format: 'png', scale: 2, transparent: false, cards: 'color', hide: [] }
+export const SAVE_DEFAULTS: SaveOptions = { area: 'all', format: 'png', scale: 2, transparent: false, cards: 'plain', hide: [] }
 
 const PAD = 48 // around the whole tree
 const MAX_SCALE = 4

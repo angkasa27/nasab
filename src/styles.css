@@ -411,7 +411,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .card:hover { border-color: var(--line-strong); }
 /* Colourful cards (the default; ⋯ menu > Cards): colour lives on the card (Crest's sky and coral, navy
    text) and the avatar goes neutral. Plain cards keep the white card and coloured avatar. */
-:where(:root:not([data-cards='plain'])) { /* :where adds no specificity: selected and unknown cards still win */
+:where(:root[data-cards='color']) { /* :where adds no specificity: selected and unknown cards still win */
   .card.male { --card: #62a9d8; }
   .card.female { --card: #e9765f; }
   .card.male, .card.female { background: var(--card); border-color: color-mix(in srgb, var(--card) 80%, #000); }
@@ -654,8 +654,8 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 .start-gender button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: 30px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--surface) 40%, transparent); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .start-gender button[aria-pressed='true'] { background: var(--surface); }
 /* White cards (the Cards setting): the fields need a tint to show on white. */
-:root[data-cards='plain'] .start-name, :root[data-cards='plain'] .start-gender button { background: var(--sunken); }
-:root[data-cards='plain'] .start-gender button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+:root:not([data-cards='color']) .start-name, :root:not([data-cards='color']) .start-gender button { background: var(--sunken); }
+:root:not([data-cards='color']) .start-gender button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
 .start-actions { position: absolute; top: calc(100% + 20px); left: 50%; translate: -50%; display: grid; justify-items: center; gap: 12px; }
 .start-alts { display: flex; white-space: nowrap; align-items: center; gap: 6px; color: var(--muted); }
 .start-link { padding: 4px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; cursor: pointer; }
