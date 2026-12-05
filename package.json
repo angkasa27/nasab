@@ -2,6 +2,15 @@
   "name": "nasab",
   "private": true,
   "version": "0.1.0",
+  "description": "A family tree in the browser that shows who your mahram are and how waris is shared under faraid, with the reasons.",
+  "license": "MIT",
+  "author": "Dimas Angkasa Nurindra",
+  "homepage": "https://nasab.asaa.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/angkasa27/nasab.git"
+  },
+  "bugs": "https://github.com/angkasa27/nasab/issues",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -26,5 +35,9 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
+  },
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=22"
   }
 }
