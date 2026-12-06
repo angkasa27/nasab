@@ -64,12 +64,16 @@ describe('linking spouses', () => {
     expect(ops.linkSpouse(doc, ids.cousin, ids.wifeAunt)).toHaveProperty('doc')
   })
 
-  it('offers only opposite-gender non-spouses as link candidates', () => {
+  it('offers only opposite-gender non-spouses who are not mahram as link candidates', () => {
     const { doc, ids } = family()
     const names = ops.linkCandidates(doc, ids.me).map((p) => p.id)
     expect(names).toContain(ids.wifeAunt)
     expect(names).not.toContain(ids.wife)
     expect(names).not.toContain(ids.bigBro)
+    expect(names).not.toContain(ids.mother) // nasab
+    expect(names).not.toContain(ids.littleSis) // nasab
+    const r = ok(ops.addParent(doc, ids.wife, 'female'))
+    expect(ops.linkCandidates(r.doc, ids.me).map((p) => p.id)).not.toContain(r.focus) // musaharah: wife's mother
   })
 })
 

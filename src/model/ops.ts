@@ -1,4 +1,5 @@
 import type { Gender, Person, TreeDoc, Union } from './types'
+import { mahram } from './mahram'
 
 /** On failure, `error` is an i18n key (with `params`), so the UI shows it in the user's language. */
 export type Result = { doc: TreeDoc; focus?: string } | { error: string; params?: Record<string, unknown> }
@@ -225,11 +226,10 @@ export function deletePerson(doc0: TreeDoc, id: string): Result {
   return { doc }
 }
 
-/** People who can be linked to `id` as a spouse: opposite gender, not already their spouse. */
+/** People who can be linked to `id` as a spouse: opposite gender, not already their spouse, not their mahram. */
 export function linkCandidates(doc: TreeDoc, id: string): Person[] {
-  const p = doc.people[id]
-  const unions = unionsOf(doc, id)
-  return Object.values(doc.people).filter((q) => q.gender !== p.gender && !unions.some((u) => u.partners.includes(q.id)))
+  const m = mahram(doc, id) // everyone of the opposite gender except current spouses
+  return Object.values(doc.people).filter((q) => m[q.id] && m[q.id].status !== 'mahram' && !unionsOf(doc, id).some((u) => u.partners.includes(q.id)))
 }
 
 /**
