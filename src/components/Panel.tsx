@@ -150,7 +150,7 @@ function EditForm({ person, onSave, children }: { person: Person; onSave: (patch
             ref={nameRef}
             defaultValue={person.name ?? ''}
             placeholder={t('unknown')}
-            autoFocus={!person.name}
+            autoFocus={!person.name && !matchMedia('(pointer: coarse)').matches} // not on touch: the keyboard would cover the sheet
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             onBlur={(e) => {
               const v = e.target.value.trim() || null

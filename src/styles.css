@@ -251,6 +251,9 @@ button { font: inherit; color: inherit; }
   left: 50%;
   width: min(400px, calc(100vw - 32px));
   translate: -50% -50%;
+  max-height: calc(100dvh - 32px); /* taller than a short phone (Save as with its alert): scroll inside */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 24px;
   display: grid;
   gap: 8px;
@@ -352,7 +355,8 @@ button { font: inherit; color: inherit; }
 main { position: relative; flex: 1; min-height: 0; display: flex; }
 .canvas { flex: 1; min-width: 0; height: 100%; }
 .hint {
-  position: absolute; top: 16px; left: 50%; translate: -50% 0;
+  /* Centred by margins, not translate: the CSS minifier drops `translate` from a rule that also sets `transform`. */
+  position: absolute; top: 16px; left: 0; right: 0; margin-inline: auto; width: fit-content;
   max-width: calc(100% - 32px);
   padding: 8px 16px; border-radius: 999px;
   background: var(--text); color: var(--surface); font-size: 14px; font-weight: 600;
@@ -365,6 +369,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
 /* Coming in is a little slower and softer than going out, so it doesn't pop. */
 .hint.shown { opacity: 1; transform: none; visibility: visible; transition: opacity 0.3s ease-out, transform 0.3s var(--ease), visibility 0s, width 0.2s var(--ease); }
 /* Appearing: it takes its new size at once (width is last in the lists above, so this drops just it). */
+:root:has(.search:focus-within) .hint { opacity: 0; visibility: hidden; } /* the search's results open over it */
 .hint.sized-now { transition-property: opacity, transform, visibility; }
 .hint-text.now { transition: none; }
 /* New words: the old ones fade out on top while the new ones fade in and the box resizes (Hint in ui.tsx). */
@@ -682,10 +687,10 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   /* Search folds to an icon and opens across the toolbar when tapped. */
   .toolbar { position: relative; }
   .search { flex: 0 0 44px; }
-  .search:not(:focus-within) .ui-input { padding-right: 0; cursor: pointer; }
+  .search:not(:focus-within) .ui-input { padding-right: 0; cursor: pointer; color: transparent; } /* folded: only the icon, not a clipped letter of what was typed */
   .search:not(:focus-within) .ui-input::placeholder { color: transparent; }
   .search:not(:focus-within) > svg { left: 50%; transform: translate(-50%, -50%); } /* centred in the folded square */
-  .search:focus-within { position: absolute; left: 12px; right: 12px; max-width: none; z-index: 2; }
+  .search:focus-within { position: absolute; left: 12px; right: 12px; max-width: none; z-index: 2; border-radius: 12px; background: var(--bar); } /* solid: the input's own fill is see-through, and the modes sit under it */
 }
 
 /* Save as dialog */
