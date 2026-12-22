@@ -97,6 +97,9 @@ button { font: inherit; color: inherit; }
 .ui-input-icon > svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; z-index: 1; }
 .ui-input-icon > .ui-input { padding-left: 34px; }
 .ui-input-icon:focus-within > svg { color: var(--accent); }
+.ui-kbd { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); min-width: 20px; padding: 1px 5px; border: 1px solid currentColor; border-radius: 5px; font: 600 11px/16px inherit; text-align: center; opacity: 0.55; pointer-events: none; }
+.ui-input-icon:focus-within > .ui-kbd, .ui-input-icon:has(.ui-input:not(:placeholder-shown)) > .ui-kbd { display: none; }
+@media (pointer: coarse) { .ui-kbd { display: none; } }
 
 /* Popups: menus, selects, search results, tooltips, dialogs */
 .ui-layer { z-index: 100; outline: 0; }
@@ -338,6 +341,7 @@ button { font: inherit; color: inherit; }
 .toolbar .search .ui-input:hover { background: rgb(255 255 255 / 0.16); }
 .toolbar .search .ui-input:focus { border-color: rgb(255 255 255 / 0.5); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.12); }
 .toolbar .search .ui-input::placeholder { color: rgb(255 255 255 / 0.6); }
+.toolbar .search .ui-kbd { color: #fff; }
 .toolbar .search > svg, .toolbar .search:focus-within > svg { color: var(--on-bar); }
 .toolbar .ui-button.icon { color: var(--on-bar); }
 .toolbar .ui-button.icon:hover:not([data-disabled]), .toolbar .ui-button.icon[data-popup-open] { color: #fff; background: var(--bar-soft); }

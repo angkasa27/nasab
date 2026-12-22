@@ -22,6 +22,7 @@ import { Button, Confirm, Hint, IconButton, Input, Menu, MenuGroup, MenuItem, Me
 import { ArrowRight, BookOpen, Check, Download, Image, Eye, FilePlus, HeartHandshake, Languages, Mars, MoreHorizontal, Network, Palette, Redo2, Scale, Search, TriangleAlert, Undo2, Upload, User, Venus, X } from 'lucide-react'
 
 type Mode = 'build' | 'mahram' | 'waris'
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
 const MODES = [
   { mode: 'build', icon: Network },
   { mode: 'mahram', icon: HeartHandshake },
@@ -136,21 +137,10 @@ export function App() {
     document.title = t('app.title')
   }, [t, i18n.language])
 
-  // The Delete key needs the latest selection and delete function; the listener reads them from here.
-  const deleteKey = useRef<() => void>(() => {})
+  // Shortcuts need the latest state and functions; the listener calls whatever is here (set below, on each render).
+  const onShortcut = useRef<(e: KeyboardEvent) => void>(() => {})
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return
-      // Delete/Backspace removes the selected card, but only while the tree has focus (not a panel or menu).
-      if ((e.key === 'Delete' || e.key === 'Backspace') && (e.target === document.body || (e.target as Element).closest('.react-flow'))) {
-        e.preventDefault()
-        return deleteKey.current()
-      }
-      const k = e.key.toLowerCase()
-      if (!(e.metaKey || e.ctrlKey) || (k !== 'z' && k !== 'y')) return
-      e.preventDefault()
-      dispatch({ type: e.shiftKey || k === 'y' ? 'redo' : 'undo' }) // Ctrl+Y: Windows' redo
-    }
+    const onKey = (e: KeyboardEvent) => onShortcut.current(e)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -353,9 +343,29 @@ export function App() {
       onClick: () => (latest.current === r.doc ? dispatch({ type: 'undo' }) : setToast(t('app.undoStale'))),
     })
   }
-  deleteKey.current = () => {
-    if (mode === 'build' && selected && doc.people[selected] && selected !== doc.rootId) remove(selected)
+  onShortcut.current = (e) => {
+    const el = e.target as HTMLElement
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el.isContentEditable) return
+    const mod = e.metaKey || e.ctrlKey
+    const k = e.key.toLowerCase()
+    if (mod && (k === 'z' || k === 'y')) {
+      e.preventDefault()
+      return dispatch({ type: e.shiftKey || k === 'y' ? 'redo' : 'undo' }) // Ctrl+Y: Windows' redo
+    }
+    // The rest are single keys, and not while a menu or dialog is taking them, or on the start screen
+    if (mod || e.altKey || fresh || el.closest('[role=menu],[role=dialog],[role=alertdialog],[role=listbox]')) return
+    // Delete/Backspace removes the selected card, but only while the tree has focus (not a toolbar button).
+    if ((k === 'delete' || k === 'backspace') && (el === document.body || el.closest('.react-flow'))) {
+      e.preventDefault()
+      if (mode === 'build' && selected && doc.people[selected] && selected !== doc.rootId) remove(selected)
+    } else if (k === 'escape') onSelect(null) // deselect, close the panel, unpick
+    else if (k === '/') {
+      e.preventDefault()
+      document.querySelector<HTMLInputElement>('.toolbar .search input')?.focus()
+    } else if (MODES[+k - 1]) switchMode(MODES[+k - 1].mode)
   }
+  /** "Undo (Ctrl+Z)", or "Undo (⌘Z)" on a Mac */
+  const withKeys = (label: string, keys: string) => `${label} (${isMac ? keys.replace('Ctrl+Shift+', '⇧⌘').replace('Ctrl+', '⌘') : keys})`
 
   const focusOn = (id: string) => {
     setSelected(id)
@@ -471,7 +481,7 @@ export function App() {
           label={t('app.modes')}
           value={mode}
           onChange={switchMode}
-          options={MODES.map(({ mode: m, icon: Icon }) => ({ value: m, label: t(`app.mode_${m}`), icon: <Icon size={16} /> }))}
+          options={MODES.map(({ mode: m, icon: Icon }, i) => ({ value: m, label: t(`app.mode_${m}`), icon: <Icon size={16} />, tip: withKeys(t(`app.mode_${m}`), `${i + 1}`) }))}
         />
         {/* Build: whose view the labels use (x resets it). Mahram and waris: the picked person, always
             with an x that unpicks; no chip until someone is picked. */}
@@ -520,13 +530,14 @@ export function App() {
             if (mode !== 'build') onSelect(id)
           }}
           placeholder={t('app.search')}
+          shortcut="/"
           empty={t('app.noMatches')}
         />
         <div className="tools">
-          <IconButton label={t('app.undo')} disabled={!h.past.length} onClick={() => dispatch({ type: 'undo' })}>
+          <IconButton label={withKeys(t('app.undo'), 'Ctrl+Z')} disabled={!h.past.length} onClick={() => dispatch({ type: 'undo' })}>
             <Undo2 size={18} />
           </IconButton>
-          <IconButton label={t('app.redo')} disabled={!h.future.length} onClick={() => dispatch({ type: 'redo' })}>
+          <IconButton label={withKeys(t('app.redo'), 'Ctrl+Shift+Z')} disabled={!h.future.length} onClick={() => dispatch({ type: 'redo' })}>
             <Redo2 size={18} />
           </IconButton>
           <Menu trigger={<MoreHorizontal size={18} />} label={t('app.more')} offset={18}>

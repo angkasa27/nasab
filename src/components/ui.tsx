@@ -244,7 +244,8 @@ export const MenuSeparator = () => <BaseMenu.Separator className="ui-separator" 
 export function Segmented<T extends string>({ value, onChange, options, label, className = '', disabled }: {
   value: T
   onChange: (v: T) => void
-  options: { value: T; label: ReactNode; icon?: ReactNode; className?: string }[]
+  /** tip: a tooltip on the option (e.g. its keyboard shortcut) */
+  options: { value: T; label: ReactNode; icon?: ReactNode; className?: string; tip?: string }[]
   label: string
   className?: string
   disabled?: boolean
@@ -269,12 +270,15 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
   return (
     <ToggleGroup ref={group} className={`ui-segmented ${className}`} value={[value]} onValueChange={(v) => v[0] && onChange(v[0] as T)} aria-label={label} disabled={disabled}>
       {/* Each option is named even when narrow screens hide its label and leave only the icon. */}
-      {options.map((o) => (
-        <Toggle key={o.value} value={o.value} className={o.className} aria-label={typeof o.label === 'string' ? o.label : undefined}>
-          {o.icon}
-          <span>{o.label}</span>
-        </Toggle>
-      ))}
+      {options.map((o) => {
+        const toggle = (
+          <Toggle key={o.value} value={o.value} className={o.className} aria-label={typeof o.label === 'string' ? o.label : undefined}>
+            {o.icon}
+            <span>{o.label}</span>
+          </Toggle>
+        )
+        return o.tip ? <Tip key={o.value} label={o.tip}>{toggle}</Tip> : toggle
+      })}
     </ToggleGroup>
   )
 }
@@ -395,7 +399,7 @@ export function Confirm({ open, title, description, confirmLabel, cancelLabel, d
 }
 
 /** A search field with a filtered dropdown of ids. Picking one calls onPick and clears the field. */
-export function SearchBox({ items, toText, render, onPick, placeholder, empty, icon, className = '' }: {
+export function SearchBox({ items, toText, render, onPick, placeholder, empty, icon, shortcut, className = '' }: {
   items: string[]
   toText: (item: string) => string
   render: (item: string) => ReactNode
@@ -403,6 +407,8 @@ export function SearchBox({ items, toText, render, onPick, placeholder, empty, i
   placeholder: string
   empty: string
   icon?: ReactNode
+  /** The key that focuses the field, shown inside it until it's in use */
+  shortcut?: string
   className?: string
 }) {
   const [query, setQuery] = useState('')
@@ -410,7 +416,8 @@ export function SearchBox({ items, toText, render, onPick, placeholder, empty, i
     <Autocomplete.Root items={items} itemToStringValue={toText} value={query} onValueChange={(v, d) => setQuery(d.reason === 'item-press' ? '' : v)} limit={30}>
       <span className={`ui-input-icon ${className}`}>
         {icon}
-        <Autocomplete.Input className="ui-input" placeholder={placeholder} aria-label={placeholder} />
+        <Autocomplete.Input className="ui-input" placeholder={placeholder} aria-label={placeholder} aria-keyshortcuts={shortcut} />
+        {shortcut && <kbd className="ui-kbd">{shortcut}</kbd>}
       </span>
       <Autocomplete.Portal>
         {/* The search sits in the toolbar: 9px from the input to the bar's edge, then an 8px gap. */}
