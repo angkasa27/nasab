@@ -146,9 +146,10 @@ export function App() {
         e.preventDefault()
         return deleteKey.current()
       }
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
+      const k = e.key.toLowerCase()
+      if (!(e.metaKey || e.ctrlKey) || (k !== 'z' && k !== 'y')) return
       e.preventDefault()
-      dispatch({ type: e.shiftKey ? 'redo' : 'undo' })
+      dispatch({ type: e.shiftKey || k === 'y' ? 'redo' : 'undo' }) // Ctrl+Y: Windows' redo
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
