@@ -38,6 +38,7 @@ a { color: inherit; }
 .top nav { display: flex; align-items: center; gap: 22px; font-size: 15px; font-weight: 700; }
 .top nav a:not(.btn) { color: var(--muted); text-decoration: none; }
 .top .lang { display: inline-flex; align-items: center; gap: 6px; }
+.top .show-sm { display: none; }
 .top .btn { height: 40px; padding: 0 16px; font-size: 15px; background: #24292f; }
 
 /* Hero. The first screen centres the words and the great-grandparents as one group: the words are
@@ -397,6 +398,7 @@ em.waris { color: var(--waris); }
 @media (max-width: 600px) {
   :root { --zoom-from: 0.62; --zoom-to: 0.3; }
   .top nav .hide-sm { display: none; }
+  .top nav .show-sm { display: inline; }
   .grid { grid-template-columns: 1fr; padding: 20px; }
   .head p { font-size: 15.5px; }
   .foot { grid-template-columns: 1fr; justify-items: center; gap: 10px; }

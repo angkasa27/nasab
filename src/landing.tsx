@@ -180,7 +180,14 @@ function Landing() {
   const switchTo = (icon?: boolean) => (
     <a className="lang" href={HOME[other]} onClick={() => setLanguage(other)}>
       {icon && <Languages size={16} />}
-      {LANGUAGES[other]}
+      {icon ? (
+        <>
+          <span className="hide-sm">{LANGUAGES[other]}</span>
+          <span className="show-sm">{other.toUpperCase()}</span>
+        </>
+      ) : (
+        LANGUAGES[other]
+      )}
     </a>
   )
   const logo = (size: number) => (
