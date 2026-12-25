@@ -1,4 +1,4 @@
-import { StrictMode, createElement, useState } from 'react'
+import { StrictMode, createElement, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Trans, useTranslation } from 'react-i18next'
 import i18next from 'i18next'
@@ -168,6 +168,15 @@ function StartForm() {
 
 function Landing() {
   const { t } = useTranslation()
+  // The tree keeps zooming and drifting under the quote for almost two screens after the quote has covered
+  // it. Once the quote's solid part (.covers, 42vh down it) is past the top, the tree isn't drawn at all.
+  const stage = useRef<HTMLDivElement>(null)
+  const covers = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => stage.current!.classList.toggle('covered', !e.isIntersecting && e.boundingClientRect.top < 0))
+    io.observe(covers.current!)
+    return () => io.disconnect()
+  }, [])
   const switchTo = (icon?: boolean) => (
     <a className="lang" href={HOME[other]} onClick={() => setLanguage(other)}>
       {icon && <Languages size={16} />}
@@ -209,12 +218,13 @@ function Landing() {
               {t('start.lead')} →
             </a>
           </div>
-          <div className="stage">
+          <div className="stage" ref={stage}>
             <Tree />
           </div>
         </section>
 
         <section className="quote">
+          <i className="covers" ref={covers} aria-hidden />
           <div className="wrap">
             <p className="ar" lang="ar" dir="rtl">
               {HADITH_AR}
@@ -230,7 +240,7 @@ function Landing() {
           </div>
         </section>
 
-        {/* Stacked cards: a header, then the app in a window that tips up as it comes in. Each plays its scene. */}
+        {/* Stacked cards: a header, then the app in a window. Each plays its scene. */}
         <section className="modes" id="features">
           <div className="wrap stack">
             {MODES.map((m, i) => (

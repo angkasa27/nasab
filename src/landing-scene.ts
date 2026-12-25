@@ -106,9 +106,12 @@ export function tools(scene: HTMLElement, start: View, speed = 1) {
 
 /**
  * Runs a scene in its card. The frame is drawn at 560 and scaled to its square. It plays from the start
- * as soon as the frame comes on screen, and stops (back to `start`, for the next visit) once the next
- * card fully covers it or it's off screen. With reduced motion it shows `still` instead.
+ * the first time its frame is on screen and the page has stopped scrolling. Starting makes a few hundred
+ * animations at once, so it happens once: after that, whenever it's off screen, mostly under the next
+ * card (HOLD) or the page is scrolling, it freezes where it is, and carries on from there. With reduced
+ * motion it shows `still`.
  */
+const HOLD = 2 / 3
 export function useScene(ref: RefObject<HTMLDivElement | null>, scene: { start: View; loop: number; skip: number; play: (el: HTMLElement) => void; still: (el: HTMLElement) => void }) {
   const { start, loop, skip, play, still } = scene
   useEffect(() => {
@@ -116,7 +119,11 @@ export function useScene(ref: RefObject<HTMLDivElement | null>, scene: { start: 
     const shot = el.parentElement!
     const fit = new ResizeObserver(() => el.style.setProperty('--s', String(shot.clientWidth / 560)))
     fit.observe(shot)
+    // What's held (by a scroll, the next card, or being off screen), to carry on later. Only those: play() on a finished
+    // animation replays it.
+    let paused: Animation[] = []
     const reset = () => {
+      paused = []
       el.getAnimations({ subtree: true }).forEach((a) => a.cancel())
       q(el, '.cam').style.transform = camera(start)
     }
@@ -127,31 +134,58 @@ export function useScene(ref: RefObject<HTMLDivElement | null>, scene: { start: 
     const next = el.closest('.panel')?.nextElementSibling
     let seen = false
     let running = false
-    let timer = 0
-    const update = () => {
-      // A sliver left showing above the next card counts as covered (on phones the card peeks 14px, its
-      // padding is 10, so 4px of the frame would keep it playing behind)
-      const covered = !!next && next.getBoundingClientRect().top <= el.getBoundingClientRect().top + 8
-      const on = seen && !covered
-      if (on === running) return
-      running = on
-      clearInterval(timer)
+    // One loop. The timeline opens with a still moment; `skip` starts it just before the first move. The
+    // loop's clock is an empty animation on the scene, so holding the scene's animations holds it too.
+    const run = () => {
       reset()
-      if (!on) return
-      // The timeline opens with a still moment; `skip` starts it just before the first move
-      const run = () => (reset(), play(el), el.getAnimations({ subtree: true }).forEach((a) => (a.currentTime = skip * 1000)))
-      run()
-      timer = window.setInterval(run, (loop - skip) * 1000)
+      play(el)
+      el.getAnimations({ subtree: true }).forEach((a) => (a.currentTime = skip * 1000))
+      el.animate([], { duration: (loop - skip) * 1000 }).onfinish = run
+    }
+    const hold = () => {
+      if (running && !paused.length) paused = el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')
+      paused.forEach((a) => a.pause())
+    }
+    const release = () => {
+      paused.forEach((a) => a.play())
+      paused = []
+    }
+    const update = () => {
+      const frame = shot.getBoundingClientRect()
+      const nextTop = next ? next.getBoundingClientRect().top : Infinity
+      const covered = !seen || nextTop <= frame.top + frame.height * (1 - HOLD)
+      if (!running) {
+        if (covered) return // not started yet: wait until it's on screen and uncovered
+        running = true
+        run()
+      }
+      if (covered) hold()
+      else release()
+    }
+    // Scrolling past the cards is the busy part (sticky cards and their shrink), so the scene holds
+    // still until the page stops, then carries on where it was. Nothing is measured while it scrolls.
+    let settle = 0
+    const onScroll = () => {
+      if (!seen) return // off screen: already held, and the observer says when it's back
+      hold()
+      clearTimeout(settle)
+      settle = window.setTimeout(update, 150)
     }
     reset()
-    const inView = new IntersectionObserver(([e]) => ((seen = e.isIntersecting), update()))
+    // Gone: freeze now. Back: carry on (or start) once the page settles; the scroll may go on.
+    const inView = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting
+      clearTimeout(settle)
+      if (!seen) update()
+      else settle = window.setTimeout(update, 150)
+    })
     inView.observe(el)
-    addEventListener('scroll', update, { passive: true })
+    addEventListener('scroll', onScroll, { passive: true })
     return () => {
       fit.disconnect()
       inView.disconnect()
-      removeEventListener('scroll', update)
-      clearInterval(timer)
+      removeEventListener('scroll', onScroll)
+      clearTimeout(settle)
       reset()
     }
   }, [ref, start, loop, skip, play, still])

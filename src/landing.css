@@ -79,6 +79,9 @@ em.waris { color: var(--waris); }
 
 /* Quote: slides over the tree, fading in from transparent */
 .quote { position: relative; z-index: 2; margin-top: -225vh; padding: 54vh 0 140px; background: linear-gradient(transparent, var(--bg) 42vh); }
+/* Where the quote turns solid: once this is above the screen, the tree behind is hidden and skipped (landing.tsx) */
+.quote .covers { position: absolute; top: 42vh; left: 0; width: 1px; height: 1px; }
+.stage.covered { content-visibility: hidden; }
 .quote .ar { max-width: 860px; margin: 0 auto 32px; text-align: center; font-family: Amiri, serif; font-size: clamp(24px, 3vw, 36px); line-height: 1.9; color: var(--text); }
 .quote .tr { max-width: 980px; margin-inline: auto; text-align: center; font-size: clamp(26px, 3.4vw, 44px); font-weight: 900; line-height: 1.2; letter-spacing: -0.02em; }
 .quote .tr span { background: linear-gradient(90deg, var(--text) 50%, var(--faint) 50%) 100% 0 / 200% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -89,7 +92,12 @@ em.waris { color: var(--waris); }
 /* Each card stops a step (--peek) below the one before. The bottom margins even that out, so all three
    let go together. */
 .stack { --peek: 24px; display: grid; gap: 48px; padding-bottom: 72px; }
-.panel { position: sticky; top: calc(32px + var(--i) * var(--peek)); margin-bottom: calc((2 - var(--i)) * var(--peek)); display: grid; grid-template-columns: minmax(0, 1fr) min(55%, 100vh - 180px); gap: 40px; padding: 32px; border-radius: 32px; overflow: hidden; color: #fff; transform-origin: 50% 0; }
+.panel { position: sticky; top: calc(32px + var(--i) * var(--peek)); margin-bottom: calc((2 - var(--i)) * var(--peek)); display: grid; grid-template-columns: minmax(0, 1fr) min(55%, 100vh - 180px); gap: 40px; padding: 32px; border-radius: 32px; color: #fff; transform-origin: 50% 0; view-timeline: --panel block; will-change: transform; } /* its own layer: the shrink and shade don't redraw the card */
+/* Leaving, a card darkens under a black layer rather than a brightness filter: a filter on the card redraws it,
+   and every animated layer of its scene, each frame (slow on phones). 20% black is brightness(0.8). No
+   overflow: hidden on the card either: the shot already rounds the scene, and a second rounded clip over its
+   animated layers costs Safari a mask on each. */
+.panel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: 0; pointer-events: none; }
 .panel.build { --c: var(--build); background: var(--build); }
 .panel.mahram { --c: var(--mahram); background: var(--mahram); }
 .panel.waris { --c: var(--waris); background: var(--waris); }
@@ -346,8 +354,8 @@ em.waris { color: var(--waris); }
 @keyframes climb { to { translate: 0 calc(-52px - 125vh - var(--h1)); scale: var(--zoom-to); } } /* zooms out and drifts up the whole way, until the quote covers it */
 @keyframes rise { from { opacity: 0; translate: 0 40px; } }
 @keyframes fill { to { background-position-x: 0%; } }
-@keyframes tilt { from { transform: perspective(1400px) rotateX(24deg) scale(0.9); opacity: 0.4; } }
-@keyframes sink { to { scale: 0.94; filter: brightness(0.8); } }
+@keyframes sink { to { scale: 0.94; } }
+@keyframes shade { to { opacity: 0.2; } }
 
 @supports (animation-timeline: view()) {
   .tree, .tree path:not(.still), .tree :is(.pc, .u):not(.still) { animation-timeline: --grow; animation-fill-mode: both; animation-timing-function: linear; }
@@ -358,8 +366,8 @@ em.waris { color: var(--waris); }
   /* Each piece's animation-range is set on it by the timeline in landing.tsx */
   .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
   .quote .tr span { animation: fill linear both; animation-timeline: view(); animation-range: cover 15% cover 55%; }
-  .shot { animation: tilt linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-  .panel { animation: sink linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  .panel { animation: sink linear both; animation-timeline: --panel; animation-range: exit 0% exit 100%; }
+  .panel::after { animation: shade linear both; animation-timeline: --panel; animation-range: exit 0% exit 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
